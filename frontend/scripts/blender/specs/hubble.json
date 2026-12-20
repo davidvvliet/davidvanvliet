@@ -1007,6 +1007,13 @@
   },
   "ota": {
    "value": {
+    "rays": {
+     "primary_ring": 12,
+     "azimuths_deg": [15, 75, 135, 195, 255, 315],
+     "radius_m": 0.013,
+     "emission": 1.1,
+     "source": "lmsc1985, Figure 4-2. Diagram of on-axis light from the aperture to the primary, back to the convex secondary, through the primary hole and on to f/24 focus at station 198.44. The first reflection uses the modeled f/2.35 paraboloid, the second aims at the documented focal plane. No instrument-specific pickoffs or aberrations. Ray count, thickness, brightness and colours are illustration choices."
+    },
     "pm_vertex_sta": 257.49,
     "sm_vertex_sta": 450.44,
     "sm_housing_front_sta": 461.16,
@@ -1107,6 +1114,8 @@
      "ACS": "-V2-V3",
      "COS": "-V2+V3"
     },
+    "deck_bore_radius_in": 2.0,
+    "deck_bore_note": "Estimated clearance in the simplified deck cross where the on-axis diagram passes between the Figure 4-2 primary mirror hole and focal plane. No claim about the pickoff geometry.",
     "deck_sta": [
      202.68,
      208.85
@@ -1199,6 +1208,18 @@
   "Instruments: which of each axial pair is on +V3 (STIS/NICMOS on +V2, ACS/COS on -V2 per the NASA glossary), and which of the +-V2 radial bays is FGS1. Placed by estimate."
  ],
  "materials": {
+  "ray_incident": {
+   "hex": "#75c9ff",
+   "source": "lmsc1985, Figure 4-2 optical layout. Blue for incident light is a diagram convention."
+  },
+  "ray_primary": {
+   "hex": "#ffbd52",
+   "source": "lmsc1985, Figure 4-2 optical layout. Amber marks the first reflection for clarity."
+  },
+  "ray_secondary": {
+   "hex": "#ffedac",
+   "source": "lmsc1985, Figure 4-2 optical layout. Pale gold marks the final convergence for clarity."
+  },
   "mli_foil": {
    "hex": "#ebe9e6",
    "metallic": 1.0,
@@ -1616,6 +1637,7 @@
   }
  },
  "viewer": {
+  "light": ["light_path"],
   "explore": false
  }
 }

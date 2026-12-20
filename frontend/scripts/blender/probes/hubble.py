@@ -86,8 +86,13 @@ def aft_features(f, R):
     with parts.assembly("aft_shroud_details"):
         def skin(name, az, z, dr, material):
             a0, a1 = az
-            obj = parts.lathe(name, [(0, z[0]), (R + dr, z[0]), (R + dr, z[1]), (0, z[1])], segments=8,
-                              sweep_deg=a1 - a0, roll_deg=(a0 + a1) / 2, material=material, smooth=True)
+            # Thin curved panels on the skin. Solid wedges extending all the way to
+            # the axis would run through the instruments and the f/24 focus.
+            profile = [(R - .002, z[0]), (R + dr, z[0]), (R + dr, z[1]), (R - .002, z[1])]
+            obj = parts.lathe(name, profile, closed=True, segments=math.ceil((a1 - a0) / 3),
+                              sweep_deg=a1 - a0, roll_deg=(a0 + a1) / 2, material=material, smooth=False)
+            for face in obj.data.polygons:
+                face.use_smooth = abs(face.normal.z) < .01 and abs(face.normal.dot(face.center)) > R - .01
             return obj
         dz = A["door"]["z"]
         skin("aft_door_left", (A["door"]["az"][0], 90 - 0.3), dz, 0.008, "aft_fosr")
@@ -245,7 +250,50 @@ def fittings(f, r_ls, r_fs, R_es, z_ls1):
                     parts.strut(f"scuff_strut_{tag}_{i + 1}", foot, Vector((c * out, s_ * out, z)) + off * 0.3,
                                 radius=0.025, material="beam_gold")
 
-def ota_internals(f):
+def telescope_rays(ota, entrance, primary, secondary):
+    """A schematic on-axis bundle. Draw each segment separately so it terminates on
+    the reflecting faces, with no rounded elbows or extrapolation to an instrument."""
+    path = ota["rays"]
+    r, zp = primary[path["primary_ring"]]
+    focus = sta(ota["focal_plane_sta"])
+    prime = sta(ota["pm_vertex_sta"]) + ota["pm_f_ratio"] * ota["pm_d_in"] * IN
+    # Intersect the ray from (r, zp) toward the primary focus with the segmented
+    # convex face actually used by the model. The chosen meridians are vertices on
+    # both spun meshes. Their azimuths clear the four cardinal spider vanes.
+    slope = (prime - zp) / r
+    for (r0, z0), (r1, z1) in zip(secondary, secondary[1:]):
+        m = (z1 - z0) / (r1 - r0)
+        rs = (prime - z0 + m * r0) / (slope + m)
+        if r0 <= rs <= r1:
+            zs = z0 + m * (rs - r0)
+            break
+    else:
+        raise ValueError("Hubble light path misses the secondary mirror")
+
+    def beam(name):
+        mat = materials.get(name)
+        bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        bsdf.inputs["Emission Color"].default_value = bsdf.inputs["Base Color"].default_value
+        bsdf.inputs["Emission Strength"].default_value = path["emission"]
+        return mat
+
+    incoming, reflected, converging = map(beam, ("ray_incident", "ray_primary", "ray_secondary"))
+    with parts.assembly("light_path", internal=True):
+        for i, az in enumerate(path["azimuths_deg"], 1):
+            c, s = _az(az)
+            pupil, pm = (r*c, r*s, entrance), (r*c, r*s, zp)
+            sm = (rs*c, rs*s, zs)
+            for leg, start, end, mat in (("incoming", pupil, pm, incoming),
+                                         ("primary", pm, sm, reflected),
+                                         ("secondary", sm, (0, 0, focus), converging)):
+                parts.strut(f"ray_{leg}_{i}", start, end, radius=path["radius_m"], material=mat)
+        radius = path["radius_m"] * 2.5
+        parts.lathe("ray_focus", [(radius * math.sin(i * math.pi / 8),
+                                  focus - radius * math.cos(i * math.pi / 8)) for i in range(9)],
+                    segments=16, material=converging)
+
+
+def ota_internals(f, entrance):
     """The Optical Telescope Assembly inside the tube (spec facts.ota): primary mirror on the
     main ring, the reaction plate behind them, the central and outer baffles, the metering
     truss and the secondary mirror on its spider. What the open aperture shows (mirrors, baffles,
@@ -261,7 +309,7 @@ def ota_internals(f):
     z_mr0 = z(MR["aft_sta"]); z_mr1 = z_mr0 + MR["depth_in"] * IN
     r_mi, r_mo = MR["id_in"] / 2 * IN, MR["od_in"] / 2 * IN
     with parts.assembly("primary_mirror", inside=True):
-        parts.lathe("primary_mirror_face", face, segments=96, material="mirror_coating")
+        parts.lathe("primary_mirror_face", face[::-1], segments=96, material="mirror_coating")
         parts.lathe("primary_mirror_body", [(rh, face[0][1] - 0.002), (rh, zv - t), (R, zv - t), (R, face[-1][1] - 0.002)],
                     segments=96, material="mirror_glass")
         parts.lathe("primary_mirror_back", [(R, zv - t), (rh, zv - t)], segments=96, material="mirror_glass")
@@ -330,7 +378,8 @@ def ota_internals(f):
         rs, rhs = O["sm_d_in"] / 2 * IN, O["sm_housing_r_in"] * IN
         parts.lathe("secondary_mirror_housing", [(0, zs + 0.03), (rhs, zs + 0.03), (rhs, zh), (0, zh)], segments=32,
                     material="graphite_epoxy")
-        parts.lathe("secondary_mirror", [(0, zs - 0.004), (rs * 0.6, zs - 0.002), (rs, zs + 0.004), (rs, zs + 0.03), (0, zs + 0.03)],
+        secondary = [(0, zs - 0.004), (rs * 0.6, zs - 0.002), (rs, zs + 0.004)]
+        parts.lathe("secondary_mirror", secondary + [(rs, zs + 0.03), (0, zs + 0.03)],
                     segments=48, material="mirror_coating")
         rt = O["truss_r_in"] * IN
         zr4 = z(O["truss_ring_sta"][-1])
@@ -344,6 +393,9 @@ def ota_internals(f):
                     segments=32, material="baffle_black")
         parts.strut("secondary_baffle_mount", (0, 0, z(sb["sta"][1]) - 0.02), (0, 0, zs - 0.004), radius=0.05,
                     material="graphite_epoxy")
+
+    telescope_rays(O, entrance, face, secondary)
+
 
 def instruments(f, sm):
     """The instruments behind the primary mirror (spec facts.instruments), all in internal.glb:
@@ -359,9 +411,18 @@ def instruments(f, sm):
             c, s_ = _az(a)
             parts.box(f"focal_plane_deck_edge_{k + 1}", (bw, 2 * e, d1 - d0),
                       location=(c * (e - bw / 2), s_ * (e - bw / 2), (d0 + d1) / 2), roll_deg=a, material="graphite_epoxy")
-        for k, a in enumerate((0, 90)):
-            parts.box(f"focal_plane_deck_beam_{k + 1}", (2 * e - 2 * bw, bw, d1 - d0), location=(0, 0, (d0 + d1) / 2),
-                      roll_deg=a, material="graphite_epoxy")
+        # Leave the optical axis clear through the deck. The drawing establishes
+        # its stations but not this simplified hub's clearance.
+        bore = I["deck_bore_radius_in"] * IN
+        hub = bore + bw / 2
+        parts.lathe("focal_plane_deck_hub", [(bore, d0), (hub, d0), (hub, d1), (bore, d1)],
+                    closed=True, segments=32, material="graphite_epoxy", smooth=False)
+        for k in range(4):
+            c, s_ = _az(90 * k)
+            mid = (e - bw + hub - .01) / 2
+            parts.box(f"focal_plane_deck_beam_{k + 1}", (e - bw - hub + .01, bw, d1 - d0),
+                      location=(c * mid, s_ * mid, (d0 + d1) / 2), roll_deg=90 * k,
+                      material="graphite_epoxy")
         # four bipods from the deck's corners to the main ring's aft face (eight points)
         O = f["ota"]
         r_ring = (O["main_ring"]["id_in"] + O["main_ring"]["od_in"]) / 4 * IN
@@ -767,7 +828,7 @@ def build(spec):
 
     aft_features(f, r_aft)
     fittings(f, r_ls, r_fs, R_es, z_ls1)
-    ota_internals(f)
+    ota_internals(f, z_ls1)
     instruments(f, sm)
     equipment_bays(f, sm, R_es, z_es0, z_es1)
 
