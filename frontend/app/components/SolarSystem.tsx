@@ -114,6 +114,7 @@ const SCALES: Record<ScaleMode, { orbitScale: number; sunRadius: number; moonOrb
 };
 const EARTH_ORBIT_AU = 1;
 const VIEW_KEY = 'explore-view'; // persisted camera view: focused body + offset in body radii
+const SURFACE_RADIUS_PX = 12;          // CSS pixels before surface detail is useful on an unfocused body
 const MIN_BODY_PX = 3;                 // Minimum on-screen radius of any body, in pixels
 // A body's enforced size is capped relative to its parent (moons to their
 // planet, planets to the Sun), so it can't outgrow what it orbits as you zoom
@@ -249,12 +250,13 @@ type Body = {
 };
 
 // --- GeoJSON outline helpers ---
-const loadGeoJsonData = async () => {
+const loadGeoJsonData = async (signal: AbortSignal) => {
   try {
-    const response = await fetch('/continents.json');
+    const response = await fetch('/continents.json', { signal });
+    if (!response.ok) throw new Error(response.statusText);
     return await response.json();
   } catch (error) {
-    console.warn('Failed to load continent data:', error);
+    if (!signal.aborted) console.warn('Failed to load continent data:', error);
     return null;
   }
 };
@@ -268,40 +270,35 @@ const lonLatToVector3 = (lon: number, lat: number, radius: number) => {
   return new THREE.Vector3(x, y, z);
 };
 
-const drawGeoJsonContoursAndFill = (
-  geoJson: any,
-  group: THREE.Group,
-  radius: number,
-  outlineColor = "#fff",
-  outlineOpacity = 0.85
-) => {
-  geoJson.features.forEach((feature: any) => {
-    const geometry = feature.geometry;
-    if (!geometry) return;
-    const coordsList = geometry.type === "Polygon"
-      ? [geometry.coordinates]
-      : geometry.coordinates;
+type Polygon = [number, number][][];
+type LandGeometry =
+  | { type: 'Polygon'; coordinates: Polygon }
+  | { type: 'MultiPolygon'; coordinates: Polygon[] };
 
-    coordsList.forEach((polygon: any) => {
-      polygon.forEach((ring: any) => {
-        if (ring.length < 3) return;
-        const vec3Points = ring.map(([lon, lat]: [number, number]) =>
-          lonLatToVector3(lon, lat, radius)
-        );
-        const outlineGeom = new THREE.BufferGeometry().setFromPoints(vec3Points);
-        const line = new THREE.Line(
-          outlineGeom,
-          new THREE.LineBasicMaterial({
-            color: outlineColor,
-            transparent: true,
-            opacity: outlineOpacity
-          })
-        );
-        group.add(line);
-      });
-    });
-  });
-};
+// Keep every coastline point, but submit all the rings in a single draw. Index
+// each pair within its own ring so islands never get joined by a stray line.
+function earthOutlines(data: { features: { geometry: LandGeometry | null }[] }, radius: number) {
+  const points: THREE.Vector3[] = [];
+  const indices: number[] = [];
+  for (const { geometry } of data.features) {
+    if (!geometry) continue;
+    const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+    for (const polygon of polygons) {
+      for (const ring of polygon) {
+        if (ring.length < 3) continue;
+        const start = points.length;
+        for (const [lon, lat] of ring) {
+          if (points.length > start) indices.push(points.length - 1, points.length);
+          points.push(lonLatToVector3(lon, lat, radius));
+        }
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry().setFromPoints(points);
+  geometry.setIndex(indices);
+  const material = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+  return new THREE.LineSegments(geometry, material);
+}
 
 export function SolarSystem({
   className,
@@ -415,7 +412,8 @@ export function SolarSystem({
       alpha: true,
       logarithmicDepthBuffer: true, // near 0.1 to far 3e7 without z-fighting
     });
-    renderer.setPixelRatio(window.devicePixelRatio);
+    // Keep the same CSS sizes for labels, picking and stars on high-density phones.
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
     renderer.setSize(initialWidth, initialHeight);
     renderer.setClearColor(new THREE.Color(0x000000), 0);
     renderer.domElement.style.display = 'block';
@@ -464,10 +462,14 @@ export function SolarSystem({
     // machinery is defined), with its real precessing node and perigee.
 
     const moonGeometry = new THREE.SphereGeometry(MOON_RADIUS, 32, 32);
-    const moonTexture = new THREE.TextureLoader().load(MOON_TEXTURE);
-    moonTexture.colorSpace = THREE.SRGBColorSpace;
+    // The launch extension takes this map synchronously in init(). In the normal
+    // sky the Moon can use a neutral disc until its surface is actually needed.
+    const textureLoader = new THREE.TextureLoader();
+    const moonTexture = ext ? textureLoader.load(MOON_TEXTURE) : null;
+    if (moonTexture) moonTexture.colorSpace = THREE.SRGBColorSpace;
     const moonMaterial = new THREE.MeshBasicMaterial({
       map: moonTexture,
+      color: moonTexture ? 0xffffff : 0xbdbdbd,
       transparent: true,
       opacity: 1,
     });
@@ -655,14 +657,6 @@ export function SolarSystem({
 
     // createLatitudeLines().forEach(line => globeGroup.add(line));
     // createLongitudeLines().forEach(line => globeGroup.add(line));
-
-    // Load GeoJSON data once
-    loadGeoJsonData()
-      .then((geoJson) => {
-        if (geoJson && sceneRef.current && globeGroup.parent) {
-          drawGeoJsonContoursAndFill(geoJson, globeGroup, globeRadius + 0.002, "#ffffff", 0.85);
-        }
-      });
 
     // Ambient light
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.1);
@@ -867,10 +861,45 @@ export function SolarSystem({
     const moonBody: Body = { name: 'Moon', object: moon, visual: moon, radius: MOON_RADIUS, parent: earthBody, systemRadius: 0, scale: 1 };
     const bodies: Body[] = [sunBody, earthBody, moonBody];
 
-    // Other planets, from the table.
     const planetDisposables: { geometry: THREE.BufferGeometry; material: THREE.Material }[] = [];
-    const textureLoader = new THREE.TextureLoader();
+    // Keep the catalogue colours for distant points. Start the original maps on
+    // focus (during the flight) or when a body grows large enough in the frame.
+    // A planet and its radial ring map are promoted together, once per scene.
+    const surfaces = new Map<string, (() => void)[]>();
     const textures: THREE.Texture[] = [];
+    const sceneLoads = new AbortController();
+    const deferMap = (name: string, material: THREE.MeshBasicMaterial, url: string) => {
+      const jobs = surfaces.get(name) ?? [];
+      jobs.push(() => {
+        textureLoader.load(url, (texture) => {
+          if (sceneLoads.signal.aborted) { texture.dispose(); return; }
+          texture.colorSpace = THREE.SRGBColorSpace;
+          textures.push(texture);
+          material.map = texture;
+          material.color.setHex(0xffffff);
+          material.opacity = 1;
+          material.needsUpdate = true;
+        });
+      });
+      surfaces.set(name, jobs);
+    };
+    if (!moonTexture) deferMap(moonBody.name, moonMaterial, MOON_TEXTURE);
+    // Aether supplies its own Earth globe. Otherwise fetch the outline geometry
+    // under the same rule as the surface maps, including on a restored Earth view.
+    if (!ext) surfaces.set(earthBody.name, [() => {
+      loadGeoJsonData(sceneLoads.signal).then((data) => {
+        if (data && !sceneLoads.signal.aborted) {
+          const outlines = earthOutlines(data, globeRadius + 0.002);
+          globeGroup.add(outlines);
+          planetDisposables.push(outlines);
+        }
+      });
+    }]);
+    const surfaceFrustum = new THREE.Frustum();
+    const surfaceProjection = new THREE.Matrix4();
+    const surfaceBounds = new THREE.Sphere();
+
+    // Other planets, from the table.
     let outermostOrbit = earthOrbitRadius; // basis for the max zoom-out
     let footprintExtent = 0; // farthest `footprint` point from the Sun, while shown: widens the max zoom-out
     const tiltedByPlanet = new Map<string, THREE.Group>(); // moons orbit in their planet's equatorial plane
@@ -883,14 +912,8 @@ export function SolarSystem({
       const segments = spec.texture ? 48 : THREE.MathUtils.clamp(Math.round(12 + radius * 2.5), 16, 48);
       const geometry = new THREE.SphereGeometry(radius, segments, segments);
       const solid = spec.solid || !!spec.texture;
-      const material = new THREE.MeshBasicMaterial({ color: spec.texture ? 0xffffff : spec.color, wireframe: !solid, transparent: true, opacity: solid ? 1 : 0.8 });
-      if (spec.texture) {
-        const tex = textureLoader.load(spec.texture);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        material.map = tex;
-        material.needsUpdate = true;
-        textures.push(tex);
-      }
+      const material = new THREE.MeshBasicMaterial({ color: spec.color, wireframe: !solid, transparent: true, opacity: solid ? 1 : 0.8 });
+      if (spec.texture) deferMap(spec.name, material, spec.texture);
       const mesh = new THREE.Mesh(geometry, material);
       planetDisposables.push({ geometry, material });
       const holder = new THREE.Group(); // position-only; the tilted body spins inside it
@@ -907,7 +930,7 @@ export function SolarSystem({
         const ringInner = radius * spec.rings.innerRadii;
         const ringOuter = radius * spec.rings.outerRadii;
         const ringGeometry = new THREE.RingGeometry(ringInner, ringOuter, 128);
-        const ringMaterial = new THREE.MeshBasicMaterial({ color: spec.rings.texture ? 0xffffff : spec.rings.color, transparent: true, opacity: spec.rings.texture ? 1 : spec.rings.opacity, side: THREE.DoubleSide, depthWrite: false });
+        const ringMaterial = new THREE.MeshBasicMaterial({ color: spec.rings.color, transparent: true, opacity: spec.rings.opacity, side: THREE.DoubleSide, depthWrite: false });
         if (spec.rings.texture) {
           // RingGeometry's UVs are planar; remap them radially so a strip texture
           // (inner edge at u=0, outer edge at u=1) wraps around the ring.
@@ -918,11 +941,7 @@ export function SolarSystem({
             uv.setXY(i, (r - ringInner) / (ringOuter - ringInner), 0.5);
           }
           uv.needsUpdate = true;
-          const ringTex = textureLoader.load(spec.rings.texture);
-          ringTex.colorSpace = THREE.SRGBColorSpace;
-          ringMaterial.map = ringTex;
-          ringMaterial.needsUpdate = true;
-          textures.push(ringTex);
+          deferMap(spec.name, ringMaterial, spec.rings.texture);
         }
         const ringMesh = new THREE.Mesh(ringGeometry, ringMaterial);
         ringMesh.rotation.x = -Math.PI / 2; // lie in the equatorial plane
@@ -992,14 +1011,8 @@ export function SolarSystem({
       const solid = isDot || !!spec.texture || !!spec.solid;
       const segments = isDot ? 8 : spec.texture ? 48 : THREE.MathUtils.clamp(Math.round(12 + radius * 2.5), 16, 48);
       const geometry = new THREE.SphereGeometry(radius, segments, segments);
-      const material = new THREE.MeshBasicMaterial({ color: spec.texture ? 0xffffff : spec.color, wireframe: !solid, transparent: true, opacity: solid ? 1 : 0.8 });
-      if (spec.texture) {
-        const tex = textureLoader.load(spec.texture);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        material.map = tex;
-        material.needsUpdate = true;
-        textures.push(tex);
-      }
+      const material = new THREE.MeshBasicMaterial({ color: spec.color, wireframe: !solid, transparent: true, opacity: solid ? 1 : 0.8 });
+      if (spec.texture) deferMap(spec.name, material, spec.texture);
       const mesh = new THREE.Mesh(geometry, material);
       planetDisposables.push({ geometry, material });
       const orbitRadius = planetBody.radius * spec.orbitPlanetRadii;
@@ -1794,10 +1807,27 @@ export function SolarSystem({
         const halfHeightPx = renderer.domElement.clientHeight / 2;
         const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2));
         const screenPx = new Map<Body, number>(); // true (unscaled) on-screen radius
+        let frustumReady = false;
         for (const b of bodies) {
           worldPos(b, tmpA);
           const camDist = tmpA.distanceTo(camera.position);
-          screenPx.set(b, (b.radius / (camDist * tanHalfFov)) * halfHeightPx);
+          const px = (b.radius / (camDist * tanHalfFov)) * halfHeightPx;
+          screenPx.set(b, px);
+          // Skip the placeholder Earth frame before restore. Test the true disc
+          // before the minimum-size floor, including for mission fly-bys.
+          if (!viewRestored || (b !== focus && px < SURFACE_RADIUS_PX)) continue;
+          const jobs = surfaces.get(b.name);
+          if (!jobs) continue;
+          if (b !== focus) {
+            if (!frustumReady) {
+              camera.updateMatrixWorld();
+              surfaceFrustum.setFromProjectionMatrix(surfaceProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+              frustumReady = true;
+            }
+            if (!surfaceFrustum.intersectsSphere(surfaceBounds.set(tmpA, b.radius))) continue;
+          }
+          surfaces.delete(b.name);
+          for (const load of jobs) load();
         }
         for (const b of bodies) {
           const px = screenPx.get(b)!;
@@ -1977,6 +2007,7 @@ export function SolarSystem({
       if (animationIdRef.current) {
         cancelAnimationFrame(animationIdRef.current);
       }
+      sceneLoads.abort();
       ext?.dispose();
       resizeObserver?.disconnect();
       window.removeEventListener('pointerup', onPointerUp);
@@ -2007,7 +2038,11 @@ export function SolarSystem({
       apolloDisposables.forEach((d) => d.dispose());
       moonDotsRef.current = [];
       apolloGroupRef.current = null;
-      moonTexture.dispose();
+      moonTexture?.dispose();
+      sphereGeometry.dispose();
+      wireframeMaterial.dispose();
+      occluderGeometry.dispose();
+      occluderMaterial.dispose();
       moonMaterialRef.current = null;
       earthSystemRef.current = null;
       sunGeometry.dispose();

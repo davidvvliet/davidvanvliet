@@ -14,7 +14,8 @@ const GAP_PX = 2;
 // A click opens /photos/<slug>.
 export default function PhotoGrid({ photos }: { photos: Photo[] }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [layout, setLayout] = useState({ cols: 0, rows: 0 });
+  const [layout, setLayout] = useState({ cols: 0, rows: 0, width: 0, height: 0 });
+  const [preview, setPreview] = useState<number | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -33,13 +34,23 @@ export default function PhotoGrid({ photos }: { photos: Photo[] }) {
         const skew = Math.abs(Math.log(w / h)); // 0 = square
         if (skew < best.skew) best = { cols, rows, skew };
       }
-      setLayout({ cols: best.cols, rows: best.rows });
+      setLayout({
+        cols: best.cols, rows: best.rows,
+        width: (width - GAP_PX * (best.cols - 1)) / best.cols,
+        height: (height - GAP_PX * (best.rows - 1)) / best.rows,
+      });
     };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
   }, [photos.length]);
+
+  // object-fit: cover scales a wide image up to the height of its tile.
+  const thumbnailSize = (p: Photo) => {
+    const aspect = p.width && p.height ? p.width / p.height : 1;
+    return `${Math.ceil(Math.max(layout.width, layout.height * aspect))}px`;
+  };
 
   return (
     <div ref={ref} className={styles.wrap}>
@@ -52,14 +63,23 @@ export default function PhotoGrid({ photos }: { photos: Photo[] }) {
             <Link
               key={p.n}
               href={`/photos/${p.slug}`}
+              prefetch={false}
+              onPointerEnter={(event) => {
+                if (p.video && event.pointerType === "mouse") setPreview(p.n);
+              }}
+              onPointerLeave={() => { if (p.video) setPreview(null); }}
+              onFocus={(event) => {
+                if (p.video && event.currentTarget.matches(":focus-visible")) setPreview(p.n);
+              }}
+              onBlur={() => { if (p.video) setPreview(null); }}
               className={`${styles.tile} ${pathname === `/photos/${p.slug}` ? styles.active : ""}`}
               aria-label={p.title ?? `Photo ${p.n}`}
             >
-              {p.video ? (
-                // A clip plays in its tile like a GIF: muted, looping, inline.
-                <video src={p.video} poster={p.image} autoPlay muted loop playsInline />
-              ) : (
-                <Image src={p.image!} alt="" fill sizes="96px" />
+              {p.image && <Image src={p.image} alt="" fill sizes={thumbnailSize(p)} />}
+              {/* Touch opens the full photo directly. Only a requested preview
+                  (or a clip without a still) needs a second video player. */}
+              {p.video && (preview === p.n || !p.image) && (
+                <video src={p.video} autoPlay muted loop playsInline style={{ position: "absolute", inset: 0 }} />
               )}
             </Link>
           ))}
