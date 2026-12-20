@@ -49,9 +49,47 @@ function region(radius: number, start: number, end: number, rows: number, polar:
   return g;
 }
 
+// At low altitude one global map texel can span dozens of screen pixels.
+// Continue the launch site's procedural regolith grain over that interval,
+// using Moon-fixed coordinates so it stays put across the polar seams.
+// Only the supplied albedo and normal maps describe actual geographic features.
+function nearSurface(material: THREE.MeshStandardMaterial, grain: THREE.Texture) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.regolith = { value: grain };
+    shader.vertexShader = "varying vec3 lunarNormal, rake;\n" + shader.vertexShader.replace("#include <begin_vertex>", `
+      #include <begin_vertex>
+      lunarNormal = normal;
+      rake = normalize(normalMatrix * vec3(.8, 0., .6));
+    `);
+    shader.fragmentShader = "varying vec3 lunarNormal, rake; uniform sampler2D regolith;\n" +
+      shader.fragmentShader.replace("#include <map_fragment>", `
+        #include <map_fragment>
+        vec3 n = normalize(lunarNormal);
+        vec3 w = n*n;
+        w *= w;
+        w /= dot(w, vec3(1.));
+        // World units are metres at draw time. At the horizon and from high
+        // orbit, fade to the surveyed relief alone.
+        float closeUp = 1. - smoothstep(105000., 480000., length(vViewPosition));
+        vec3 uvw = n * 137.;
+        vec3 grain = vec3(texture2D(regolith,uvw.yz).r,
+                          texture2D(regolith,uvw.zx).r,
+                          texture2D(regolith,uvw.xy).r);
+        float detail = clamp((dot(grain,w) - .615) * 3.4, -.56, .60);
+        diffuseColor.rgb *= 1. + detail * closeUp;
+      `).replace("#include <normal_fragment_maps>", `
+        #include <normal_fragment_maps>
+        // Low, Moon-fixed fill to read real slopes in the shadow of the pole.
+        float relief = dot(normal - nonPerturbedNormal, rake);
+        totalEmissiveRadiance += clamp(.036 + relief * .21, .004, .109)
+                               * diffuseColor.rgb * closeUp;
+      `);
+  };
+}
+
 /** Borrow the shared Moon and its 2K map for the pad. Request each region
  * and texture independently once the flight starts. */
-export function launchMoon(moon: THREE.Mesh, radius: number, size: number, anisotropy: number) {
+export function launchMoon(moon: THREE.Mesh, radius: number, size: number, anisotropy: number, grain?: THREE.Texture) {
   const original = { geometry: moon.geometry, material: moon.material };
   const globe = new THREE.MeshStandardMaterial({ map: (moon.material as THREE.MeshBasicMaterial).map });
   moon.material = globe;
@@ -100,6 +138,10 @@ export function launchMoon(moon: THREE.Mesh, radius: number, size: number, aniso
       const south = new THREE.Mesh(region(radius, Math.PI - CAP, Math.PI, 40, true), globe.clone());
       const north = new THREE.Mesh(region(radius, 0, CAP, 40, true), globe.clone());
       const band = region(radius, CAP, Math.PI - CAP, 107, false);
+      if (grain) {
+        for (const mat of [globe, south.material, north.material]) nearSurface(mat, grain);
+        globe.needsUpdate = true;
+      }
       moon.geometry.dispose();
       moon.geometry = band;
       caps.push(south, north);

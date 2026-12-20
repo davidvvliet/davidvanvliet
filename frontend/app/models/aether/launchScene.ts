@@ -395,7 +395,7 @@ export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi)
       const gpu = renderer.capabilities;
       // Sink the globe below the launch site's lowest terrain.
       lunar = launchMoon(moon, h.moonRadius * (R + SINK) / R,
-        moonMapSize(gpu.maxTextureSize, memory, touchOnly), gpu.getMaxAnisotropy());
+        moonMapSize(gpu.maxTextureSize, memory, touchOnly), gpu.getMaxAnisotropy(), regolith);
       h.ambient.intensity = 0.03;
       h.showOrbits(false);   // the planets' rings would cross the sky from the ground
       renderer.shadowMap.enabled = true;

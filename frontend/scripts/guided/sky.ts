@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { buildSky, skyDirection } from '../../app/components/starField';
 import { STARS } from '../../app/components/solarSystemData';
 
+assert.equal(STARS.filter(star => star.magnitude <= 4.59).length, 1011);
+assert.equal(STARS.length, 1025);
 const V = THREE.Vector3;
 const e = THREE.MathUtils.degToRad(23.43929111111111);
 const x = skyDirection(0, 0), y = skyDirection(90, 0), z = skyDirection(0, 90);

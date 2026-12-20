@@ -11,6 +11,8 @@ const credits: Command = {
     "__SMALL__ESA/NASA/University of Arizona, Huygens DISR, Titan descent mosaic (PIA07235) and NASA/JPL/ESA/University of Arizona, first color view of the surface (PIA07232)",
     "__SMALL__NASA/STScI, Hubble true-color reference for Mars: https://science.nasa.gov/asset/hubble/true-color-image-of-mars/",
     "__SMALL__VSOP87 (Bretagnon & Francou), the position of Mars",
+    "__SMALL__ESA Hipparcos, van Leeuwen, Yale Bright Star Catalogue and Turon et al. via CDS VizieR: https://vizier.cds.unistra.fr/",
+    "__SMALL__Star names adapted from IAU Working Group on Star Names, IAU-CSN (CC BY): https://www.iau.org/public/themes/naming_stars/",
     "__SMALL__Allen, Astrophysical Quantities, via SolarSoft (D. Alexander), solar limb darkening",
     "__SMALL__NASA, JPL and USGS, mission and surface imagery; NASA/JPL-Caltech, Perseverance landing video; NASA, Apollo 11 landing loop",
     "__SMALL__NASA Historical Sounds, Apollo 11, Eagle Has Landed: https://www.nasa.gov/historical-sounds/",
