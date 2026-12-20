@@ -4,7 +4,12 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import type { SceneExtension, SceneHandles } from "../../components/SolarSystem";
 import { moonSceneQuaternion, SCENE_FROM_FIXED } from "../../components/moonOrientation";
 import { groupOf, blenderSize, m2 } from "../parts";
-import { Site, terrainGeometry, regolithTexture, trackGeometry, SINK } from "./ground";
+import { Site, terrainGeometry, terrainTiles, surfaceOf, regolithTexture, trackGeometry, trackTexture, SINK } from "./ground";
+import { buildPad, reflectionRig } from "./pad";
+import {
+  R, GM, R_A, ACC, V, TRACK, T_SHOT, DV, BURN_S, HALF_S, PERIOD_MIN, PREP, SLOW, BURN, ROLL, AFTER,
+  P_COAST, P_BURN, P_REVEAL, P_ACT, TOTAL, T_IN, RAMP, RATE, missionSeconds, sledStation,
+} from "./flight";
 
 // Altair Aether's launch, placed into the site's solar-system scene: the Sun, the Earth, the Moon and the
 // stars are that scene's own, on the launch date. This adds the ground around the track (fixed to the
@@ -12,45 +17,8 @@ import { Site, terrainGeometry, regolithTexture, trackGeometry, SINK } from "./g
 // The numbers are the spec's (scripts/blender/specs/aether.json): a flat shot off a 12.0 km track at
 // 14 g reaches 1.815 km/s; half an orbit later, 700 km up over the north pole, the 20 N engine burns
 // 124.3 m/s to make the orbit circular at 700 km (polar, one plane of a constellation); then the wings unfold.
-const G0 = 9.80665;
-const GM = 4.9e12;                       // m^3/s^2 (NSSDCA)
-const R = 1737.4e3;                      // m
-const R_A = R + 700e3;                   // the shot's high point: the circular orbit's radius
-const R_P = R_A;                         // the burn lifts the low point to it: circular
-const ACC = 14 * G0;
-const G_MOON = GM / (R * R);
-const V = Math.sqrt((2 * GM * R_A) / (R * (R + R_A)));  // the flat shot's speed
-export const TRACK = (V * V) / (2 * ACC);
-const T_SHOT = V / ACC;                  // 15.8 s, shown in real time
-const SEP = 4;                           // after the track's end
-const COAST = 12;                        // 71 min, shown in 12 s
-const BURN = 8;                          // 1865 s, shown in 8 s
-const ROLL = 3;                          // the last seconds of the coast: the craft rolls over, its top (the user arrays) to the Moon
-const REVEAL = 4;
-const ACT = 13;
-const AFTER = 30;                       // once the wings are out, the orbit goes on at 30 times true speed
-const DV = Math.sqrt(GM / R_A) - (V * R) / R_A;                // circular speed less the shot's at its high point, 124.3 m/s
-const BURN_S = Math.round((300 * DV) / 20);                    // 300 kg on the 20 N engine, 1865 s
-const HALF_S = Math.PI * Math.sqrt(((R + R_A) / 2) ** 3 / GM);  // half the shot orbit: track's end to the high point, 71 min
-const PERIOD_MIN = (2 * Math.PI * Math.sqrt(R_A ** 3 / GM)) / 60;
-
-const P_COAST = T_SHOT + SEP, P_BURN = P_COAST + COAST, P_REVEAL = P_BURN + BURN;
-const P_ACT = P_REVEAL + REVEAL, TOTAL = P_ACT + ACT;
-// Off the track the clock speeds up gradually: over RAMP seconds the rate eases from true speed to
-// RATE, which then holds to the high point, so the craft still arrives there at the burn (HALF_S after the track).
-const RAMP = 6;
-const NOTE = 4;                          // how long a change of the clock's rate is named (s)
-const RATE = 1 + (HALF_S - (P_BURN - T_SHOT)) / (P_BURN - T_SHOT - RAMP / 2);
-// Seconds gained by scene time tau after the track at a rate easing (smoothstep) from 0 to 1 over RAMP: its integral.
-const eased = (tau: number) => { const x = Math.min(1, tau / RAMP); return tau >= RAMP ? tau - RAMP / 2 : RAMP * (x ** 3 - x ** 4 / 2); };
-// Mission time in seconds at scene time t: real during the shot, the coast and burn sped up.
-const missionSeconds = (t: number) =>
-  t < T_SHOT ? t
-    : t < P_BURN ? t + (RATE - 1) * eased(t - T_SHOT)
-      : t < P_REVEAL ? T_SHOT + HALF_S + ((t - P_BURN) / BURN) * BURN_S
-        : t < TOTAL ? T_SHOT + HALF_S + BURN_S + (t - P_REVEAL)
-          : T_SHOT + HALF_S + BURN_S + (TOTAL - P_REVEAL) + (t - TOTAL) * AFTER;
-const T_IN = T_SHOT + HALF_S + BURN_S;  // mission seconds at the burn's end: from here the craft goes round the circular orbit
+const R_P = R_A;  // the burn lifts the low point to make a circular orbit
+const NOTE = 4;
 
 // Sled parts leave the craft at the track's end; the model's own short rails are replaced by the long track.
 const SLED = ["sep_ring_lower", "pusher", "sled_lettering", "sled_base", "shoe0", "shoe1", "shoe2", "shoe3", "armature"];
@@ -122,7 +90,24 @@ function frameMatrix(origin: number[], ax: number[], ay: number[], az: number[],
   return m.setPosition(o);
 }
 
-export type AetherLaunch = SceneExtension & { start(): void };
+export type AetherLaunch = SceneExtension & {
+  start(from?: number): void;
+  pause(paused: boolean): void;
+};
+
+function disposeMeshes(object: THREE.Object3D) {
+  const textures = new Set<THREE.Texture>();
+  object.traverse((node) => {
+    if (!(node instanceof THREE.Mesh)) return;
+    if (node instanceof THREE.InstancedMesh) node.dispose();
+    node.geometry.dispose();
+    for (const m of Array.isArray(node.material) ? node.material : [node.material]) {
+      for (const value of Object.values(m)) if (value instanceof THREE.Texture) textures.add(value);
+      m.dispose();
+    }
+  });
+  textures.forEach((t) => t.dispose());
+}
 
 const Y = new THREE.Vector3(0, 1, 0);
 const ZERO = new THREE.Vector3();
@@ -205,77 +190,41 @@ function makePlume() {
   };
 }
 
-export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi): void; done(): void; part?(p: PartLabel): void }): AetherLaunch {
+export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi): void; done(): void; ready(): void; error(): void; part(p: PartLabel): void }): AetherLaunch {
   const JD0 = site.meta.jd;
-  let startAt: number | null = null;
-  const sceneTime = () => (startAt === null ? 0 : performance.now() / 1000 - startAt);
+  if (Math.abs(site.meta.length - TRACK) > 1e-4 || site.meta.R !== R) throw new Error("Inconsistent launch data");
+  let startAt: number | null = null, pausedAt: number | null = null;
+  let loaded = false, drawn = false, ready = false;
+  const sceneTime = () => startAt === null ? -PREP : (pausedAt ?? performance.now() / 1000) - startAt;
 
   // The craft (filled in when the model arrives), the sled, the wing hinges.
   const craft = new THREE.Group(), sled = new THREE.Group(), model = new THREE.Group();
   craft.add(model);
   let hinges: Hinge[][] = [];
-  let lift = RAIL_TOP + 0.53;
+  const catches: { mesh: THREE.Mesh; rest: THREE.Vector3; travel: THREE.Vector3 }[] = [];
+  let lift = RAIL_TOP + 0.603;
   const plume = makePlume();
   craft.add(plume.group);
 
-  // The ground: terrain, the track, and a post every 500 m beside it. In the launch frame (metres).
   const regolith = regolithTexture();
-  const terrain = new THREE.Mesh(terrainGeometry(site, bin),
-    // Earthshine: the shadows are never quite black (a faint glow, independent of the baked sunlight).
-    // Matte (Lambert): regolith has no shine, and a specular lobe glares at a 1-degree Sun.
-    new THREE.MeshLambertMaterial({ color: "#a9a49c", map: regolith, vertexColors: true, shadowSide: THREE.DoubleSide,
-      emissive: "#15171b", emissiveMap: regolith }));
-  terrain.receiveShadow = true; terrain.castShadow = true;   // the ridges shade the craft through the shadow map
-  terrain.frustumCulled = false;
-  const track = new THREE.Mesh(trackGeometry(site, -20, TRACK + 20),
-    new THREE.MeshStandardMaterial({ color: "#5a5a5a", metalness: 0.5, roughness: 0.5 }));
-  track.receiveShadow = true; track.castShadow = true; track.frustumCulled = false;
-  const nPosts = Math.floor(TRACK / 500) + 1;
-  const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(0.2, 2, 0.2), new THREE.MeshStandardMaterial({ color: "#bbbbbb" }), nPosts * 2);
-  {
-    const p = new THREE.Vector3(), up = new THREE.Vector3(), fwd = new THREE.Vector3(), side = new THREE.Vector3(), m = new THREE.Matrix4();
-    for (let i = 0; i < nPosts; i++) {
-      site.trackAt(i * 500, p, up, fwd); side.crossVectors(fwd, up).normalize();
-      for (const k of [0, 1]) {
-        m.makeBasis(fwd, up, side).setPosition(p.clone().addScaledVector(side, k ? 3.5 : -3.5).addScaledVector(up, 1));
-        posts.setMatrixAt(k + i * 2, m);
-      }
-    }
-  }
-  posts.castShadow = posts.receiveShadow = true; posts.frustumCulled = false;
-
-  // Terrain height (above the 1737.4 km sphere) at a point given along (u) and across (v, left) the track.
-  const { u: gu, v: gv, zmin, zstep } = site.meta, nu = gu.length;
-  const heights = new Uint16Array(bin, 0, nu * gv.length);
-  const find = (a: number[], x: number) => {
-    let lo = 0, hi = a.length - 2;
-    if (x <= a[0]) return [0, 0] as const;
-    if (x >= a[a.length - 1]) return [a.length - 2, 1] as const;
-    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (a[mid] <= x) lo = mid; else hi = mid - 1; }
-    return [lo, (x - a[lo]) / (a[lo + 1] - a[lo])] as const;
-  };
-  const terrainZ = (uu: number, vv: number) => {
-    const [i, ti] = find(gu, uu), [j, tj] = find(gv, vv);
-    const h = (jj: number, ii: number) => zmin + heights[jj * nu + ii] * zstep;
-    return (h(j, i) * (1 - ti) + h(j, i + 1) * ti) * (1 - tj) + (h(j + 1, i) * (1 - ti) + h(j + 1, i + 1) * ti) * tj;
-  };
-  // The ground's height in the launch frame below a point (x, z): terrain less the frame's origin and the Moon's curve.
-  const groundY = (x: number, z: number) => terrainZ(x, -z) - site.meta.profile.z[0] - (x * x + z * z) / (2 * R);
-  const fixedOf = (p: THREE.Vector3) => {
-    const o = site.origin;
-    return [o[0] + site.ex[0] * p.x + site.ey[0] * p.y + site.ez[0] * p.z,
-      o[1] + site.ex[1] * p.x + site.ey[1] * p.y + site.ez[1] * p.z,
-      o[2] + site.ex[2] * p.x + site.ey[2] * p.y + site.ez[2] * p.z] as const;
-  };
-  const heightAt = (p: THREE.Vector3) => Math.hypot(...fixedOf(p)) - R;
-
+  const ground = terrainGeometry(site, bin);
+  const groundY = surfaceOf(site, ground);
+  const terrain = terrainTiles(site, ground, new THREE.MeshLambertMaterial({
+    color: "#a4a4a7", map: regolith, vertexColors: true, shadowSide: THREE.DoubleSide,
+    emissive: "#343744", emissiveMap: regolith,
+  }));
+  const end = site.meta.profile.s[site.meta.profile.s.length - 1];
+  const track = new THREE.Mesh(trackGeometry(site, -12, end + 2),
+    new THREE.MeshStandardMaterial({ map: trackTexture(), metalness: 0.38, roughness: 0.49 }));
+  track.receiveShadow = track.castShadow = true;
+  const { pad, arm } = buildPad(site);
 
   // Frames: the launch frame turns with the Moon; the orbit frame is the body-fixed frame at the launch,
   // held still in space (it rides with the Moon's centre).
   const launchFrame = new THREE.Group(), orbitFrame = new THREE.Group();
   launchFrame.matrixAutoUpdate = false; orbitFrame.matrixAutoUpdate = false;
   const launchSet = new THREE.Group();
-  launchSet.add(terrain, track, posts);
+  launchSet.add(terrain, track, pad);
   launchFrame.add(launchSet, craft, sled);
 
   // Light: the Sun (with the terrain's and the craft's shadows) and the Earth's glow, both from where they are.
@@ -287,6 +236,21 @@ export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi)
   Object.assign(sunLight.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 60000 });
   sunLight.shadow.camera.updateProjectionMatrix();
   const earthshine = new THREE.DirectionalLight("#cfdcff", 0.1);
+  // Short-range keys light the vehicle without changing the day/night boundary
+  // of either globe. The camera-relative renderer uses metres during the draw.
+  const fill = new THREE.PointLight("#d2e2ff", 29, 11);
+  const edge = new THREE.PointLight("#ffefe3", 31, 11);
+  let probe: THREE.WebGLRenderTarget | null = null;
+  const illuminate = (object: THREE.Object3D) => object.traverse((m) => {
+    if (!(m instanceof THREE.Mesh)) return;
+    for (const material of Array.isArray(m.material) ? m.material : [m.material]) {
+      if (material instanceof THREE.MeshStandardMaterial && probe) {
+        material.envMap = probe.texture;
+        material.envMapIntensity = 0.76;
+        material.needsUpdate = true;
+      }
+    }
+  });
   // The Earth as a sunlit globe (the main page draws it as a wireframe with outlines): Solar System Scope's
   // Earth day map (https://www.solarsystemscope.com/textures/, 8k_earth_daymap.jpg, CC BY 4.0),
   // with clouds taken from NASA SVS 3615 (https://svs.gsfc.nasa.gov/3615/; scripts/aether/earth_clouds.py), 2048 x 1024.
@@ -297,6 +261,7 @@ export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi)
   const hiddenOnGlobe: THREE.Object3D[] = [];
 
   let h0: SceneHandles | null = null;
+  let loadOrbitMaps: (() => void) | null = null;
   let unitsPerM = 1;
   let saved: { geometry: THREE.BufferGeometry; material: THREE.Material | THREE.Material[]; ambient: number; shadows: boolean } | null = null;
   let litMoon: THREE.MeshStandardMaterial | null = null, sunkMoon: THREE.BufferGeometry | null = null;
@@ -336,6 +301,7 @@ export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi)
   let movedAt = 0;           // when the viewer last turned or zoomed the camera (s); 3 s later it goes back to the chase view
   let padHoming = false;     // the same, on the pad before launch (OrbitControls)
   const partBox = new THREE.Box3(), pb = new THREE.Box3(), pc = new THREE.Vector3(), planned = new THREE.Quaternion();
+  let padAspect = 0;
   const padTarget = new THREE.Vector3();
   const mats = (m: THREE.Mesh) => (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshStandardMaterial[];
   const restyle = () => {
@@ -425,8 +391,22 @@ export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi)
   };
 
   return {
-    start() {
-      startAt = performance.now() / 1000; followed = false; touched = false; done = false;
+    pause(paused) {
+      if (startAt === null) return;
+      if (paused) pausedAt ??= performance.now() / 1000;
+      else if (pausedAt !== null) { startAt += performance.now() / 1000 - pausedAt; pausedAt = null; }
+    },
+
+    start(from = -PREP) {
+      if (!ready) return;
+      if (startAt !== null || from > -PREP) {
+        focusPart = hoverPart = ghost = null;
+        focusK = 0;
+        restyle();
+      }
+      startAt = performance.now() / 1000 - from;
+      pausedAt = null; followed = false; touched = false; done = false;
+      homing = padHoming = false; aimView = null; lastUi = "";
       if (h0) h0.controls.enabled = false;              // the flight camera takes over (see `view`)
     },
 
@@ -434,6 +414,8 @@ export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi)
       h0 = h;
       unitsPerM = h.unitsPerKm / 1000;
       const { renderer, moon, controls } = h;
+      // Avoid rendering millions of extra pixels on high-density phones.
+      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
       saved = { geometry: moon.geometry, material: moon.material, ambient: h.ambient.intensity, shadows: renderer.shadowMap.enabled };
       // The Moon lit by the Sun, and sunk a little below the lowest ground here, so its sphere never
       // shows through the terrain; the terrain's edges come down to meet it.
@@ -449,7 +431,12 @@ export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi)
       const mat = litMoon, aniso = renderer.capabilities.getMaxAnisotropy();
       const loader = new THREE.TextureLoader();
       const names = ["moon-8k", "moon-normal", "moon-cap-n", "moon-cap-n-normal", "moon-cap-s", "moon-cap-s-normal"];
-      Promise.all(names.map((n) => loader.loadAsync(`/models/aether-launch/${n}.jpg`))).then((tex) => {
+      // Optional close-range maps wait for the first drawn vehicle. The original
+      // lunar map stays usable if any of these files fails.
+      loadOrbitMaps = () => Promise.all(names.map((n) =>
+        loader.loadAsync(`/models/aether-launch/${n}.jpg`).catch(() => null))).then((images) => {
+        const tex = images.filter((t): t is THREE.Texture => !!t);
+        if (tex.length !== names.length) { tex.forEach((t) => t.dispose()); return; }
         if (litMoon !== mat) { tex.forEach((t) => t.dispose()); return; }
         tex.forEach((t, i) => { t.anisotropy = aniso; if (i % 2 === 0) t.colorSpace = THREE.SRGBColorSpace; });
         moonMaps.push(...tex);
@@ -480,14 +467,16 @@ export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi)
         // Body-fixed at the moment the craft leaves the track, so the hand-over from the turning ground is seamless.
         .premultiply(new THREE.Matrix4().makeRotationFromQuaternion(moonSceneQuaternion(JD0 + T_SHOT / 86400)));
       h.moonFrame.add(orbitFrame);
-      h.scene.add(sunLight, sunLight.target, earthshine);
+      probe = reflectionRig(renderer);
+      illuminate(pad); illuminate(track);
+      h.scene.add(sunLight, sunLight.target, earthshine, earthshine.target, fill, edge);
       earthGlobe = new THREE.Mesh(new THREE.SphereGeometry(h.earthRadius, 96, 48), new THREE.MeshLambertMaterial({ map: earthTex }));
       earthGlobe.rotation.y = Math.PI;
       h.globe.add(earthGlobe);
 
       const load = ++loads;   // a later init (React's dev double mount) supersedes this load
       new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load("/models/aether.glb", (gltf) => {
-        if (load !== loads) return;
+        if (load !== loads) { disposeMeshes(gltf.scene); return; }
         const root = gltf.scene;
         root.updateMatrixWorld(true);
         // The model's own rail tops, so the shoes sit on the long track's rails.
@@ -506,6 +495,12 @@ export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi)
           parts.set(g, [...(parts.get(g) ?? []), m]);
           partBoxes.set(g, (partBoxes.get(g) ?? new THREE.Box3()).union(new THREE.Box3().setFromObject(m)));
         });
+        // The four launch locks are placeholders in the Blender design. Show
+        // them withdrawing into the upper sloping panels before the yokes lift.
+        for (const mesh of parts.get("hold_downs") ?? []) {
+          const travel = new THREE.Vector3(0, -0.5, -Math.sign(mesh.position.z) * Math.sqrt(0.75)).multiplyScalar(0.036);
+          catches.push({ mesh, rest: mesh.position.clone(), travel });
+        }
         for (const [g, b] of partBoxes) partSize.set(g, b.getSize(new THREE.Vector3()));
         // Split the sled off in the model's own space (a group not yet in the scene), then hang it on the track.
         const sledParts = new THREE.Group();
@@ -526,7 +521,9 @@ export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi)
         const left = order("l"), right = order("r");
         hinges = left.map((n, i) => [byName.get(n), byName.get(right[i])].filter((x): x is Hinge => !!x));
         model.add(root);
-      });
+        illuminate(model); illuminate(sled);
+        loaded = true;
+      }, undefined, () => { if (load === loads) on.error(); });
 
       controls.addEventListener("start", grab);
       controls.minDistance = 0.05 * unitsPerM; controls.maxDistance = 2e8 * unitsPerM;
@@ -543,111 +540,126 @@ export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi)
 
     frame(h, jd, dt) {
       const { camera, controls } = h;
-      const running = startAt !== null;
       // Only the textured Earth: the wireframe, outlines and dots (some added later, as they load) stay hidden.
       for (const c of h.globe.children) if (c !== earthGlobe && c.visible) { c.visible = false; hiddenOnGlobe.push(c); }
-      const t = sceneTime();
+      if (loaded && !ready) {
+        if (drawn) {
+          ready = true;
+          on.ready();
+          loadOrbitMaps?.();
+          loadOrbitMaps = null;
+        }
+        drawn = true;
+      }
+      const running = startAt !== null;
+      const t = sceneTime(), progress = missionSeconds(t);
       const onTrack = t < T_SHOT;
       plume.update(t);
+      arm.position.z = 0.99 * ease((t + PREP) / 1.25);
+      // Give the camera back before a selected sled recedes by kilometres.
+      if (t > T_SHOT + 0.4 && focusPart === "sled") {
+        focusPart = null;
+        focusK = 0; homing = true;
+        restyle();
+      }
       sled.visible = t < P_COAST + 2;
       if (onTrack && craft.parent !== launchFrame) launchFrame.add(craft);
       if (!onTrack && craft.parent !== orbitFrame) orbitFrame.add(craft);
       launchFrame.updateWorldMatrix(true, false);
       orbitFrame.updateWorldMatrix(true, false);
       const frame = onTrack ? launchFrame : orbitFrame;
-      if (!placed) {
-        // Before launch (the Moon is now turned to the launch date): in front of the craft at the track's start, looking back at it.
-        placed = true;
+      const portrait = Math.max(1, 0.83 / camera.aspect);
+      if (!placed || (!running && !touched && !focusPart && !padHoming && padAspect !== camera.aspect)) {
+        placed = true; padAspect = camera.aspect;
         setUp(camera, controls, tmp.setFromMatrixColumn(launchFrame.matrixWorld, 1).normalize());
-        controls.target.copy(launchFrame.localToWorld(new THREE.Vector3(0, 1.5, 0)));
-        camera.position.copy(launchFrame.localToWorld(new THREE.Vector3(14, 4, -7)));
+        const centre = new THREE.Vector3(0.7, 1.01, 0);
+        const eye = new THREE.Vector3(-2.25, 1.88, -1.66).sub(centre).multiplyScalar(portrait).add(centre);
+        controls.target.copy(launchFrame.localToWorld(centre));
+        camera.position.copy(launchFrame.localToWorld(eye));
         padTarget.copy(controls.target);
       }
 
       // Wings: folded until activation, then unfolded hinge by hinge.
       const a = t - P_ACT;
+      for (const { mesh, rest, travel } of catches) mesh.position.copy(rest).addScaledVector(travel, ease((a - 0.2) / 1.1));
       const spans = [[1.5, 3.5], [3.5, 5.5], [5.5, 6.7], [6.7, 7.9], [7.9, 9.1], [9.1, 10.3]];
       hinges.forEach((pair, i) => {
         const k = ease((a - spans[i][0]) / (spans[i][1] - spans[i][0]));
         for (const hg of pair) hg.node.quaternion.copy(q.setFromAxisAngle(hg.axis, THREE.MathUtils.degToRad(-hg.restDeg * k)).multiply(hg.rest));
       });
 
-      // In the Moon's shadow (a cylinder its size, away from the Sun) the Sun stops lighting the craft.
-      craft.getWorldPosition(v.cw);
-      h.sun.getWorldPosition(v.sun).sub(v.cw).normalize();
-      h.moon.getWorldPosition(v.ew).sub(v.cw);
-      const along = v.ew.dot(v.sun);
-      const lit = onTrack || along <= 0 || v.ew.lengthSq() - along * along > h.moonRadius * h.moonRadius;
-      sunLight.intensity = lit ? 2.2 : 0;
-
       // Where the craft is, and its flight frame (forward along the motion, up away from the Moon), in `frame`.
       let u: LaunchUi = { phase: "", caption: "", readout: "" };
-      let xs = 0, roll = 0, rp = R;
+      let roll = 0, rp = R;
+      const xs = sledStation(progress);
       if (onTrack) {
-        const s = running ? 0.5 * ACC * t * t : 0; xs = s;
-        site.trackAt(s, v.pos, v.up, v.fwd);
+        site.trackAt(xs, v.pos, v.up, v.fwd);
         v.pos.addScaledVector(v.up, lift);
-        u = { phase: "Launch", caption: `On the mass driver 17 km from the south pole: 14 g along a ${(TRACK / 1000).toFixed(1)} km track, cut and banked through the real terrain.`,
-          readout: `UTC    ${utc(jd)}\nspeed  ${((ACC * t) / 1000).toFixed(3)} km/s\naccel  14 g\ntrack  ${(s / 1000).toFixed(1)} / ${(TRACK / 1000).toFixed(1)} km` };
+        u = t < 0 ? { phase: "Release arm", caption: "The service connection retracts before the sled moves.", readout: "" }
+          : { phase: "Launch", caption: "A magnetic sled accelerates the relay 17 km from the lunar south pole.",
+            readout: `speed   ${(ACC * t).toFixed(0)} m/s  ·  14 g\ntrack   ${(xs / 1000).toFixed(1)} / ${(TRACK / 1000).toFixed(1)} km` };
       } else {
         // Off the track: on the shot's orbit, by mission time since the track's end, up to the high point.
         // Its low point is drawn at the track's end (the bed less the 1737.4 km sphere, plus the craft's lift).
-        const tau = Math.min(missionSeconds(t) - T_SHOT, HALF_S);
+        const tau = Math.min(progress - T_SHOT, HALF_S);
         // Held at the high point through the burn, then round the circular orbit.
         const circling = tau >= HALF_S, path = circling ? target : shot;
-        const nu = circling ? Math.PI + (Math.max(0, missionSeconds(t) - T_IN) * 2 * Math.PI) / (PERIOD_MIN * 60)
+        const nu = circling ? Math.PI + (Math.max(0, progress - T_IN) * 2 * Math.PI) / (PERIOD_MIN * 60)
           : trueAnomaly((Math.PI * tau) / HALF_S, shot.e);
-        const zEnd = site.meta.profile.z[site.meta.profile.z.length - 1] + lift;
+        const zEnd = site.meta.profile.z[site.meta.profile.exit] + lift;
         v.pos.copy(orbitPoint(path, nu));
         v.up.copy(v.pos).normalize();
         v.pos.addScaledVector(v.up, zEnd);
         orbitTangent(path, nu, v.fwd);
-        const tb = Math.min(t - T_SHOT, V / (30 * G0));
-        xs = TRACK + V * tb - 0.5 * 30 * G0 * tb * tb;
         const r = v.pos.length(), vel = Math.sqrt(GM * (2 / r - 1 / shot.a));
         if (t < P_COAST) {
           const local = launchFrame.worldToLocal(orbitFrame.localToWorld(v.pos.clone()));
-          const above = heightAt(local) - terrainZ(local.x, -local.z);
-          u = { phase: "Separation", caption: `Off the end of the track at ${(V / 1000).toFixed(2)} km/s, a little over orbital speed. The sled brakes; the craft flies on, and the ground curves away beneath it.`,
-            readout: `UTC    ${utc(jd)}\nspeed  ${(vel / 1000).toFixed(3)} km/s\nheight ${Math.max(0, above).toFixed(0)} m` };
+          const surface = groundY(local.x, local.z);
+          const height = surface === undefined ? `altitude   ${km(r - R)} km` : `centre     ${(local.y - surface).toFixed(1)} m above ground`;
+          u = { phase: "Separation", caption: "The relay flies free. Its sled brakes on a proposed recovery rail.",
+            readout: `speed      ${(vel / 1000).toFixed(3)} km/s\n${height}` };
         } else if (t < P_BURN) {
           u = { phase: "Coast", caption: `Coasting half an orbit, ${Math.round(HALF_S / 60)} minutes, up to ${km(R_A - R)} km over the north pole.`,
             readout: `UTC    ${utc(jd)}\nT+     ${Math.round(tau / 60)} min\nheight ${km(r - R)} km\nspeed  ${(vel / 1000).toFixed(3)} km/s` };
         } else if (t < P_REVEAL) {
           const f = (t - P_BURN) / BURN;
           rp = R + (R_P - R) * f;
-          u = { phase: "Orbit insertion", caption: `At the high point the 20 N engine burns ${DV.toFixed(1)} m/s, lifting the orbit's low point from the surface to ${km(R_P - R)} km: the orbit becomes circular.`,
+          u = { phase: "Orbit insertion", caption: "The 20 N thruster lifts the low point to 700 km. Position held here to illustrate the burn.",
             readout: `Δv     ${(DV * f).toFixed(1)} / ${DV.toFixed(1)} m/s\nburn   ${Math.round(BURN_S * f)} / ${BURN_S} s` };
         } else if (t < P_ACT) {
           rp = R_P;
-          u = { phase: "In orbit", caption: `A circular polar orbit ${km(R_A - R)} km up, one plane of the constellation; the Moon turning beneath the track puts each later launch in a new plane.`,
+          u = { phase: "In orbit", caption: `The relay now circles the Moon with its user antennas pointing down.`,
             readout: `orbit  ${km(R_A - R)} km circular, polar\nperiod ${Math.round(PERIOD_MIN)} min` };
         } else {
           rp = R_P;
-          const step = a < 1.5 ? "The hold-downs release." : a < 10.3 ? "The wings unfold: the yoke, then the panels, one by one."
-            : "Wings out, 663 W. The user arrays face the Moon below, the lasers the craft ahead and behind; the Earth tile on the far side links to the Earth while it is in view.";
+          const step = a < 1.5 ? "The hold-downs release." : a < 10.3 ? "The yokes swing out, then the panels unfold in pairs."
+            : "The wings turn toward the Sun. Estimated output in sunlight is 663 W.";
           u = t < TOTAL ? { phase: "Activation", caption: step, readout: `orbit  ${km(R_A - R)} km circular, polar\nwings  2 × 5 panels` }
-            : { phase: "In orbit", caption: step, readout: `UTC    ${utc(jd)}\nclock  ${AFTER}× true speed\norbit  ${km(R_A - R)} km, ${Math.round(PERIOD_MIN)} min${lit ? "" : "\nin the Moon's shadow"}` };
+            : { phase: "In orbit", caption: step, readout: `UTC    ${utc(jd)}\nclock  ${AFTER}× true speed\norbit  ${km(R_A - R)} km, ${Math.round(PERIOD_MIN)} min` };
         }
         // Before the burn the craft rolls over: the engine still along the motion, the top now down to the Moon.
         roll = Math.PI * ease((t - (P_BURN - ROLL)) / ROLL);
         u.orbit = { x: v.pos.x, y: v.pos.y, rp, target: R_P, moon: R, ra: R_A };
         // Each change of the clock's rate, named where a hovered label goes for a few seconds.
-        if (t < T_SHOT + RAMP) u.note = `Speeding up to ${Math.round(RATE)}×`;
+        if (t < T_SHOT + SLOW) u.note = "Slow motion · 0.1×";
+        else if (t < T_SHOT + SLOW + RAMP) u.note = `Speeding up to ${Math.round(RATE)}×`;
         else if (t >= P_BURN && t < P_BURN + NOTE) u.note = `Slowing to ${Math.round(BURN_S / BURN)}× for the burn`;
         else if (t >= P_REVEAL && t < P_REVEAL + NOTE) u.note = "Slowing to true speed (1×)";
         else if (t >= TOTAL && t < TOTAL + NOTE) u.note = `Speeding up to ${AFTER}×`;
       }
-      v.fwd.sub(tmp.copy(v.up).multiplyScalar(v.fwd.dot(v.up))).normalize();   // level forward
+      // Follow the grade on the rail. Level out at the exit tangent.
+      if (onTrack) v.up.sub(tmp.copy(v.fwd).multiplyScalar(v.fwd.dot(v.up))).normalize();
+      else v.fwd.sub(tmp.copy(v.up).multiplyScalar(v.fwd.dot(v.up))).normalize();
       v.side.crossVectors(v.fwd, v.up).normalize();
       v.m.makeBasis(v.fwd, v.up, v.side);
       craft.quaternion.setFromRotationMatrix(v.m).multiply(q.setFromAxisAngle(X_AXIS, roll));
       craft.position.copy(v.pos);
       // The sled brakes to a stop on the track.
-      site.trackAt(running ? Math.min(xs, TRACK) : 0, tmp, v.up2, v.fwd2);
+      site.trackAt(xs, tmp, v.up2, v.fwd2);
       v.side2.crossVectors(v.fwd2, v.up2).normalize();
-      sled.quaternion.setFromRotationMatrix(v.m2.makeBasis(v.fwd2, v.up2, v.side2));
       sled.position.copy(tmp).addScaledVector(v.up2, lift);
+      v.up2.crossVectors(v.side2, v.fwd2).normalize();
+      sled.quaternion.setFromRotationMatrix(v.m2.makeBasis(v.fwd2, v.up2, v.side2));
 
       // The camera rides with the craft, in its flight frame: behind and to the left on the track,
       // rising to look down past it at the Moon as it climbs. The viewer's own angle and zoom, once they
@@ -657,6 +669,20 @@ export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi)
       v.by.copy(v.up).transformDirection(frame.matrixWorld);
       v.bz.copy(v.side).transformDirection(frame.matrixWorld);
       v.b.makeBasis(v.bx, v.by, v.bz);
+
+      // Use this frame's pose for eclipse and tracking, including on chapter jumps.
+      h.sun.getWorldPosition(v.sun).sub(v.cw).normalize();
+      h.moon.getWorldPosition(v.ew).sub(v.cw);
+      const along = v.ew.dot(v.sun);
+      const lit = onTrack || along <= 0 || v.ew.lengthSq() - along * along > h.moonRadius * h.moonRadius;
+      sunLight.intensity = lit ? 2.2 : 0;
+      if (!lit && t >= TOTAL) u.readout += "\nin the Moon's shadow";
+      // The existing twelve hinges fold about craft X. After the roll the
+      // cells face down, so drive each complete wing about its span (local Z).
+      if (a > 10.3) {
+        const angle = Math.atan2(-v.sun.dot(v.bx), -v.sun.dot(v.by));
+        for (const wing of hinges[0] ?? []) wing.node.rotateZ(angle * ease((a - 10.3) / 2.7));
+      }
       // A focused part: where its centre is now (it rides the craft, the sled or an unfolding wing), and the
       // distance that frames it, as the models viewer frames a part.
       const ez = 1 - Math.exp(-dt * 5);   // easing per frame for the flights to and from a part
@@ -682,15 +708,25 @@ export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi)
         camera.up.copy(v.by);
         const alt = onTrack ? 0 : v.pos.length() - R;
         const k = ease(alt / 500e3);                     // 0 on the ground, 1 from 500 km up
-        const look = tmp.set(2 * (1 - k), 0.8 * (1 - k), 0);
+        const since = t - T_SHOT;
+        const close = ease((since + 2.5) / 2.5) * (1 - ease((since - 1.25) / 2.25));
+        const chase = ease((t + PREP) / 2.3);
+        const unfold = ease((a + 0.7) / 10.6);
+        // Follow both halves in the slow shot, letting the rail fall away below the relay.
+        const gap = Math.max(0, (progress - T_SHOT) * V - (xs - TRACK));
+        const targetX = 0.7 + 0.2 * chase - 0.35 * k - close * (0.42 + Math.min(1.5, gap * 0.44));
+        const look = tmp.set(targetX, (0.22 - close * 0.19) * (1 - k), 0);
         controls.target.copy(v.cw).add(look.applyMatrix4(v.b).multiplyScalar(unitsPerM));
         if (focusK > 1e-4) controls.target.lerp(pc, focusK);
-        // The planned chase view: on the track behind and to the left, 11 degrees above (lower, the ground clamp below would make it ride the terrain). From the track's end it
-        // eases round to straight behind by the high point, and lowers to 1 degree below the Moon's horizon
-        // (acos(R / r) below level), the horizon near the top of the view: 63 degrees at 700 km.
-        const climb = onTrack ? 0 : ease((t - T_SHOT) / (P_BURN - T_SHOT)) ** 2;
+        const climb = ease(since / (P_BURN - T_SHOT)) ** 2;
         const dip = onTrack ? 0 : Math.acos(Math.min(1, R / v.pos.length()));
-        const el = THREE.MathUtils.degToRad(11 - 12 * (onTrack ? 0 : ease((t - T_SHOT) / SEP))) + dip, az = Math.atan2(0.58, 0.81) * (1 - climb), plannedDist = 11.3 + 2 * k;
+        const el = 0.255 - 0.065 * chase + 0.08 * close - 0.20 * ease(since / 4) + dip - 0.16 * climb;
+        const az = 0.51 + 0.11 * chase + 0.73 * close + 0.14 * climb + 1.64 * ease((t - P_REVEAL) / 12);
+        const near = 3.50 + chase + (1 - k) * ease((t - 1) / 4) * 0.9;
+        const detail = 3 + Math.min(3.5, gap * 1.25);
+        const stowed = (near + (detail - near) * close) * portrait;
+        const spread = Math.max(8.8, 9.25 / camera.aspect);
+        const plannedDist = THREE.MathUtils.lerp(stowed, spread, unfold);
         lookQuat(offLocal.set(-Math.cos(el) * Math.cos(az), Math.sin(el), -Math.cos(el) * Math.sin(az)), planned);
         if (focusPart && !framed) {
           viewDist += (frameDist - viewDist) * ez;
@@ -715,16 +751,20 @@ export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi)
         }
         camera.quaternion.copy(qB).multiply(view);
         camera.position.copy(controls.target).add(tmp.set(0, 0, viewDist * unitsPerM).applyQuaternion(camera.quaternion));
-        if (onTrack) {
+        if (t < P_COAST) {
           // Never inside a cutting's wall or under the ground, also when flying to a clicked part or turned by hand
           // (the ground hid the craft until a zoom pulled the camera back out).
           const lc = launchFrame.worldToLocal(camera.position.clone());
-          lc.y = Math.max(lc.y, groundY(lc.x, lc.z) + 1.5);
+          const floor = groundY(lc.x, lc.z);
+          if (floor !== undefined) lc.y = Math.max(lc.y, floor + 0.65);
           camera.position.copy(launchFrame.localToWorld(lc));
           camera.lookAt(controls.target);
         }
       }
 
+      // Soft off-camera keys make the silhouette legible in the shadowed cut.
+      fill.position.copy(v.cw).addScaledVector(v.bx, -3.5 * unitsPerM).addScaledVector(v.by, 2.5 * unitsPerM).addScaledVector(v.bz, -2 * unitsPerM);
+      edge.position.copy(v.cw).addScaledVector(v.bx, 4.25 * unitsPerM).addScaledVector(v.by, 2 * unitsPerM).addScaledVector(v.bz, 1.6 * unitsPerM);
       // The lights: from the Sun and the Earth as they stand now, the Sun's shadow box riding with the craft.
       h.sun.getWorldPosition(v.sun).sub(v.cw).normalize();
       sunLight.target.position.copy(v.cw);
@@ -804,7 +844,7 @@ export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi)
       h.controls.enabled = true;
       setUp(h.camera, h.controls, Y.clone());
       h.moon.remove(launchFrame); h.moonFrame.remove(orbitFrame);
-      h.scene.remove(sunLight, sunLight.target, earthshine);
+      h.scene.remove(sunLight, sunLight.target, earthshine, earthshine.target, fill, edge);
       for (const c of hiddenOnGlobe) c.visible = true;
       hiddenOnGlobe.length = 0;
       if (earthGlobe) { h.globe.remove(earthGlobe); earthGlobe.geometry.dispose(); (earthGlobe.material as THREE.Material).dispose(); earthGlobe = null; }
@@ -816,10 +856,14 @@ export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi)
       for (const c of caps) { h.moon.remove(c); c.geometry.dispose(); (c.material as THREE.Material).dispose(); }
       caps.length = 0;
       moonMaps.length = 0;
-      terrain.geometry.dispose(); (terrain.material as THREE.Material).dispose(); regolith.dispose();
-      track.geometry.dispose(); (track.material as THREE.Material).dispose();
-      posts.geometry.dispose(); (posts.material as THREE.Material).dispose();
-      sunLight.dispose(); earthshine.dispose();
+      earthTex.dispose();
+      disposeMeshes(launchSet); disposeMeshes(craft); disposeMeshes(sled);
+      probe?.dispose(); probe = null;
+      sunLight.dispose(); earthshine.dispose(); fill.dispose(); edge.dispose();
+      model.clear(); sled.clear(); hinges = []; catches.length = 0;
+      loaded = drawn = ready = placed = false;
+      loadOrbitMaps = null;
+      h0 = null;
     },
   };
 }

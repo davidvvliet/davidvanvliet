@@ -4,7 +4,7 @@
 #
 #   python3 scripts/aether/terrain.py            (from frontend/)
 #
-# Writes public/models/aether-launch/terrain.json and terrain.bin. Downloads are cached in
+# Writes terrain.json, terrain.bin and app/models/aether/mission.json. Downloads are cached in
 # scripts/aether/cache/ (not committed).
 #
 # Source: "New 5 m/pix LOLA DEM Mosaic for 87 - 90 degrees South", PGDA, NASA Goddard
@@ -13,11 +13,11 @@
 # metres above the 1737.4 km sphere. We read its 20 m overview, tile by tile (the server refuses fast
 # bursts of range requests, so they go one at a time with a pause).
 #
-# The route and the date were chosen by a search over this map (see README.md) for the first, 17.2 km
-# line (to a 673 x 7331 km orbit); the track now ends 12.0 km along it (a 700 km circular orbit). The line
-# with the least earthwork whose run-out is clear, on the Earth-facing side of the pole, and the
-# hour in the next 400 days with the whole track sunlit and the Earth well above the real horizon.
+# The original route and date predate the new 12 km acceleration and 5.6 km
+# empty-sled braking profile. Bake illumination after all grading. Neither the
+# platform nor the recovery descent is a survey or a validated engineering design.
 import json, os, struct, subprocess, sys, time, zlib
+from datetime import datetime, timezone
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,17 +26,24 @@ CACHE = os.path.join(HERE, "cache")
 OUT = os.path.join(FRONTEND, "public", "models", "aether-launch")
 URL = "https://pgda.gsfc.nasa.gov/data/LOLA_5mpp/87S/ldem_87s_5mpp.tif"
 
-# --- the launch (the same numbers as AetherLaunch.tsx and specs/aether.json) ---
-R = 1737400.0                            # m, the LOLA reference sphere (also the page's R)
-GM = 4.9e12
-R_A = R + 700e3                          # the shot's high point: the 700 km circular orbit
+# SI units throughout. Generate the viewer inputs from the same Blender spec as the hardware.
+with open(os.path.join(FRONTEND, "scripts/blender/specs/aether.json")) as f:
+    spec = json.load(f)
+facts = {k: v["value"] for k, v in {**spec["dimensions"], **spec["facts"]}.items()}
+R = facts["moon_radius"] * 1000
+GM = facts["moon_gm"] * 1e9
+R_A = R + facts["orbit_altitude"] * 1000
 G0 = 9.80665
-ACC = 14 * G0
+ACC = facts["track_accel_g"] * G0
+BRAKE = 30 * G0                         # illustrative empty sled recovery, not a rated limit
 V = (2 * GM * R_A / (R * (R + R_A))) ** 0.5
-L = V * V / (2 * ACC)                    # track length, 12.0 km
+L = V * V / (2 * ACC)
+STOP = V * V / (2 * BRAKE)
+assert round(L / 1000, 2) == facts["track_length"] and round(V / 1000, 3) == facts["launch_speed"]
 START = (16040.0, 6040.0)                # m, polar stereographic: where the track begins
 HEADING = 145.0                          # deg, in the stereographic plane, counter-clockwise from +x
-JD = 2461773.125                         # 2028-01-02 15:00 UTC: the track sunlit, the Earth up and 73 % lit (spec launch_date)
+launch = datetime.strptime(facts["launch_date"], "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc)
+JD = 2440587.5 + launch.timestamp() / 86400
 G_BEND = 1.0 * G0                        # design: the track's bends add at most 1 g
 DECK = 5.0                               # m, half-width of the flat track bed
 SIDE = 0.7                               # cut and fill slopes (35 degrees)
@@ -126,9 +133,9 @@ def main():
             if hi < out[1]: hi += s; a.append(hi)
         return np.array(a)
     u = axis((-1500.0, L + 14000.0), 40.0, (-10000.0, L + 30000.0), 1.15)
-    # Columns exactly at both ends of the track, and 2.5 m apart just past them, so the cutting ends in a wall
-    # (on 40 m columns the wall would be smeared over the first 20 m of the track).
-    ends = np.r_[np.arange(-40.0, 0.01, 2.5), L + np.arange(0.0, 40.01, 2.5)]
+    # Denser stations around the platform and handoff. Keep the first 40 m after release
+    # sampled at 2.5 m so sub-frame clearance can be checked against the actual mesh.
+    ends = np.r_[np.arange(-40.0, 50.01, 2.5), L + np.arange(-20.0, 40.01, 2.5), L + STOP]
     u = np.union1d(u[np.min(np.abs(u[:, None] - ends[None, :]), axis=1) > 1.0], ends)
     vs = [0.0]
     for lim, step in [(10, 2.5), (60, 5.0), (300, 20.0), (1500, 40.0)]:
@@ -155,8 +162,8 @@ def main():
         return np.where(np.isnan(out), -1e4, out)
 
     # The track's profile: as close to the ground as the bends allow at each speed, and level at the end.
-    ds = 50.0
-    s = np.arange(0, L + 1e-6, ds); s[-1] = L; n = len(s)
+    s, ds = np.linspace(0, L, round(L / 50) + 1, retstep=True)
+    n = len(s)
     zz = samp(START[0] + s * fwd[0], START[1] + s * fwd[1])
     v2 = 2 * ACC * np.maximum(s, ds)
     D = np.zeros((n - 2, n))
@@ -164,16 +171,29 @@ def main():
     Ee = np.zeros((1, n)); Ee[0, -2:] = [-1, 1]
     for lam in 10 ** np.arange(6, 12.01, 0.25):
         wgt = lam * (v2[1:-1] / v2[-1]) ** 2
-        p = np.linalg.solve(np.eye(n) + D.T @ (wgt[:, None] * D) + lam * Ee.T @ Ee, zz)
-        if ((np.abs(D @ p) / ds ** 2) * v2[1:-1]).max() <= G_BEND: break
+        penalty = np.einsum("ji,j,jk->ik", D, wgt, D) + lam * np.outer(Ee, Ee)
+        p = np.linalg.solve(np.eye(n) + penalty, zz)
+        p[-1] = p[-2]
+        if ((np.abs(np.diff(np.round(p, 4), n=2)) / ds ** 2) * v2[1:-1]).max() <= G_BEND: break
+    else:
+        sys.exit("no level exit profile within the bend limit")
     print(f"track: {p[0]:.0f} m to {p[-1]:.0f} m; deepest cut {(zz - p).max():.0f} m, highest fill {(p - zz).max():.0f} m", file=sys.stderr)
+
+    # Keep the exit tangent. Continue the grade *below* the craft for the recovery rail.
+    # A shallow parabolic descent follows the fall of the site (roughly 240 m over 5.6 km).
+    # The short level apron behind the pad gives the pusher and its service cart room.
+    run = np.linspace(0, STOP, round(STOP / 20) + 1)[1:]
+    s, p = np.r_[s, L + run], np.r_[p, p[-1] - 240 * (run / STOP) ** 2]
+    s, p = np.round(s, 5), np.round(p, 4)
+    assert np.isfinite(p).all() and (np.diff(s) > 0).all()
 
     def ground(x, y):
         """Terrain height with the track bed carved in: flat across the bed, 35-degree cuts and fills beside it."""
         z = samp(x, y)
         du, dv = (x - START[0]) * fwd[0] + (y - START[1]) * fwd[1], (x - START[0]) * left[0] + (y - START[1]) * left[1]
-        pt = np.interp(np.clip(du, 0, L), s, p)
-        d = np.hypot(np.maximum(0, np.abs(dv) - DECK), np.maximum(0, np.maximum(-du, du - L)))
+        pt = np.interp(du, s, p)
+        width = DECK + np.clip((45 - du) / 3, 0, 5)
+        d = np.hypot(np.maximum(0, np.abs(dv) - width), np.maximum(0, np.maximum(-18 - du, du - L - STOP - 4)))
         return np.clip(z, pt - SIDE * d, pt + SIDE * d)
 
     zg = ground(gx, gy)
@@ -183,10 +203,11 @@ def main():
                                              cwd=FRONTEND, capture_output=True, text=True, check=True).stdout))
     sun /= np.linalg.norm(sun)
     Pn = fixed(gx, gy)
-    el = np.degrees(np.arcsin(Pn @ sun))
+    vertical = np.sum(Pn * sun, axis=-1)
+    el = np.degrees(np.arcsin(vertical))
     # The Sun's direction in the stereographic plane at each vertex.
     ex, ny = fixed(gx + 1, gy) - Pn, fixed(gx, gy + 1) - Pn
-    uh = sun - (Pn @ sun)[..., None] * Pn
+    uh = sun - vertical[..., None] * Pn
     dx, dy = (uh * ex).sum(-1) / (ex * ex).sum(-1), (uh * ny).sum(-1) / (ny * ny).sum(-1)
     nrm = np.hypot(dx, dy); dx, dy = dx / nrm, dy / nrm
     steps = np.cumsum(10.0 * 1.04 ** np.arange(140))           # 10 m, growing to ~60 km
@@ -203,17 +224,24 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     zmin = float(np.floor(zg.min())); zstep = 0.1
     q = np.round((zg - zmin) / zstep)
-    assert q.max() < 65536
+    # Quantize down under the track so the bed (7 cm high) never disappears.
+    deck = (U >= -18) & (U <= L + STOP) & (np.abs(Vv) <= DECK)
+    q[deck] = np.floor((zg[deck] - zmin) / zstep)
+    assert q.min() >= 0 and q.max() < 65536 and np.isfinite(sunlit).all()
     with open(os.path.join(OUT, "terrain.bin"), "wb") as f:
         f.write(q.astype("<u2").tobytes()); f.write(np.round(sunlit * 255).astype(np.uint8).tobytes())
     meta = {
         "about": "Lunar south pole around the Altair Aether track: LOLA 87S mosaic (NASA Goddard PGDA, Barker et al. 2021), 20 m overview. Built by scripts/aether/terrain.py.",
         "R": R, "jd": JD, "start": START, "heading": HEADING, "length": L,
-        "profile": {"ds": ds, "z": [round(float(x), 2) for x in p]},
+        "profile": {"s": s.tolist(), "z": p.tolist(), "exit": n - 1},
         "u": [round(float(x), 1) for x in u], "v": [round(float(x), 2) for x in v],
         "zmin": zmin, "zstep": zstep,
     }
     with open(os.path.join(OUT, "terrain.json"), "w") as f: json.dump(meta, f, separators=(",", ":"))
+    with open(os.path.join(FRONTEND, "app/models/aether/mission.json"), "w") as f:
+        json.dump(dict(radius=R, gm=GM, apoapsis=R_A, acceleration=ACC, brake=BRAKE, speed=V, track=L,
+                       wetMass=facts["wet_mass"], thrust=facts["main_thrust"]), f, indent=2)
+        f.write("\n")
     print(f"wrote {OUT}: {os.path.getsize(os.path.join(OUT, 'terrain.bin')) // 1024} KB", file=sys.stderr)
 
 if __name__ == "__main__":

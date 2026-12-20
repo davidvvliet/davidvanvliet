@@ -8,7 +8,7 @@ import * as THREE from "three";
 
 export type TerrainMeta = {
   R: number; jd: number; start: [number, number]; heading: number; length: number;
-  profile: { ds: number; z: number[] }; u: number[]; v: number[]; zmin: number; zstep: number;
+  profile: { s: number[]; z: number[]; exit: number }; u: number[]; v: number[]; zmin: number; zstep: number;
 };
 
 type V3 = [number, number, number];
@@ -18,6 +18,15 @@ const scale = (a: V3, k: number): V3 => [a[0] * k, a[1] * k, a[2] * k];
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const norm = (a: V3): V3 => scale(a, 1 / Math.hypot(a[0], a[1], a[2]));
 
+function interval(a: number[], value: number) {
+  let lo = 0, hi = a.length - 2;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (a[mid] <= value) lo = mid; else hi = mid - 1;
+  }
+  return lo;
+}
+
 export class Site {
   meta: TerrainMeta;
   fwd: [number, number]; left: [number, number];
@@ -26,6 +35,9 @@ export class Site {
   exitUp: THREE.Vector3; exitFwd: THREE.Vector3; exitPos: THREE.Vector3; // in the launch frame
 
   constructor(meta: TerrainMeta) {
+    const { s, z, exit } = meta.profile;
+    if (s.length !== z.length || Math.abs(s[exit] - meta.length) > 1e-4 || exit >= s.length - 1)
+      throw new Error("Invalid launch and recovery profile");
     this.meta = meta;
     const h = (meta.heading * Math.PI) / 180;
     this.fwd = [Math.cos(h), Math.sin(h)];
@@ -39,7 +51,7 @@ export class Site {
     const L = meta.length, ex = sx + this.fwd[0] * L, ey = sy + this.fwd[1] * L;
     const P = this.unit(ex, ey), H = this.tangent(ex, ey);
     this.ox = H; this.oy = scale(P, -1); this.oz = cross(this.ox, this.oy);
-    const zEnd = meta.profile.z[meta.profile.z.length - 1];
+    const zEnd = meta.profile.z[meta.profile.exit];
     this.exitPos = this.toLaunch(scale(P, meta.R + zEnd));
     this.exitUp = this.dirToLaunch(P);
     this.exitFwd = this.dirToLaunch(H);
@@ -74,8 +86,9 @@ export class Site {
 
   /** The track at distance s along it: bed position, up and forward, in the launch frame. */
   trackAt(s: number, pos: THREE.Vector3, up?: THREE.Vector3, fwd?: THREE.Vector3) {
-    const { ds, z } = this.meta.profile;
-    const f = Math.min(Math.max(s / ds, 0), z.length - 1.0001), i = Math.floor(f), t = f - i;
+    const { s: stations, z } = this.meta.profile;
+    const i = interval(stations, s), ds = stations[i + 1] - stations[i];
+    const t = THREE.MathUtils.clamp((s - stations[i]) / ds, 0, 1);
     const zz = z[i] * (1 - t) + z[i + 1] * t;
     const x = this.meta.start[0] + this.fwd[0] * s, y = this.meta.start[1] + this.fwd[1] * s;
     const P = this.unit(x, y);
@@ -98,6 +111,7 @@ export const SINK = -4500;
 export function terrainGeometry(site: Site, bin: ArrayBuffer) {
   const { u, v, zmin, zstep, R, start } = site.meta;
   const nu = u.length, nv = v.length, n = nu * nv;
+  if (bin.byteLength !== n * 3) throw new Error("Invalid terrain size");
   const hq = new Uint16Array(bin, 0, n), lit = new Uint8Array(bin, n * 2, n);
   const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), uv = new Float32Array(n * 2);
   const p = new THREE.Vector3();
@@ -115,7 +129,7 @@ export function terrainGeometry(site: Site, bin: ArrayBuffer) {
   let m = 0;
   for (let j = 0; j < nv - 1; j++) for (let i = 0; i < nu - 1; i++) {
     const a = j * nu + i, b = a + 1, c = a + nu, d = c + 1;
-    idx.set([a, c, b, b, c, d], m); m += 6;
+    idx.set([a, b, c, b, d, c], m); m += 6;
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
@@ -123,11 +137,62 @@ export function terrainGeometry(site: Site, bin: ArrayBuffer) {
   g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
   g.setIndex(new THREE.BufferAttribute(idx, 1));
   g.computeVertexNormals();
-  // Winding: make the normals point up.
-  const nrm = g.attributes.normal as THREE.BufferAttribute;
-  if (nrm.getY(Math.floor(n / 2)) < 0) { idx.reverse(); g.index!.needsUpdate = true; g.computeVertexNormals(); }
-  g.computeBoundingSphere();
   return g;
+}
+
+/** Use the actual two triangles of the containing cell. The launch frame is a tangent
+ * plane, so (x,-z) is only an approximation to the stereographic grid coordinates. */
+export function surfaceOf(site: Site, geometry: THREE.BufferGeometry) {
+  const p = geometry.getAttribute("position"), { u, v } = site.meta, nu = u.length;
+  const row = v.indexOf(0) * nu;
+  const along = u.map((_, i) => p.getX(row + i));
+  return (x: number, z: number) => {
+    const col = interval(along, x);
+    let lo = 0, hi = v.length - 2;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (p.getZ(mid * nu + col) >= z) lo = mid; else hi = mid - 1;
+    }
+    function height(a: number, b: number, c: number) {
+      const ax = p.getX(a), az = p.getZ(a);
+      const bx = p.getX(b) - ax, bz = p.getZ(b) - az, cx = p.getX(c) - ax, cz = p.getZ(c) - az;
+      const det = bx * cz - bz * cx;
+      const r = ((x - ax) * cz - (z - az) * cx) / det, s = ((z - az) * bx - (x - ax) * bz) / det;
+      if (r >= -1e-6 && s >= -1e-6 && r + s <= 1.000001) return (1 - r - s) * p.getY(a) + r * p.getY(b) + s * p.getY(c);
+    }
+    for (let j = Math.max(0, lo - 1); j <= Math.min(v.length - 2, lo + 1); j++) {
+      for (let i = Math.max(0, col - 1); i <= Math.min(nu - 2, col + 1); i++) {
+        const a = j * nu + i, b = a + 1, c = a + nu, d = c + 1;
+        const y = height(a, b, c) ?? height(b, d, c);
+        if (y !== undefined) return y;
+      }
+    }
+    return undefined;
+  };
+}
+
+/** Share vertices and normals across tile boundaries but cull each tile separately,
+ * especially for the 16 m wide shadow pass that follows the craft. */
+export function terrainTiles(site: Site, g: THREE.BufferGeometry, material: THREE.Material) {
+  const group = new THREE.Group(), { u, v } = site.meta, p = new THREE.Vector3();
+  const nu = u.length, index = g.index!.array;
+  for (let y = 0; y < v.length - 1; y += 48) for (let x = 0; x < nu - 1; x += 80) {
+    const w = Math.min(80, nu - 1 - x), h = Math.min(48, v.length - 1 - y);
+    const tile = new THREE.BufferGeometry(), indices = new Uint32Array(w * h * 6);
+    for (const [name, attribute] of Object.entries(g.attributes)) tile.setAttribute(name, attribute);
+    const box = new THREE.Box3();
+    for (let j = 0; j <= h; j++) {
+      const k = ((y + j) * (nu - 1) + x) * 6;
+      if (j < h) indices.set(index.subarray(k, k + w * 6), j * w * 6);
+      for (let i = 0; i <= w; i++) box.expandByPoint(p.fromBufferAttribute(g.attributes.position, (y + j) * nu + x + i));
+    }
+    tile.setIndex(new THREE.BufferAttribute(indices, 1));
+    tile.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+    const mesh = new THREE.Mesh(tile, material);
+    mesh.castShadow = mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+  return group;
 }
 
 /** A tileable regolith texture: fine grain and small pits, drawn once on a canvas. */
@@ -178,27 +243,72 @@ export function regolithTexture(size = 512) {
   return t;
 }
 
-/** The track: a bed and two rails swept along the profile, from s0 to s1. */
-export function trackGeometry(site: Site, s0: number, s1: number, step = 10) {
-  // Cross-section (lateral, up) offsets of the parts, as boxes: [half-width centre, width, bottom, top].
-  const parts: [number, number, number, number][] = [[0, 2.4, -0.05, 0.07], [-0.45, 0.08, 0.07, 0.19], [0.45, 0.08, 0.07, 0.19]];
-  const pos: number[] = [], idx: number[] = [];
-  const p = new THREE.Vector3(), up = new THREE.Vector3(), fwd = new THREE.Vector3(), side = new THREE.Vector3();
-  const rings: THREE.Vector3[][] = [];
-  for (let s = s0; s <= s1 + 1e-6; s += step) {
-    site.trackAt(Math.min(s, s1), p, up, fwd);
-    side.crossVectors(fwd, up).normalize();     // to the right
-    rings.push(parts.flatMap(([c, w, b, t]) => [[c - w / 2, b], [c + w / 2, b], [c + w / 2, t], [c - w / 2, t]].map(
-      ([x, y]) => p.clone().addScaledVector(side, x).addScaledVector(up, y))));
+/** Four strips across the same 3 m repeat. Fine hardware near the camera is
+ * instanced separately. Mipmaps remove the seams as the track recedes. */
+export function trackTexture() {
+  const c = document.createElement("canvas");
+  c.width = 1024; c.height = 512;
+  const ctx = c.getContext("2d")!;
+  function panel(color: string, x: number, y: number, w: number, h: number) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
   }
-  for (const r of rings) for (const q of r) pos.push(q.x, q.y, q.z);
-  const per = parts.length * 4;
-  for (let k = 0; k < rings.length - 1; k++) for (let b = 0; b < parts.length; b++) for (let e = 0; e < 4; e++) {
-    const a0 = k * per + b * 4 + e, a1 = k * per + b * 4 + ((e + 1) % 4), b0 = a0 + per, b1 = a1 + per;
-    idx.push(a0, b0, a1, a1, b0, b1);
+  panel("#50535b", 0, 0, 1024, 512);
+  for (let k = 0; k < 3; k++) {
+    const x = k * 1024 / 3;
+    panel("#24282e", x, 0, 5, 240);
+    for (const y of [14, 43, 197, 226]) {
+      panel("#252a30", x + 16, y, 42, 5);
+      panel("#b2b6bd", x + 19, y, 10, 4);
+    }
+  }
+  for (const y of [26, 214]) panel("#a4a9ab", 0, y, 1024, 4);
+  panel("#b0b5bf", 0, 256, 1024, 64);
+  panel("#555c67", 0, 264, 1024, 6);
+  panel("#686f75", 0, 306, 1024, 6);
+  panel("#292e38", 0, 336, 1024, 84);
+  for (let k = 0; k < 16; k++) {
+    panel("#646870", 64 * k + 5, 340, 55, 76);
+    panel("#878e97", 64 * k + 5, 340, 4, 76);
+  }
+  panel("#363942", 0, 440, 1024, 72);
+  const map = new THREE.CanvasTexture(c);
+  map.wrapS = THREE.RepeatWrapping;
+  map.anisotropy = 8;
+  map.colorSpace = THREE.SRGBColorSpace;
+  return map;
+}
+
+/** Sweep a bed, two rails and central stator along the cut. Separate the
+ * rectangular faces so hard edges survive lighting at grazing angles. */
+export function trackGeometry(site: Site, s0: number, s1: number, step = 10) {
+  // Centre, width, bottom, top, first and last pixels of the top surface.
+  const parts = [[0, 2.4, -0.1, 0.07, 1, 239], [-0.45, 0.08, 0.07, 0.19, 257, 319],
+    [0.45, 0.08, 0.07, 0.19, 257, 319], [0, 0.30, 0.07, 0.18, 337, 419]];
+  const pos: number[] = [], idx: number[] = [], uv: number[] = [];
+  const p = new THREE.Vector3(), up = new THREE.Vector3(), fwd = new THREE.Vector3(), side = new THREE.Vector3();
+  const corner = new THREE.Vector3(), stride = parts.length * 8;
+  for (let i = 0; i <= Math.ceil((s1 - s0) / step); i++) {
+    const s = Math.min(s0 + i * step, s1);
+    site.trackAt(s, p, up, fwd);
+    side.crossVectors(fwd, up).normalize();
+    for (const [c, w, b, t, start, end] of parts) {
+      const points = [[c - w / 2, b], [c + w / 2, b], [c + w / 2, t], [c - w / 2, t]];
+      for (let j = 0; j < 4; j++) {
+        const k = pos.length / 3;
+        for (const n of [0, 1]) {
+          const [z, y] = points[(j + n) % 4];
+          corner.copy(p).addScaledVector(side, z).addScaledVector(up, y);
+          pos.push(corner.x, corner.y, corner.z);
+          uv.push(s / 3, 1 - (j === 2 ? (n ? end : start) : 470) / 512);
+        }
+        if (i) idx.push(k - stride, k, k - stride + 1, k - stride + 1, k, k + 1);
+      }
+    }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;

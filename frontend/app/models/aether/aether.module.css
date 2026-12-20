@@ -1,29 +1,90 @@
-.page { position: fixed; inset: 0; background: #000; color: #e8e8e8; font-family: var(--font-geist-sans, system-ui, sans-serif); }
-.canvas { position: absolute; inset: 0; }
-.title { position: absolute; top: 16px; left: 16px; font-size: 15px; letter-spacing: 0.02em; opacity: 0.9; pointer-events: none; }
-.phase { position: absolute; top: 44px; left: 16px; max-width: min(420px, calc(100vw - 32px)); pointer-events: none; }
-.phaseName { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.6; }
-.caption { font-size: 15px; line-height: 1.4; margin-top: 4px; }
-.readout { font-family: var(--font-geist-mono, ui-monospace, monospace); font-size: 13px; margin-top: 8px; opacity: 0.85; white-space: pre; }
-/* A hovered or clicked star, as the main page's label (page.module.css .globeLabel). */
-.star { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); width: min(34rem, calc(100vw - 32px)); text-align: center; pointer-events: none; font-family: var(--font-roboto-mono), ui-monospace, monospace; font-size: 0.875rem; }
-.starRow { display: flex; gap: 0.5rem; align-items: center; justify-content: center; flex-wrap: wrap; }
-.starName { color: #00ff00; }
-.starType { color: rgba(0, 255, 0, 0.6); }
-.starDim { color: rgba(255, 255, 255, 0.5); }
-.starFact { margin-top: 0.25rem; font-size: 0.75rem; line-height: 1.5; color: rgba(255, 255, 255, 0.5); }
-.orbit { position: absolute; right: 16px; top: 16px; width: 150px; height: 150px; pointer-events: none; }
-/* As the models page's viewer buttons (models.module.css .explode). */
-.launch {
-  position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
-  background: none; border: 1px solid #00ff00; padding: 0.2rem 0.6rem; color: #bbb;
-  font-family: var(--font-roboto-mono), ui-monospace, monospace; font-size: 0.75rem; cursor: pointer;
+.page, .inScene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background: #000;
+  color: #f1f1ee;
+  font-family: var(--font-geist-sans, system-ui, sans-serif);
+  --mono: var(--font-roboto-mono, ui-monospace, monospace);
+  --edge: 22px;
+  --bottom: max(var(--edge), env(safe-area-inset-bottom));
 }
-.launch:hover { color: #ededed; }
-.launch:disabled { opacity: 0.3; cursor: default; }
-/* `launch aether` on the main page: fills the scene's cell; the text is a little smaller there. */
-.inScene { position: absolute; inset: 0; overflow: hidden; color: #e8e8e8; font-family: var(--font-geist-sans, system-ui, sans-serif); }
-.inScene .phase { top: 16px; max-width: min(360px, calc(100% - 32px)); }
-.inScene .caption { font-size: 13px; }
-.inScene .readout { font-size: 12px; }
-.inScene .orbit { width: 120px; height: 120px; }
+.inScene { position: absolute; --edge: 14px; }
+.canvas { position: absolute; inset: 0; }
+.title, .phase, .star, .readout {
+  position: absolute;
+  pointer-events: none;
+  text-shadow: 0 1px 3px #000, 0 0 9px #000;
+}
+.title { top: var(--edge); left: var(--edge); font-size: 16px; font-weight: 500; }
+.phase {
+  top: calc(var(--edge) + 33px);
+  left: var(--edge);
+  width: min(330px, 38%);
+}
+.inScene .phase { top: var(--edge); }
+.phaseName { font: 12px var(--mono); letter-spacing: 0.11em; text-transform: uppercase; color: #b9c3c5; }
+.caption { margin-top: 5px; font-size: 15px; line-height: 1.4; }
+.readout {
+  bottom: var(--bottom); left: var(--edge);
+  white-space: pre;
+  font: 12px/1.55 var(--mono);
+}
+.star {
+  top: var(--edge);
+  left: 50%; transform: translateX(-50%);
+  width: min(32rem, 68%);
+  text-align: center;
+  font: 13px/1.5 var(--mono);
+}
+.starName { color: #72ff8b; }
+.starDim { margin-left: 0.75em; }
+.starFact { margin-top: 0.25rem; font-size: 12px; }
+.orbit { position: absolute; right: var(--edge); top: var(--edge); width: 144px; height: 144px; pointer-events: none; }
+.controls {
+  position: absolute;
+  bottom: var(--bottom); left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center;
+  font: 12px var(--mono); white-space: nowrap;
+  background: rgba(8, 10, 12, 0.9);
+}
+.controls button, .controls select, .controls a, .controls span {
+  display: flex; align-items: center; box-sizing: border-box;
+  height: 38px; padding: 0 12px;
+  background: transparent;
+  font: inherit; color: inherit;
+  text-decoration: none; cursor: pointer;
+  border: 1px solid #ffffff38;
+}
+.controls select { color-scheme: dark; border-left: none; border-right: none; padding: 0 5px 0 9px; }
+.controls .launch { color: #79ff91; border-color: #6cf886; justify-content: center; min-width: 75px; }
+.controls button:hover, .controls select:hover, .controls a:hover { background: #ffffff1c; }
+.controls option { background: #080a0c; }
+.controls :focus-visible { outline: 2px solid white; outline-offset: 2px; }
+@container (max-width: 900px) {
+  .readout { bottom: calc(var(--bottom) + 58px); }
+  .star { top: auto; bottom: calc(var(--bottom) + 146px); width: 90%; }
+  .orbit { top: auto; bottom: calc(var(--bottom) + 52px); width: 90px; height: 90px; }
+  .caption { font-size: 14px; }
+  .phase { width: min(290px, 52%); }
+}
+@container (max-width: 570px) {
+  .phase { width: calc(100% - var(--edge) * 2); }
+  .readout { font-size: 11px; }
+  .star { bottom: calc(var(--bottom) + 146px); font-size: 12px; }
+  .orbit { width: 80px; height: 80px; }
+  .controls > * { min-height: 44px; }
+}
+@container (max-height: 560px) {
+  .caption { font-size: 12px; }
+  .readout { display: none; }
+  .phase { top: 10px; width: min(260px, 61%); }
+  .title, .starFact { display: none; }
+  .star { top: auto; bottom: calc(var(--bottom) + 46px); width: 94%; font-size: 11px; }
+  .orbit { top: 10px; bottom: auto; width: 62px; height: 62px; }
+  .controls > * { height: 34px; min-height: 34px; }
+}
+@container (max-height: 340px) {
+  .caption { display: none; }
+}
