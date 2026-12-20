@@ -226,7 +226,7 @@ function Model({ probe, shot, selected, inspect, url, title, exploded, focus, se
   const opening = presentation(probe);
   const preset = opening.views?.find(v => v.label === shot);
   const separation = probe === "eagle" && exploded
-    ? { direction: [0.42, 0.14, 1], target: [0, 5.1, 0], radius: 5.5 } : null;
+    ? { direction: [0.42, 0.14, 1], target: [0, 5.0, 0], radius: 6.18 } : null;
   const engine = useMemo(() => selected ? engineAt(scene, selected) : null, [scene, selected]);
   const frame = compose(engine ? engineFrame(engine) : separation ?? preset ?? opening, sphere, camera.fov, aspect);
   const reduced = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);

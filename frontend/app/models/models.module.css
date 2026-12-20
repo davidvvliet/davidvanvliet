@@ -100,12 +100,23 @@
   font-size: 0.8rem; line-height: 1.5; color: #00ff00;
 }
 .intro > span { display: block; max-width: calc(560px - 1.5rem); } /* about two grid cards wide */
-.gridArea { flex: 1; position: relative; min-height: 0; }
+.gridArea { flex: 1; position: relative; min-height: 0; container-type: inline-size; }
 .cards {
   position: absolute; inset: 0; overflow-y: auto;
   display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); align-content: start;
 }
 .rowBreak { grid-column: 1 / -1; }
+.feature {
+  display: block; position: relative; aspect-ratio: 2; grid-column: span 2;
+  border-right: var(--line); border-bottom: var(--line); color: #ededed;
+}
+.feature img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.feature span {
+  position: absolute; inset: auto 0 0; padding: 3rem 0.75rem 0.75rem;
+  background: linear-gradient(transparent, #090909eb);
+}
+.feature:hover span, .feature:focus-visible span { color: #00ff00; }
+@container (max-width: 580px) { .feature { grid-column: 1 / -1; } }
 .card {
   position: relative; aspect-ratio: 1; display: block; color: inherit; text-decoration: none;
   border-right: var(--line); border-bottom: var(--line);

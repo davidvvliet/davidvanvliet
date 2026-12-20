@@ -472,7 +472,7 @@ def ladder(trim, spec, foot, knee):
         )
         trim.pipe(DARK, 0.038, knee, (s * 0.375, -3.125, 3.028))
     # Foil-wrapped post carries the plate behind the ladder.
-    at = bottom + 1.5 * pitch * direction_up - normal * 0.041
+    at = bottom + 1.5 * pitch * direction_up - normal * 0.028
     trim.pipe(
         SILVER, 0.085, at - 0.16 * direction_up - normal * 0.09, at + 0.16 * direction_up - normal * 0.09
     )

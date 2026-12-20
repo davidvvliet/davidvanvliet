@@ -14,6 +14,16 @@
     "NASA/KSC, KSC-97pc732 (platform and PCDU colours)",
     "NASA/JPL, PIA04603 (blanket colour)"
   ],
+  "eagle": [
+    "Dimensions and stage arrangement from NASA’s Apollo 11 Press Kit, pp. 96–103.",
+    "Landing gear based on W. F. Rogers, NASA TN D-6850, configuration and Apollo 11 flight-test sections and Appendix C.",
+    "Layout reference and flag and lettering textures adapted from Apollo Lunar Module, NASA / Michael D. Carbajal. LM-5 reconstruction by this site.",
+    "Exterior reference from NASA’s Apollo 11 Hasselblad photographs, magazine 44, including AS11-44-6576, 6581 and 6584.",
+    "Cabin and finishes based on NASA AS11-40-5863.",
+    "Ladder plaque texture derived from NASA AS11-40-5899.",
+    "Plume shields, aft panels and jet detail from NASA AS11-40-5922.",
+    "Surface colours and rear details based on NASA AS11-40-5927."
+  ],
   "f1": [
     "NASA/MSFC, Saturn V News Reference F-1 fact sheet (drawing and data)",
     "Rocketdyne, F-1 Engine Data manual R-3896-1 (dimensions)",

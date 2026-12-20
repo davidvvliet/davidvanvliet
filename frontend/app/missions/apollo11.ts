@@ -16,6 +16,7 @@ export const apollo11: MissionSpec = {
     { jd: 2440423.3459, lines: ["__TIMED__Duke [CAPCOM]: Roger, Twan...Tranquility. We copy you on the ground. You got a bunch of guys about to turn blue. We're breathing again. Thanks a lot.__TIMED__102:46:06"] },
     { jd: 2440423.34602, lines: ['__TIMED__Aldrin: Thank you.__TIMED__102:46:16'] },
     { jd: 2440423.34604, lines: ["__TIMED__Duke [CAPCOM]: You're looking good here.__TIMED__102:46:18", '\u00a0'] },
+    { jd: 2440423.34606, lines: ['__MODEL__eagle', '__DIM__Eagle at Tranquility Base. Separate the stages to see what stayed on the Moon.'] },
     // The first step: the last 16 s of NASA's restored TV comparison, muted, at 2x with the line as text;
     // "That's one small step" is spoken at 109:24:23 (Lunar Surface Journal), 0.8 s into the clip.
     { jd: 2440423.62248, lines: ['Six and a half hours later.', '__VIDEO__/apollo11-step.webm@jd:2440423.62248', '__DIM__Armstrong makes history. Video: NASA.'] },

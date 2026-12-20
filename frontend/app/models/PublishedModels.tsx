@@ -103,20 +103,21 @@ export default function PublishedModels({ models, circuit, dashboard }: {
       </div>
     );
   }
-  // The vehicles in ORGS order; then on rows of their own my own design, Altair Aether, and the way into
-  // /circuits, shown by one of its boards.
+  // Vehicles first, then a wide view of the launcher and a live circuit board.
   const card = (m: Published): CardItem => ({
     key: m.probe, href: m.page ?? `/models?probe=${m.probe}`, url: `/models/${m.grid ? "grid/" : ""}${m.probe}.glb`, title: m.title,
     thumb: m.thumb ? `/models/${m.probe}.webp` : undefined, corner: <Logos model={m} />, pivot: m.pivot,
   });
   const OWN = ["aether"];
   const cards = models.filter((m) => m.listed && !OWN.includes(m.probe)).sort((a, b) => orgRank(a) - orgRank(b)).map(card);
-  const own = models.filter((m) => OWN.includes(m.probe)).map(card);
+  const own = models.filter((m) => OWN.includes(m.probe)).map((m) => ({
+    ...card(m), poster: "/models/aether-launch/pad.webp",
+  }));
   const more: CardItem[] = circuit ? [{
     key: "circuits", href: "/circuits", url: `/circuits/${circuit}.glb`, title: "My circuit experiments",
   }] : [];
   return (
-    <Grid back={{ href: "/", label: "← explore" }} title="Models" rows={[cards, own, more]} empty="No published models yet.">
+    <Grid back={{ href: "/", label: "← explore" }} title="Models" rows={[cards, [...own, ...more]]} empty="No published models yet.">
       I built these models with my Blender harness using engineering drawings, mission records and photographs.
       Open a model to inspect its parts and see its sources.
     </Grid>
@@ -197,7 +198,7 @@ function Sources({ sources }: { sources: Published["sources"] }) {
 }
 
 // A card in a grid: its model spinning (its thumbnail until then), a title, and a corner (logos).
-export type CardItem = { key: string; href: string; url: string; title: string; thumb?: string; corner?: React.ReactNode; pivot?: [number, number, number] | null };
+export type CardItem = { key: string; href: string; url: string; title: string; poster?: string; thumb?: string; corner?: React.ReactNode; pivot?: [number, number, number] | null };
 
 // A page of cards (/models, /circuits): the header, the intro in green, then the cards, each row of
 // `rows` starting a new line of the grid.
@@ -226,7 +227,13 @@ export function Grid({ back, title, rows, empty, children }: {
           {groups.length === 0 && <div className={styles.empty}>{empty}</div>}
           {groups.map((row, i) => [
             i > 0 && <div key={`break${i}`} className={styles.rowBreak} />,
-            ...row.map((c) => <Card key={c.key} item={c} spin={spin} root={scroller} />),
+            ...row.map((c) => c.poster ? (
+              <Link key={c.key} href={c.href} className={styles.feature}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={c.poster} alt="" width={1440} height={720} />
+                <span>{c.title} · Lunar mass driver ↗</span>
+              </Link>
+            ) : <Card key={c.key} item={c} spin={spin} root={scroller} />),
           ])}
         </div>
         <Canvas style={{ position: "absolute", inset: 0, pointerEvents: "none" }} dpr={[1, 2]} gl={{ alpha: true, antialias: true }}>

@@ -1,4 +1,11 @@
 {
+  "eagle": {
+    "direction": [0.42, 0.14, 1], "target": [0, 3.1, 0], "radius": 4.65, "rim": true,
+    "views": [
+      { "label": "Hatch", "direction": [0.16, 0.08, 1], "target": [0, 4.31, 1.72], "radius": 1.22 },
+      { "label": "Plaque", "direction": [-0.09, 0.47, 1], "target": [0, 1.2455, 3.8714], "radius": 0.157 }
+    ]
+  },
   "starship": {
     "direction": [-0.42, 0.19, 0.97], "scale": 0.94, "rim": true,
     "views": [
@@ -47,6 +54,6 @@
   "star-tracker-n6": { "direction": [-0.55, 0.54, 0.88], "scale": 0.79, "rim": true },
   "star-tracker-hat": { "direction": [-0.55, 0.54, 0.88], "scale": 0.85 },
   "rocket-recorder": { "direction": [0.44, 0.66, 0.85], "scale": 0.91 },
-  "air-quality": { "direction": [0.18, 1, 0.35], "scale": 0.89 },
-  "muse-voice": { "direction": [0.31, 1, 0.57], "scale": 0.92 }
+  "air-quality": { "direction": [0.08, 0.95, 0.36], "scale": 0.89 },
+  "muse-voice": { "direction": [-0.08, 0.95, -0.36], "scale": 0.92 }
 }
