@@ -1,0 +1,69 @@
+{
+  "title": "Apollo 11 · Saturn V (SA-506)",
+  "logos": ["nasa", "rocketdyne"],
+  "viewer": {"explore": false},
+  "engines": ["f1"],
+  "note": "The complete Apollo 11 stack at Pad 39A, with dry paint visible before propellant loading. Dimensions are in metres. The Blender +Z axis (GLB +Y) runs through the center engine, from its nozzle lip to the escape tower. +X faces Position I and +Y faces Position II (the umbilical tower).",
+  "sources": [
+    {"id":"stations","title":"Saturn V/Apollo Configuration · SNA-8-D-027 (III) Rev 2, Fig. 2-3","url":"https://ntrs.nasa.gov/api/citations/19730060772/downloads/19730060772.pdf#page=24","licence":"NASA contractor report, dimensions only","credit":"Stack stations and separation planes from the Saturn V/Apollo configuration drawing, NASA NTRS 19730060772, Fig. 2-3."},
+    {"id":"dynamic","title":"Apollo Saturn V Configurations, Fig. 2-1 and section 2.1","url":"https://ntrs.nasa.gov/api/citations/19700022502/downloads/19700022502.pdf#page=16","licence":"NASA technical report, dimensions only","credit":"Engine supports and envelope cross-check from NASA NTRS 19700022502."},
+    {"id":"base","title":"Geometry of the Saturn V, S-IC stage, base area, Fig. 2","url":"https://ntrs.nasa.gov/api/citations/19670014015/downloads/19670014015.pdf#page=14","licence":"NASA technical report, dimensions only","credit":"Engine fairings and fin plan from NASA NTRS 19670014015, Fig. 2."},
+    {"id":"pad","title":"Apollo/Saturn V orientation on Pad A, AS-511, Fig. 3-1","url":"https://ntrs.nasa.gov/api/citations/19720012732/downloads/19720012732.pdf#page=24","licence":"NASA technical report, layout only","credit":"Pad axes from the Apollo 16 orientation drawing, NASA NTRS 19720012732."},
+    {"id":"manual","title":"MSFC-MAN-504, Saturn V Flight Manual, Figs. 4-1, 5-1 and 7-15","url":"https://www.ibiblio.org/apollo/Documents/Saturn_V_Flight_Manual_SA_504.pdf#page=61","licence":"NASA flight manual, dimensions only","credit":"Structure and engine clocking from MSFC-MAN-504."},
+    {"id":"press","title":"NASA Apollo 11 Press Kit, S-II stage","url":"https://science.nasa.gov/wp-content/uploads/2023/09/Apollo_11.pdf#page=116","licence":"NASA, factual dimensions","credit":"J-2 locations from the Apollo 11 Press Kit."},
+    {"id":"j2","title":"Saturn IB flight manual, section V, J-2 engine","url":"https://ntrs.nasa.gov/api/citations/19740021163/downloads/19740021163.pdf#page=132","licence":"NASA technical report, dimensions only"},
+    {"id":"model","title":"NASA 3D Resources · Saturn V","url":"https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Saturn%20V","licence":"NASA 3D Resources, free and without copyright","saved":"refs/saturn-v/reference-sheet.png","credit":"NASA 3D Resources, Saturn V, used to cross-check the silhouette."},
+    {"id":"rollout","title":"NASA KSC-69P-397 · Apollo 11 rollout","url":"https://images-assets.nasa.gov/image/KSC-69P-397/KSC-69P-397~orig.jpg","licence":"NASA/KSC, public domain","saved":"refs/saturn-v/KSC-69P-397.jpg","credit":"First-stage markings traced from KSC-69P-397, NASA."},
+    {"id":"liftoff","title":"NASA 6901001 · Apollo 11 liftoff, KSC-107-69PC-442","url":"https://images-assets.nasa.gov/image/6901001/6901001~orig.jpg","licence":"NASA/MSFC, public domain","saved":"refs/saturn-v/6901001.jpg","credit":"Roll patterns based on NASA 6901001."},
+    {"id":"side","title":"NASA 6900553 · Apollo 11 at liftoff","url":"https://images-assets.nasa.gov/image/6900553/6900553~orig.jpg","licence":"NASA/MSFC, public domain","saved":"refs/saturn-v/6900553.jpg","credit":"Second-stage lettering traced from NASA 6900553."},
+    {"id":"tower","title":"NASA S69-39961 · Apollo 11 liftoff from the tower","url":"https://images-assets.nasa.gov/image/S69-39961/S69-39961~orig.jpg","licence":"NASA, public domain","saved":"refs/saturn-v/S69-39961.jpg","credit":"Apollo spacecraft, adapter and escape tower based on NASA S69-39961."}
+  ],
+  "reference_model": {
+    "url": "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/3D%20Models/Saturn%20V/Saturn%20V.glb",
+    "source": "model",
+    "note": "34,814 triangles. Harness measured 12.987 m tall with a nominal lower barrel 1.24 m across. Scaling the height to Fig. 2-3 yields a 10.565 m barrel versus 10.0584 m. The illustrative blue tank, simplified escape system and lettering differ from KSC-69P-397 and S69-39961. The flight hardware here is independently constructed from the drawings and photos."
+  },
+  "dimensions": {
+    "stack": {"value":110.6462608,"object":"*","measure":"z","tolerance":0.0002,"source":"stations, Fig. 2-3, inches measured from the F-1 lip", "quote":"STA -115.36 … STA 4240.792","also":"dynamic, Fig. 2-1, 4356 in."},
+    "barrel": {"value":10.0584,"object":"sic_skin","measure":"diameter","tolerance":0.0002,"source":"stations, Fig. 2-3", "quote":"396 IN. DIA."},
+    "second": {"value":10.0584,"object":"sii_skin","measure":"diameter","tolerance":0.0002,"source":"stations, Fig. 2-3","quote":"396 IN. DIA."},
+    "third": {"value":6.604,"object":"sivb_skin","measure":"diameter","tolerance":0.0002,"source":"stations, Fig. 2-3","quote":"260 IN. DIA."},
+    "service": {"value":3.9116,"object":"service_module","measure":"diameter","source":"stations, Fig. 2-3","quote":"154 IN. DIA."},
+    "escape": {"value":0.6604,"object":"escape_motor","measure":"diameter","source":"dynamic, Fig. 2-1","quote":"26 IN. DIA."},
+    "sii_interstage": {"value":4.9784,"object":"sii_interstage_skin","measure":"z","source":"stations, Fig. 2-3, 1760 minus 1564 inches"},
+    "sii_engines": {"value":5.334,"from":{"object":"j2_1_nozzle","at":"origin"},"to":{"object":"j2_3_nozzle","at":"origin"},"measure":"distance","source":"press, PDF p. 116","quote":"17.5 foot diameter circle"}
+  },
+  "facts": {
+    "station_in": {"value":{"exit":-115.36,"splice":1541,"sic":1564,"j2":1664,"interstage":1760,"sii":2519,"third_gimbal":2645.853,"taper":2746.5,"sivb":3222.555,"iu":3258.555,"sla_joint":3340.045,"sla":3594.555,"sm":3756.555,"cm":3890.055,"tip":4240.792},"source":"stations, Fig. 2-3. Conversion is (station - exit) × .0254."},
+    "first_stage": {"value":{"fairing_start":48.5,"fairing_top":362.096,"fin_radius":9.9,"fairing_radius":2.43},"source":"base, Fig. 2, stations in inches. Radii are estimates in metres scaled on the 396 in diameter. Use the later stack drawing for the lip instead of this drawing's -115.494."},
+    "layout": {"value":"Four peripheral engines, one centered. The outboard axes lie on a diagonal through each fin.", "source":["dynamic, section 2.1 and Fig. 2-1","manual, Fig. 7-15","pad, Fig. 3-1. Orientation of a later mission used for the same pad."]},
+    "retrorockets": {"value":8,"source":"manual, Fig. 4-23 and Fig. 4-1. Paired under the engine fairings. Approximate exposed cases."},
+    "j2_exit_from_gimbal_in": {"value":110,"source":"stations, Fig. 2-3. Estimated 119 px below STA 1664 on a 435 px, 396 inch barrel. Applied to both upper stages."},
+    "j2": {"value":{"kind":"rocket","nozzle":{"exit_diameter":2.0,"wall":0.0255,"length":1.91,"area_ratio":27,"initial_angle_deg":34,"exit_angle_deg":8},"chamber":{"diameter":0.52,"convergent_length":0.22,"length":0.32},"powerhead":{"diameter":0.75,"height":0.38},"materials":{"nozzle":"nozzle_steel","chamber":"dark_metal","powerhead":"foil_silver"}},"source":["j2, PDF p. 132, 80.75 in diameter envelope, rounded to 2.051 m across including the wall","manual, Fig. 5-1. Approximate bell, throat, chamber and powerhead proportions from the stage cutaway, for external views only."]},
+    "paint": {"value":"Roll marks on the lower tank, upper skirt and interstages. Glyph outlines sampled from originals, hand traced on a normalized grid.", "source":["rollout, USA around x=1366 y=1965–2085 at 2346×2988, flag directly above","side, UNITED STATES around x=1106 y=1298–1500 at 2386×3000","liftoff, band extents from 640 px high preview, y=409, 325, 283 and 202","tower, panel lines, silver service module and four-legged tower"]}
+  },
+  "materials": {
+    "enamel": {"hex":"#e1e6e8","metallic":0.04,"roughness":0.57,"source":"tower, 7 by 7 px average centered at (204,248) in 443 by 640 preview coordinates"},
+    "roll": {"hex":"#131619","metallic":0.02,"roughness":0.6,"source":"tower, estimated neutral black from instrument unit at (206,445), sample #0b1307 with green cast"},
+    "lettering": {"hex":"#bf241e","metallic":0,"roughness":0.58,"source":"liftoff, estimate of the red beneath strong exhaust lighting with the red in the NASA reference as a hue guide"},
+    "canton": {"hex":"#1f3761","metallic":0,"roughness":0.55,"source":"rollout, approximate value of the dark union, color inferred from the US flag in the model"},
+    "alloy": {"hex":"#bcc7cf","metallic":0.74,"roughness":0.34,"source":"tower, service module at (208,261) reads #788484 in shade, estimated lit alloy"},
+    "nozzle_steel": {"hex":"#62666d","metallic":0.75,"roughness":0.52,"source":"manual, Fig. 5-1, estimated neutral tone of the shaded J-2 bells"}
+  },
+  "open_questions": [
+    "The closest station drawing is the Saturn V family configuration. Small flight-specific fairings, thermal covers, rib spacing and access panels are estimates from the photos.",
+    "The rib patterns and markings are reconstructed rather than exact stencils. The upper stages use simplified J-2 engines. Internal tanks and spacecraft beneath the adapter are omitted."
+  ],
+  "closeups": [
+    {"name":"Five F-1s","target":[0,0,3.8],"look":[0.12,-0.12,1],"radius":10.6},
+    {"name":"Fin and thrust structure","target":[4,-4,7],"look":[-0.99,-0.14,0.05],"radius":7.7},
+    {"name":"First-stage markings","target":[3,-3,24.5],"look":[-1,1,0],"radius":12.6},
+    {"name":"Staging band","target":[0,0,46],"look":[0,-1,-0.1],"radius":8.1},
+    {"name":"S-II roll pattern","target":[0,0,58],"look":[0,-1,0],"radius":9.7},
+    {"name":"Third-stage adapter","target":[0,0,72],"look":[1,-0.5,0.2],"radius":8.3},
+    {"name":"Spacecraft adapter","target":[0,0,91],"look":[0.3,-1,0.1],"radius":8.5},
+    {"name":"Command and service modules","target":[0,0,98],"look":[-0.36,1,0.12],"radius":5.3},
+    {"name":"Escape tower","target":[0,0,104.7],"look":[0,-1,0.1],"radius":4.5}
+  ],
+  "budget": {"triangles":50000,"glb_bytes":1500000}
+}

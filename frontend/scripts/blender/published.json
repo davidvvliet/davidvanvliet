@@ -501,6 +501,40 @@
    "specs/raptor3vac.json": "0da8004c228b7b6e"
   }
  },
+ "saturn-v": {
+  "approved": "2026-12-20 00:37",
+  "inputs": {
+   "blender.json": "7bbc071b6e396ec4",
+   "build.py": "0a12b6dc0f17d4e0",
+   "lib/__init__.py": "e3b0c44298fc1c14",
+   "lib/bake.py": "74d319683d9c87d6",
+   "lib/checks.py": "f4647a39597eec71",
+   "lib/engines.py": "955b02f762f4370f",
+   "lib/includes.py": "1ac417da5ce8750a",
+   "lib/livery.py": "fe683f8f6dfc9308",
+   "lib/materials.py": "7f1ec57b22c0d1b5",
+   "lib/parts.py": "8c1e4b2e2f77cf08",
+   "lib/parts_aero.py": "3f33c19b46511f0f",
+   "lib/parts_core.py": "93c2b1c891166bd9",
+   "lib/parts_shapes.py": "afd2a71c76b0502b",
+   "lib/parts_skin.py": "a9832566d73151b3",
+   "lib/rig.py": "79f2cbaffbed5b5b",
+   "lib/sources.py": "425a2fcd692532e6",
+   "lib/textures.py": "7daa18205cf41859",
+   "lib/tiling.py": "b0228efca9931442",
+   "probes/saturn-v.py": "a4eccf4382b292f3",
+   "refs/f1/factsheet_drawing.jpg": "3dfe5330d7b20b66",
+   "refs/f1/powerhead_6413912.jpg": "474b40f091be4288",
+   "refs/f1/saturn_v_engines_0201422.jpg": "20879e50de70e914",
+   "refs/f1/side_6862832.jpg": "b79bde351e894943",
+   "refs/saturn-v/6900553.jpg": "1b79c5a1e64469a4",
+   "refs/saturn-v/6901001.jpg": "199d96bbc55e2fc9",
+   "refs/saturn-v/KSC-69P-397.jpg": "9a0bddd7be3a064d",
+   "refs/saturn-v/S69-39961.jpg": "5c29e1d36f6e2ef1",
+   "specs/f1.json": "f538314f7d6f8184",
+   "specs/saturn-v.json": "5ec0f1184783f2bd"
+  }
+ },
  "starship": {
   "approved": "2026-12-19 20:21",
   "inputs": {

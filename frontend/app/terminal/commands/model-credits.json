@@ -88,6 +88,24 @@
     "SpaceX, photo of Raptor 1, 2 and 3 (measured, not reproduced)",
     "SpaceX, render of the Block 3 ship's aft end (engine layout, flap hinges)"
   ],
+  "saturn-v": [
+    "Stack stations and separation planes from the Saturn V/Apollo configuration drawing, NASA NTRS 19730060772, Fig. 2-3.",
+    "Engine supports and envelope cross-check from NASA NTRS 19700022502.",
+    "Engine fairings and fin plan from NASA NTRS 19670014015, Fig. 2.",
+    "Pad axes from the Apollo 16 orientation drawing, NASA NTRS 19720012732.",
+    "Structure and engine clocking from MSFC-MAN-504.",
+    "J-2 locations from the Apollo 11 Press Kit.",
+    "NASA 3D Resources, Saturn V, used to cross-check the silhouette.",
+    "First-stage markings traced from KSC-69P-397, NASA.",
+    "Roll patterns based on NASA 6901001.",
+    "Second-stage lettering traced from NASA 6900553.",
+    "Apollo spacecraft, adapter and escape tower based on NASA S69-39961.",
+    "NASA/MSFC, Saturn V News Reference F-1 fact sheet (drawing and data)",
+    "Rocketdyne, F-1 Engine Data manual R-3896-1 (dimensions)",
+    "NASA/MSFC, photo of an F-1 engine assembly",
+    "NASA/MSFC, photo of the Saturn V's F-1 engines",
+    "NASA/MSFC, photo of an F-1 powerhead"
+  ],
   "starship": [
     "SpaceX, \"Introducing Starship V3\" (engines, grid fins, hot stage)",
     "SpaceX, photo of the Flight 13 Starship stack on Pad 2 (proportions, flaps, hot-stage ring)",
