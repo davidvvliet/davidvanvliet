@@ -1,0 +1,112 @@
+                                                -86-
+
+
+
+            COMMAND AND SERVICE MODULE STRUCTURE, SYSTEMS
+
+
+          The A p o l l o s p a c e c r a f t f o r t h e A p o l l o 11 m i s s i o n i s comprised
+of Command Module 1 0 7 , S e r v i c e Module 1 0 7 , Lunar Module 5 , a
+s p a c e c r a f t - l u n a r module a d a p t e r (SLA) and a l a u n c h e s c a p e s y s t e m .
+The SLA s e r v e s as a m a t i n g s t r u c t u r e between t h e i n s t r u m e n t u n i t
+a t o p t h e S-IVB s t a g e of t h e S a t u r n V l a u n c h v e h i c l e and as a
+h o u s i n g f o r t h e lunar module.
+           Launch Escape System (LES) -- P r o p e l s command module t o
+s a f e t y i n an a b o r t e d l a u n c h . I t i s made up o f an open-frame t o w e r
+s t r u c t u r e , mounted t o t h e command module by four f r a n g i b l e b o l t s , and
+t h r e e s o l i d - p r o p e l l a n t r o c k e t m o t o r s : a 147,000 p o u n d - t h r u s t l a u n c h
+excape s y s t e m motor, a 2,400-pound-thrust p i t c h c o n t r o l motor, and
+a 31,500-pound-thrust t o w e r j e t t i s o n motor. Two c a n a r d vanes n e a r
+t h e t o p d e p l o y t o t u r n t h e command module a e r o d y n a m i c a l l y t o an
+a t t i t u d e w i t h t h e h e a t - f h i e l d f o r w a r d . A t t a c h e d t o t h e base of
+t h e l a u n c h e s c a p e t o w e r i s a b o o s t p r o t e c t i v e c o v e r composed of
+r e s i n impregnated f i b e r g l a s s covered w i t h cork, t h a t p r o t e c t s the
+command module from aerodynamic n e a t i n g d u r i n g b o o s t and r o c k e t
+e x h a u s t gases from t h e main and t h e j e t t i s o n m o t o r s . The s y s t e m
+i s 33 f e e t t a l l , f o u r f e e t i n d i a m e t e r a t t h e base, and weighs
+8,910 pounds.
+          Command Module (CM) S t r u c t u r e            --
+                                                          The b a s i c s t r u c t u r e of t h e
+command module i s a p r e s s u r e v e s s e l e n c a s e d i n h e a t s h i e l d s , cone-
+s h a p e d 11 f e e t 5 i n c h e s h i g h , base d i a m e t e r o f 1 2 f e e t 1 0 i n c h e s , and
+l a u n c h w e i g h t 12,250 pounds.
+          The command module c o n s i s t s of t h e f o r w a r d compartment which
+c o n t a i n s two r e a c t i o n c o n t r o l e n g i n e s and components of t h e E a r t h
+l a n d i n g system; t h e crew compartment o r i n n e r p r e s s u r e v e s s e l
+c o n t a i n i n g crew a c c o m o d a t i o n s , c o n t r o l s and d i s p l a y s , and many
+of t h e s p a c e c r a f t s y s t e m s ; and t h e a f t compartment h o u s i n g t e n
+r e a c t i o n c o n t r o l e n g i n e s , p r o p e l l a n t t a n k a g e , h e l i u m t a n k s , water
+t a n k s , a n d t h e CSM u m b i l i c a l c a b l e .         The crew compartment c o n t a i n s
+210 c u b i c f e e t of h a b i t a b l e volume.
+          H e a t - s h i e l d s a r o u n d t h e t h r e e compartments a r e made of
+b r a z e d s t a i n l e s s s t e e l honeycomb w i t h an o u t e r l a y e r of p h e n o l i c
+epoxy r e s i n as an a b l a t i v e material.                  Shield thickness, varying
+a c c o r d i n g t o h e a t l o a d s , r a n g e s from 0 . 7 i n c h a t t h e apex t o 2.7
+inches at t h e a f t end.
+        The s p a c e c r a f t i n n e r s t r u c t u r e i s of sheet-aluminum honey-
+comb bonded sandwhich r a n g i n g i n t h i c k n e s s from 0 . 2 5 i n c h t h i c k
+a t f o r w a r d a c c e s s t u n n e l t o 1 . 5 i n c h e s t h i c k a t base.
+
+
+
+
+                                             -more-
+e      a
+
+    APOLLO SPACECRAFT
+                                               -88-
+
+          CSM 107 and LM-5 a r e e q u i p p e d w i t h t h e probe-and-drogue
+docking hardware. The p r o b e a s s e m b l y i s a powered f o l d i n g
+c o u p l i n g and impact a t t e n t u a t i n g d e v i c e mounted on t h e CM t u n n e l
+t h a t mates w i t h a c o n i c a l drogue mounted i n t h e LM d o c k i n g t u n n e l .
+After the 12 a u t o m a t i c d o c k i n g l a t c h e s a r e checked f o l l o w i n g a
+docking maneuver, b o t h t h e probe and drogue a s s e m b l i e s a r e removed
+from t h e v e h i c l e t u n n e l s and stowed t o a l l o w f r e e crew t r a n s f e r
+between t h e CSM and LM.
+          S e r v i c e Module (SM) S t r u c u t r e       --      The s e r v i c e module i s a
+c y l i n d e r 12 f e e t 1 0 i n c h e s i n d i a m e t e r b y 24 f e e t 7 i n c h e s h i g h .
+F o r t h e A p o l l o 11 m i s s i o n , it w i l l weigh, 51,243 pounds a t launch.
+Aluminum honeycomb Panels one i n c h t h i c k form t h e o u t e r s k i n . and
+m i l l e d aluminum r a d i a l beams s e p a r a t e t h e i n t e r i o r i n t o s i x s e c t i o n s
+a r o u n a a c e n t r a l c y l i n d e r c o n t a i n i n g two h e l i u m s p h e r e s , f o u r s e c t i o n s
+c o n t a i n j n g S e r v i c e p r o p u l s i o n s y s t e m f u e l - o x i d i z e r tankage, a n o t h e r
+c o n t a i n i n g f u e l c e l l s , c r y o g e n i c oxygen and hydrogen, and one
+s e c t o r e s s e n t i a l l y empty.
+          Spacecraft-LM Adapter (SLA) S t r u c t u r e -- The s p a c e c r a f t LM
+a d a p t e r i s a t r u n c a t e d cone 2 8 f e e t l o n g t a p e r i n g from 260 i n c h e s
+d i a m e t e r a t t h e base t o 154 i n c h e s a t t h e f o r w a r d end a t t h e
+s e r v i c e module m a t i n g l i n e . Aluminum honeycomb 1 . 7 5 i n c h e s t h i c k
+i s t h e s t r e s s e d - s u n s t r u c t u r e f o r t h e s p a c e c r a f t adapter. The
+SLA weighs 4 , 0 0 9 pounds.
+
+                                              CSM Systems
+          Guidance, N a v i g a t i o n and C o n t r o l System (GNCS) -- Measures
+and c o n t r o l s s p a c e c r a f t p o s i t i o n , a t t i t u d e , and v e l o c i t y , c a l c u l a t e s
+t r a j e c t o r y , c o n t r o l s s p a c e c r a f t -~
+                                                          DroDulsion s v s t e m t h r u s t v e c t o r .
+a n d - d i s p l a y s a b o r t d a t a . The g u i d a n c e s y s t e m c o n s i s t s of t h r e e >
+subsystems: i n e r t i a l , made up o f an i n e r t i a l measurement u n i t and
+a s s o c i a t e d power and data components; computer which p r o c e s s e s
+i n f o r m a t i o n t o o r from o t h e r components; and o p t i c s , , i n c l u d i n g
+s c a n n i n g t e l e c o p e and s e x t a n t f o r c e l e s t i a l a n d / o r landmark
+s p a c e c r a f t n a v i g a t i o n . CSM 1 0 7 and s u b s e q u e n t modules a r e equipped
+w i t h a VHF r a n g i n g d e v i c e as a backup t o t h e LM rendezvous r a d a r .
+
+         S t a b i l i z a t i o n and C o n t r o l Systems (SCS) -- C o n t r o l s s p a c e -
+c r a f t r o t a t i o n , t r a n s l a t i o n , and t h r u s t v e c t o r and p r o v i d e s d i s p l a y s
+f o r c r e w - i n i t i a t e d maneuvers: backs U D t h e g u i d a n c e s v s t e m . I t
+has t h r e e s u b s y s t e m s ; a t t i t u d e r e f e r e n c e , a t t i t u d e c o n t r o l , and
+thrust vector control.
+         S e r v i c e P r o p u l s i o n System (SPS)        --       Provides t h r u s t f o r l a r g e
+s p a c e c r a f t v e l o c i t y changes t h r o u g h a gimbal-mounted 20.500-uound-           . -
+t h r u s t h y p e r g o l i c e n g i n e - u s i n g a n i t r o g e n t e t r o x i d e o x i d i z e r and a
+50-50 m i x t u r e of unsymmetrical d i m e t h y l h y d r a z i n e and h y d r a z i n e f u e l .
+This system i s i n t h e s e r v i c e module.                       The s y s t e m r e s p o n d s t o a u t o -
+m a t i c f i r i n g commands from t h e g u i d a n c e and n a v i g a t i o n s y s t e m or t o
+manual commands from t h e crew. The e n g i n e p r o v i d e s a c o n s t a n t
+t h r u s t l e v e l . The s t a b i l i z a t i o n and c o n t r o l s y s t e m gimbals t h e
+engine t o d i r e c t the t h r u s t v e c t o r through t h e s p a c e c r a f t c e n t e r of
+gravity.
+
+                                                  -more-

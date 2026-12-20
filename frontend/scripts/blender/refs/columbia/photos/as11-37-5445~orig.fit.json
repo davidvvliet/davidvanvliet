@@ -1,0 +1,18 @@
+{
+  "note":"Nose-on view from Eagle. Register with the umbilical, docking collar, side jets, hatch window and opposite sides of the heat shield. Compare the deployed antenna separately.",
+  "landmarks":[
+    {"xyz":[0,0,10.66],"px":[840,762]},
+    {"xyz":[0.506,0,10.66],"px":[795,758]},
+    {"xyz":[-0.506,0,10.66],"px":[885,765]},
+    {"xyz":[0,0.506,10.66],"px":[837,805]},
+    {"xyz":[0,-0.506,10.66],"px":[843,718]},
+    {"xyz":[0,-2.18,5.98],"px":[862,566]},
+    {"xyz":[0,-1.265,8.964],"px":[842,645]},
+    {"xyz":[0,2.04,7.43],"px":[832,878]},
+    {"xyz":[2.18,0,5.98],"px":[684,713]},
+    {"xyz":[-2.18,0,5.98],"px":[994,738]},
+    {"xyz":[1.956,0,7.574],"px":[691,724]},
+    {"xyz":[-1.956,0,7.574],"px":[988,742]}
+  ],
+  "centre":[0,0,7.5], "distance":28, "iters":0
+}

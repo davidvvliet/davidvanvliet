@@ -1,0 +1,14 @@
+{
+  "note":"Estimate the location of the insignia against the quadrants and radiators while Columbia was suspended at KSC. Red and blue protective covers are present only in the photograph.",
+  "landmarks":[
+    {"xyz":[1.383,1.383,6.397],"px":[595,518]},
+    {"xyz":[2.185,0,5.98],"px":[350,575]},
+    {"xyz":[0,2.185,5.98],"px":[765,588]},
+    {"xyz":[1.383,1.383,7.49],"px":[597,364]},
+    {"xyz":[1.383,1.383,4.26],"px":[589,832]},
+    {"xyz":[1.383,1.383,2.92],"px":[584,1008]},
+    {"xyz":[0,0,0],"px":[572,1314]},
+    {"xyz":[0,0,10.65],"px":[568,33]}
+  ],
+  "centre":[0,0,5.55], "distance":12, "iters":0
+}

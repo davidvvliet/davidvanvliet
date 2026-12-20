@@ -14,6 +14,13 @@
     "NASA/KSC, KSC-97pc732 (platform and PCDU colours)",
     "NASA/JPL, PIA04603 (blanket colour)"
   ],
+  "columbia": [
+    "Dimensions and mission configuration from NASA’s Apollo 11 Press Kit, pp. 86–88.",
+    "Systems and geometry informed by North American Rockwell’s Apollo Spacecraft News Reference.",
+    "Command module finish and antenna deployment based on NASA photograph AS11-37-5445.",
+    "Service module details and colours from NASA photograph S69-32370, scan by Kipp Teague.",
+    "Flag and lettering from NASA 3D Resources, Apollo Soyuz, texture APOLLO6. New CSM-107 geometry by this site."
+  ],
   "eagle": [
     "Dimensions and stage arrangement from NASA’s Apollo 11 Press Kit, pp. 96–103.",
     "Landing gear based on W. F. Rogers, NASA TN D-6850, configuration and Apollo 11 flight-test sections and Appendix C.",

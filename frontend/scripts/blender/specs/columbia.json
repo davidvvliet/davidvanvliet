@@ -1,0 +1,64 @@
+{
+  "title": "Apollo 11 · Columbia (CSM-107)",
+  "logos": ["nasa", "naa"],
+  "note": "Free flight, July 1969. Metres. The deployed S-band antenna and extended docking probe depict a rendezvous. +Z along thrust from the service engine exit, -Y through the crew hatch. On export +Y is up, +Z points toward the hatch. The docking probe separates from the capsule for return.",
+  "sources": [
+    {"id":"press","title":"NASA · Apollo 11 Press Kit, pp. 86–88","url":"https://science.nasa.gov/wp-content/uploads/2023/09/Apollo_11.pdf#page=90","licence":"NASA, educational or informational purposes.","read":"2026-12-20","saved":"refs/columbia/sources/press.txt","credit":"Dimensions and mission configuration from NASA’s Apollo 11 Press Kit, pp. 86–88."},
+    {"id":"manual","title":"North American Rockwell · Apollo Spacecraft News Reference, H missions","url":"https://apollojournals.org/alsj/CSM_News_Reference_H_Missions.pdf","licence":"Manufacturer’s reference, quoted dimensions only.","read":"2026-12-20","credit":"Systems and geometry informed by North American Rockwell’s Apollo Spacecraft News Reference."},
+    {"id":"front","title":"NASA · AS11-37-5445 from Eagle, 20 July 1969","url":"https://images-assets.nasa.gov/image/as11-37-5445/as11-37-5445~orig.jpg","licence":"NASA, educational or informational purposes.","read":"2026-12-20","credit":"Command module finish and antenna deployment based on NASA photograph AS11-37-5445."},
+    {"id":"side","title":"NASA · S69-32370, lifting CSM-107, 11 April 1969","url":"https://apollojournals.org/alsj/a11/ap11-S69-32370HR.jpg","licence":"NASA, educational or informational purposes.","read":"2026-12-20","credit":"Service module details and colours from NASA photograph S69-32370, scan by Kipp Teague."},
+    {"id":"soyuz","title":"NASA 3D Resources · Apollo Soyuz","url":"https://science.nasa.gov/3d-resources/apollo-soyuz/","licence":"NASA 3D Resources, “All of these assets are free to download and use.”","read":"2026-12-20","credit":"Flag and lettering from NASA 3D Resources, Apollo Soyuz, texture APOLLO6. New CSM-107 geometry by this site."}
+  ],
+  "reference_model": {
+    "url":"https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/3D%20Models/Apollo%20Soyuz/Apollo%20Soyuz.glb",
+    "source":"soyuz",
+    "note":"NASA lists Apollo Soyuz and a lunar lander. The ASTP stack is a different flight, with a docking adapter and no lunar antenna. model:ref measured 91 pieces and 32,996 triangles. The 5.124-unit barrel scales by 3.9116 / 5.124 to 4.77 m long, but the scaled 2.913-unit nozzle spans 2.22 m vs 2.40 in the engineering drawing. Use only the APOLLO6 marking art. ASTP is unsuitable for an exploded geometry comparison."
+  },
+  "dimensions": {
+    "barrel_diameter":{"object":"service_skin","measure":"diameter","value":3.9116,"tolerance":0.001,"source":"press, p.88","quote":"12 feet 10 inches in diameter"},
+    "service_height":{"object":["sps_nozzle","service_skin"],"measure":"z","value":7.493,"tolerance":0.001,"source":"press, p.88","quote":"24 feet 7 inches high","conflict":{"source":"manual, p.55","quote":"24 ft. 2 in."}},
+    "capsule_diameter":{"object":"capsule","measure":"diameter","value":3.9116,"tolerance":0.001,"source":"press, p.86","quote":"base diameter of 12 feet 10 inches"},
+    "capsule_height":{"object":["ablator","capsule"],"measure":"z","value":3.4798,"tolerance":0.001,"source":"press, p.86","quote":"11 feet 5 inches high","conflict":{"source":"manual, p.7","quote":"10 FT 7 IN"}},
+    "nozzle_exit":{"object":"sps_nozzle","measure":"diameter","value":2.4003,"tolerance":0.001,"source":"manual, pp.7 and 162, exit plane","quote":"7 FT 10 1/2 IN"},
+    "nozzle_extension":{"object":"sps_nozzle","measure":"z","value":2.8448,"tolerance":0.001,"source":"manual, p.162","quote":"9 feet 4 inches"},
+    "dish":{"object":"s_band_1","measure":"diameter","value":0.7874,"source":"manual, p.59","quote":"31-inch diameter"},
+    "quad_exit":{"object":"rcs_1","measure":"diameter","value":0.14224,"source":"manual, p.150","quote":"5.6 inches"},
+    "quad_length":{"object":"rcs_1","measure":"length","value":0.34036,"source":"manual, p.150","quote":"13.400 inches long"}
+  },
+  "facts": {
+    "shield":{"value":7.18,"source":"manual, pp.7, 50, approximate lower centre of convex shield at the bottom of the upper half of the SM fairing, scaled to the press kit diameter."},
+    "apertures":{"value":[0.7366,0.8636,0.2286,0.3302,0.2032],"source":"manual, pp.45–47, side hatch height and width (29 × 34 inches), round port (9), side and rendezvous panes (13, 8 × 13)."},
+    "antenna":{"value":0.2794,"source":["manual, p.59, four S-band dishes with an 11 inch square reflector and a folding boom perpendicular to the thrust axis","front, clock angle and rake estimated from the right lower limb, dish spacing from reflector width."]},
+    "equipment":{"source":["manual, pp.58–59, opposed lower radiators with nine horizontal tubes each, eight three-tube upper radiators and four orthogonal thruster clusters","manual, pp.45–50 and 150, six-point forward closure, five windows, twelve CM jets, two near the apex","press, p.88, six sectors, probe and twelve docking latches"]},
+    "photogrammetry":{"source":["front, register to docking ring, three thruster positions, umbilical, two heat-shield extremities and hatch window. The array is on the viewer’s right with the hatch upwards.","side, locate national markings, upper and lower radiator panels and scimitar. Register to body and jets, disregarding ground covers." ]},
+    "layout":{"source":["side, panel proportions, quad detailing and marking proportions estimated relative to SM width from y=456–991. Ignore the ground covers on the nose, bells and antennas.","front, estimate seam widths, covered optics, film strips, hatch and umbilical azimuths, folded seams and probe geometry from the 300 px CM diameter.","manual, pp.7, 58, 59, 162, nozzle profile and ribs, aft bulkhead, cable and antenna routing estimated from the 94.5 inch exit and 154 inch hull."]},
+    "marking":{"source":["soyuz, original APOLLO6 JPEG, restrict UVs to the marking at x=473–629, y=111–253","side, scale flag to roughly half text width as in S69-32370."]}
+  },
+  "materials": {
+    "chrome":{"hex":"#e5ded8","metallic":0.89,"roughness":0.22,"source":"front, sunlit film, x739–755 y718–724"},
+    "steel":{"hex":"#c1d5ea","metallic":0.72,"roughness":0.4,"source":"side, service barrel x566–622 y599–654"},
+    "panel":{"hex":"#899aa9","metallic":0.61,"roughness":0.46,"source":"side, adjacent panel x652–686 y489–660"},
+    "white":{"hex":"#e5ded8","metallic":0.22,"roughness":0.48,"source":"front, sunlit film x739–755 y718–724 as proxy for radiator paint"},
+    "bronze":{"hex":"#d3bdaf","metallic":0.76,"roughness":0.37,"source":"front, warm film x892–918 y777–797"},
+    "amber":{"hex":"#6d5628","metallic":0.63,"roughness":0.42,"source":"side, upper thermal strip x457–474 y399–429"},
+    "rim":{"hex":"#807a78","metallic":0.68,"roughness":0.43,"source":"front, reflector mean x937–975 y841–878"},
+    "bell":{"hex":"#67544e","metallic":0.73,"roughness":0.42,"source":"front, dark metal at x953–964 y847–854 as proxy for nozzle"},
+    "dark":{"hex":"#343735","metallic":0.35,"roughness":0.6,"source":"front, lower duct x820–844 y856–887"},
+    "pane":{"hex":"#4e5b5c","metallic":0.81,"roughness":0.12,"source":"front, hatch glazing x834–846 y645–649"}
+  },
+  "mounts":{"port_insignia":{"on":"service_skin"},"starboard_insignia":{"on":"service_skin"}},
+  "closeups":[
+    {"name":"Columbia","look":[0.33,1,-0.21],"target":[0,0,5.46],"radius":6.12},
+    {"name":"Crew hatch","look":[0,1,-0.55],"target":[0,-1.25,8.78],"radius":1.3},
+    {"name":"Docking probe","look":[-0.35,0.55,-0.7],"target":[0,0,10.37],"radius":1.13},
+    {"name":"Jets and radiators","look":[-0.55,1,-0.05],"target":[0,-1.98,5.91],"radius":1.45},
+    {"name":"S-band array","look":[0.55,0.626,-0.56],"target":[-2.36,2.35,2.82],"radius":1.52},
+    {"name":"Service propulsion","look":[0.42,-0.7,1],"target":[0,0,1.59],"radius":2.41}
+  ],
+  "open_questions":[
+    "Use the mission-specific press kit over the H-mission reference for the two module heights. The amount of heat-shield overlap inside the service fairing is estimated. No interior is modelled.",
+    "Approximate external fittings, foil seams, radiator edges, jets, umbilical, antenna articulation, optical ports, docking probe and control target. Materials share sampled colour families. Surface response and the shallow creases in the reflective tape are illustrative.",
+    "Both national markings follow the illustrated NASA texture. Letterforms and spacing differ from the flight article."
+  ],
+  "budget":{"triangles":50000,"glb_bytes":1500000}
+}
