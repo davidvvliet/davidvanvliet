@@ -25,6 +25,9 @@ def arc(cx, cy, rx, ry, a0, a1, n=20):
 # as the extended face on the set.
 r = 0.32
 SANS = {
+    "P": [[(0, 1), (0, 0), (1-r, 0)] + arc(1-r, .27, r, .27, 270, 450)[1:] + [(0, .54)]],
+    "U": [[(0, 0)] + arc(r, 1-r, r, r, 180, 90) + arc(1-r, 1-r, r, r, 90, 0) + [(1, 0)]],
+    "-": [[(.16, .5), (.84, .5)]],
     "S": [arc(0.5, 0.26, 0.49, 0.26, 335, 125) + arc(0.5, 0.74, 0.5, 0.26, -55, 155)],
     "O": [arc(r, r, r, r, 180, 270) + arc(1 - r, r, r, r, 270, 360) + arc(1 - r, 1 - r, r, r, 0, 90)
           + arc(r, 1 - r, r, r, 90, 180) + [(0, r)]],
@@ -145,6 +148,11 @@ for s, u0, u1 in (("SOLID STATE", 208, 259), ("TRINITRON COLOR", 271, 340)):
     c.text(s, u0 - 205, 3.0, cap, sw, adv=adv, gap=0.45 * (u1 - u0) / w0)
 c.rect(265 - 205 - 0.25, 2.2, 265 - 205 + 0.25, 7.0)
 c.save("front_text.png")
+
+# Small PULL-ON lettering above the volume collar, centred in its 26 mm strip.
+c = Canvas(26, 4.5)
+c.text("PULL-ON", .75, .95, 2.5, .4, adv=1.12, gap=.32)
+c.save("pull_on.png")
 
 # 3. Badge [344, 167.5, 412.5, 180]: "TRINITRON" u 347.5-409, caps 3.5 mm from v 169.5;
 #    three bars below it, v 175-178.5, each a third of the badge with 1 mm gaps.

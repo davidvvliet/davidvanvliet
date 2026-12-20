@@ -5,6 +5,10 @@
   ],
   "note": "Sony's first Trinitron colour television (Japan, 1968): a walnut-grain cabinet with a carry handle, the screen on the left, a speaker and channel dial column on the right, and inside it the Trinitron picture tube (one gun, three beams, an aperture grille) on a transistor chassis. Frame: z up, cabinet bottom at z = 0, centred in x and y, the screen facing -y. Real size in metres. The cabinet's size is the Smithsonian's KV-1310; its layout comes from the Sony-owned set in the Japanese national registry (kahaku_00063, a photo we may measure from but not publish). The tube's construction is from Sony's 1967 patent and Belt (1972); its sizes are not yet found (open_questions).",
   "closeups": [
+    {"name": "face", "target": [-0.048, -0.164, 0.182], "look": [0.19, 1, -0.06], "radius": 0.162},
+    {"name": "panel", "target": [0.153, -0.172, 0.222], "look": [0.34, 1, -0.14], "radius": 0.157},
+    {"name": "handle", "target": [0, -0.08, 0.36], "look": [-0.45, 1, -0.55], "radius": 0.134},
+    {"name": "rear", "target": [0, 0.15, 0.174], "look": [-0.45, -1, -0.18], "radius": 0.271},
     {"name": "controls", "target": [0.153, -0.167, 0.14], "look": [-0.3, 1, -0.1], "radius": 0.095},
     {"name": "tube", "target": [-0.03, -0.01, 0.17], "look": [1, 0.51, -0.22], "radius": 0.272, "internal": true}
   ],
@@ -316,6 +320,11 @@
       "source": "si_nmah_706163",
       "quote": "estimated: 381 mm overall less 345 mm cabinet and 6 mm feet"
     },
+    "trim_detail": {
+      "value": {"rail": 0.002, "dial_index": [380, 225, 231], "hub_radius_fraction": 0.55},
+      "source": "kahaku_00063",
+      "quote": "Estimated from the front rectified to 451 by 345 mm. Thin silver strips bound both raised panels. A black index stays above the dial. The two red trim knobs and power have pale metallic centres, two sockets have dark bores, and the black handle has a full-length foot and inset silver cap. Small moulding profiles, knurling, depths and edge radii are illustrative."
+    },
     "panel_recess": {
       "value": 0.008,
       "source": "kahaku_00063",
@@ -400,16 +409,16 @@
       "source": "kahaku_00063: median of the top, two patches clear of the handle's shadow (#543d37, 3,479 px; #523d39, 969 px); the sides read greyer (#5a4f4d) because their sheen reflects the grey backdrop, which the render adds itself; the backdrop's grey shows little cast (gains 1.01, 1.02, 0.97)"
     },
     "trim_silver": {
-      "hex": "#9b8f8a",
-      "metallic": 1.0,
-      "roughness": 0.35,
-      "source": "kahaku_00063: silver trim frame, rectified front, left and top runs"
+      "hex": "#e2d5bf",
+      "metallic": 0.48,
+      "roughness": 0.235,
+      "source": "kahaku_00063: top and right highlights of the outer frame. Finish estimated to give a bright edge under studio light."
     },
     "panel_black": {
-      "hex": "#3d3f47",
-      "metallic": 0.0,
-      "roughness": 0.5,
-      "source": "kahaku_00063: black front panel above the bezel and right of the column"
+      "hex": "#191b29",
+      "metallic": 0.14,
+      "roughness": 0.38,
+      "source": "kahaku_00063: dark area immediately below the raised bezel, approximately #181b29."
     },
     "bezel_black": {
       "hex": "#0e0f1d",
@@ -430,16 +439,16 @@
       "source": "kahaku_00063: perforated speaker panel"
     },
     "control_plate": {
-      "hex": "#c7b8af",
-      "metallic": 0.6,
-      "roughness": 0.4,
-      "source": "kahaku_00063: control plate either side of the COLOR plate"
+      "hex": "#d6c9bb",
+      "metallic": 0.31,
+      "roughness": 0.33,
+      "source": "kahaku_00063: from the #c7b7ad panel near the dial, adjusted for studio reflections."
     },
     "knob_red": {
-      "hex": "#a3394c",
-      "metallic": 0.0,
-      "roughness": 0.35,
-      "source": "kahaku_00063: red rings of the two left knobs and PULL ON/VOL, pixels with R more than G+90 (168 px), averaged"
+      "hex": "#ad3645",
+      "metallic": 0.13,
+      "roughness": 0.28,
+      "source": "kahaku_00063: thin red rings around the silver knob centres, estimated from the brightest red pixels."
     },
     "knob_black": {
       "hex": "#21212a",
@@ -454,10 +463,10 @@
       "source": "commons_kv1320ub_back: back cover, two areas (the neck hood and the left panel), 58,800 px"
     },
     "letter_silver": {
-      "hex": "#b4b4b7",
-      "metallic": 0.6,
-      "roughness": 0.35,
-      "source": "kahaku_00063: the SONY plate's letters, brightest 15% of pixels (373 px) on the rectified front"
+      "hex": "#e2ded6",
+      "metallic": 0.22,
+      "roughness": 0.32,
+      "source": "kahaku_00063: estimated ink colour, allowing for the dark background between bright strokes."
     },
     "badge_blue": {
       "hex": "#799d9d",
@@ -590,7 +599,7 @@
     "Screen size: 12-inch is what the sources say for the first sets (Science Museum: \"This initial 12-inch model\"; Belt: \"the 9- and 12-inch\"), but no source gives the KV-1310's tube type, its diagonal, neck diameter or length. The KV-1310E has a 330AB22 (\"13\\\" (sichtbar 30,5 cm)\"), the Science Museum's sectioned 1971 tube is a 330CB22. Until found, the tube is sized from the photo's screen opening and these figures stay estimates.",
     "Aperture grille pitch, strip width, frame and any damper wires; cathode spacing and focus lens size: none found for the 1968 tube. The IEEE paper (Yoshida, Ohgoshi, Miyaoka, \"The 'Trinitron' - A New Color Tube\", IEEE Trans. BTR-14, July 1968) likely has them but wasn't obtained. Belt (1972) has the gun's layout, not its sizes.",
     "Chassis layout: no KV-1310 manual or interior photo found. The chassis follows its sibling the KV-7010UA: the board list from its Sony service manual, the places from its Sams Photofact (SD and CV upright beside the tube, HV section with the 1S2/DY86 rectifier tube behind the tuners, power transformer below); sizes estimated.",
-    "Finishes (walnut grain, trim, bezel, knob colours): to be sampled from a photo. The only KV-1310 photo is kahaku_00063, which may not be reproduced; sampling colours from it is measuring, but no texture can be taken from it. A wood-grain texture would have to be made, not copied.",
+    "The walnut figure, glass shading and metal finish are procedural approximations. Only measurements and colour samples come from kahaku_00063.",
     "Photo licence: no openly licensed photo of a KV-1310 was found. The Commons photos are of the KV-1320UB (CC BY 4.0) and a 13-inch European set in Milan (CC BY-SA 4.0), both with different front panels.",
     "The back: no KV-1310 back view found; the open wood sleeve and black plastic back cover follow the sibling KV-1320UB (Commons photo, CC BY 4.0), as estimates. The back's vents, aerial panel, switch, power socket and nameplate are laid out from the same photo (from_photos.back_layout).",
     "Inside finishes (bulb glass, grille steel, gun metal, yoke copper) are estimated colours: no photo of a 1968 tube's inside found. The Science Museum's sectioned 1971 tube (co34468) photos are CC BY-NC-SA and weren't used."
@@ -614,7 +623,7 @@
           442,
           335
         ],
-        "trim_width": 3,
+        "trim_width": 5,
         "bezel": [
           16.5,
           42.5,
@@ -677,6 +686,7 @@
         ],
         "knob_v": 320,
         "knob_d": 15,
+        "power_text_box": [365.5, 301, 391.5, 305.5],
         "power_knob": [
           378.5,
           320
@@ -705,7 +715,7 @@
         ]
       },
       "source": "kahaku_00063",
-      "quote": "measured on the rectified front (2 px/mm)"
+      "quote": "measured on the rectified front (2 px/mm). PULL-ON label estimated over the red volume control. Outer silver frame width remeasured at the top and right runs, about 5-6 mm at 451 mm wide."
     },
     "handle": {
       "value": {

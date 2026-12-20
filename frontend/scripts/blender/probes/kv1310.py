@@ -93,11 +93,16 @@ class Front:
         self.H = P["front_height"]["value"] / 1000
         self.feet = E["feet"]
         self.depth = D["cabinet_depth"]
-        # Knobs stand ~10 mm ahead of the wood's front edge (photo); the overall depth runs
+        # The channel grip stands ~14 mm ahead of the wood's front edge (photo); the overall depth runs
         # from the knobs' fronts to the back cover (spec cabinet_depth).
-        self.y_front = -self.depth / 2 + 0.010
+        self.y_front = -self.depth / 2 + .014
         self.wall, self.recess = E["wall"], E["panel_recess"]
         self.sleeve_back = self.y_front + E["sleeve_depth"]
+        self.radius = E["tube"]["face_radius_x"]
+        self.detail = E["trim_detail"]
+
+    def glass_y(self, u):
+        return self.y_front + self.recess + 0.004 + self.radius - math.sqrt(self.radius**2 - u**2)
 
     def x(self, u):
         return -self.W / 2 + u / 1000
@@ -109,6 +114,17 @@ class Front:
         """(cx, cz, w, h) of a [u0, v0, u1, v1] rectangle."""
         u0, v0, u1, v1 = r
         return self.x((u0 + u1) / 2), self.z((v0 + v1) / 2), (u1 - u0) / 1000, (v1 - v0) / 1000
+
+
+def soften(obj, radius):
+    """Estimated eased edges on the joinery and pressed controls."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=radius, segments=3, affect="EDGES",
+                    clamp_overlap=True)
+    bm.to_mesh(obj.data)
+    bm.free()
+    return obj
 
 
 def cabinet(F):
@@ -123,11 +139,52 @@ def cabinet(F):
         for s in (-1, 1):
             parts.box(f"sleeve_{'left' if s < 0 else 'right'}", (t, d, H - 2 * t),
                       location=(s * (W / 2 - t / 2), yc, z0 + H / 2), material="walnut")
+        for side in ("left", "right", "top", "bottom"):
+            soften(parts.collection().objects["sleeve_" + side], 0.00085)
     with parts.assembly("feet"):
         for sx in (-1, 1):
             for sy, yy in (("front", y0 + 0.03), ("back", y1 - 0.03)):
                 parts.box(f"foot_{sy}_{'l' if sx < 0 else 'r'}", (0.03, 0.02, z0),
                           location=(sx * (W / 2 - 0.035), yy, z0 / 2), material="knob_black")
+
+
+def bezel_shell(F):
+    """Profile a rolled reveal between the flat fascia and the cylindrical glass.
+    Subdivide even the straight edges so the lip follows the tube across its width.
+    The old straight wall cut through the glass in the centre and left the ends open.
+    Section depths and return radii are estimates from the museum highlights.
+    """
+    bx, bz, bw, bh = F.box(F.L["bezel"])
+    sx, sz, sw, sh = F.box(F.L["screen_opening"])
+    r = F.L["screen_corner_r"] / 1000
+    y = F.y_front + F.recess
+    verts, faces = [], []
+
+    def loop(x, z, w, h, radius, depth):
+        outline = rrect(w, h, radius, n=8)
+        for i, (u, v) in enumerate(outline):
+            b = outline[(i + 1) % len(outline)][0]
+            steps = 32 if abs(b - u) > w / 2 else 1
+            for j in range(steps):
+                dx = u + (b - u) * j / steps
+                verts.append((x + dx, depth(dx), z + v))
+
+    loop(bx, bz, bw, bh, .003, lambda u: y + .004)
+    n = len(verts)
+    loop(bx, bz, bw, bh, .003, lambda u: y - .0037)
+    loop(bx, bz, bw - .005, bh - .005, .002, lambda u: y - .004)
+    for border, advance in ((.009, -.004), (.0055, -.0036), (.003, -.0025), (.001, -.0004)):
+        loop(sx, sz, sw + 2*border, sh + 2*border, r + border, lambda u: y + advance)
+    loop(sx, sz, sw, sh, r, lambda u: F.glass_y(u) - .0013)
+    loop(sx, sz, sw, sh, r, lambda u: F.glass_y(u) - .00012)
+    # Beneath the hidden margin of the glass, return the lip to the fascia.
+    loop(sx, sz, sw + .010, sh + .010, r + .005, lambda u: F.glass_y(u) - .00012)
+    for i in range(len(verts)):
+        j = i - i % n + (i + 1) % n
+        faces.append((i, j, (j + n) % len(verts), (i + n) % len(verts)))
+    shell = _solid("bezel", verts, faces, "bezel_black")
+    shell.data.shade_smooth()
+    shell.data.set_sharp_from_angle(angle=math.radians(33))
 
 
 def front_panel(F):
@@ -149,50 +206,64 @@ def front_panel(F):
     sx, sz, sw, sh = F.box(L["screen_opening"])
     r = L["screen_corner_r"] / 1000
     with parts.assembly("bezel"):
-        # Stands 4 mm forward of the panel; its inner wall slopes back towards the glass.
-        outer = rrect(bw, bh, 0.003)
-        inner = [(u + sx - bx, v + sz - bz) for u, v in rrect(sw, sh, r)]
-        ring("bezel", outer, inner, bx, bz, yf + ip - 0.004, yf + ip + 0.004, "bezel_black",
-             inner_back=yf + ip + 0.008)
-        ring("bezel_edge", rrect(bw, bh, 0.003), rrect(bw - 0.003, bh - 0.003, 0.002),
-             bx, bz, yf + ip - 0.0045, yf + ip - 0.0035, "trim_silver")
+        bezel_shell(F)
+        rail = F.detail["rail"]
+        ring("bezel_edge", rrect(bw, bh, .003), rrect(bw - 2*rail, bh - 2*rail, .0015),
+             bx, bz, yf + ip - .00455, yf + ip - .0034, "trim_silver")
         px, pz, pw, ph = F.box(L["sony_plate"])
         parts.box("sony_plate", (pw, 0.0015, ph), location=(px, yf + ip - 0.0047, pz), material="bezel_black")
     with parts.assembly("control_column"):
         cxx, czz, cw, ch = F.box(L["column"])
         parts.box("column", (cw, 0.004, ch), location=(cxx, yf + ip - 0.002, czz), material="bezel_black")
+        ring("control_rails", rrect(cw - .004, ch - .004, .001),
+             rrect(cw - .004 - 2*rail, ch - .004 - 2*rail, .0005),
+             cxx, czz, yf + ip - .0063, yf + ip - .0039, "trim_silver")
         for nm, key, mat in (("speaker", "speaker", "speaker_grille"), ("badge", "badge", "bezel_black"),
                              ("control_plate", "control_plate", "control_plate")):
             qx, qz, qw, qh = F.box(L[key])
             parts.box(nm, (qw, 0.002, qh), location=(qx, yf + ip - 0.005, qz), material=mat)
         qx, qz, qw, qh = F.box(L["color_plate"])
         parts.box("color_plate", (qw, 0.001, qh), location=(qx, yf + ip - 0.0065, qz), material="bezel_black")
+        u, top, bottom = F.detail["dial_index"]
+        plate("channel_index", [(-.0012,.003), (.0012,.003), (.0007,-.003), (-.0007,-.003)],
+              F.x(u), F.z((top+bottom)/2), yf + ip - .0066, yf + ip - .006, "bezel_black")
+        x, z, w, _ = F.box(L["speaker"])
+        for edge in ("speaker", "badge"):
+            parts.box(edge + "_rail", (w, .00065, .00115),
+                      (x, yf + ip - .00632, F.z(L[edge][3])), material="trim_silver")
     with parts.assembly("channel_dial"):
         du, dv = L["dial_centre"]
         x, z, R = F.x(du), F.z(dv), L["dial_r"] / 1000
-        y = yf + ip - 0.006
-        cyl_y("dial_ring", R, x, z, y - 0.004, y, "trim_silver", 48)
-        cyl_y("dial_face", R * 0.86, x, z, y - 0.006, y - 0.004, "knob_black", 48)
-        cyl_y("dial_hub", R * 0.42, x, z, y - 0.012, y - 0.006, "trim_silver", 32)
-        # The grip bar across the hub, turned as in the photo (about 30 degrees off upright).
-        grip = parts.box("dial_grip", (0.005, 0.010, R * 1.5), location=(x, y - 0.011, z),
-                         material="control_plate")
-        grip.rotation_euler = (0, math.radians(-30), 0)
+        y = yf + ip - .006
+        cyl_y("dial_ring", R, x, z, y - .005, y, "trim_silver", 64)
+        cyl_y("dial_face", R * .86, x, z, y - .006, y - .005, "knob_black", 64)
+        hub = R * F.detail["hub_radius_fraction"]
+        cyl_y("dial_hub", hub, x, z, y - .011, y - .006, "trim_silver", 48)
+        cyl_y("dial_hub_inset", hub - .0017, x, z, y - .0114, y - .011, "control_plate", 48)
+        grip = parts.box("dial_grip", (.0055, .010, R * 1.92), location=(x, y - .011, z),
+                         material="trim_silver")
+        soften(grip, .0009).rotation_euler = (0, math.radians(-30), 0)
     with parts.assembly("knobs"):
-        kv = L["knob_v"]
         kr = L["knob_d"] / 2000
         y = yf + ip
-        caps = ["knob_red", "knob_red", "knob_black", "knob_black"]
-        for i, (u, cap) in enumerate(zip(L["knobs_u"], caps)):
-            x, z = F.x(u), F.z(kv)
-            cyl_y(f"knob_{i + 1}_collar", kr * 0.7, x, z, y - 0.008, y, "trim_silver", 24)
-            cyl_y(f"knob_{i + 1}", kr, x, z, y - 0.018, y - 0.008, cap, 32)
-        pu, pv = L["power_knob"]
-        x, z = F.x(pu), F.z(pv)
-        cyl_y("power_knob_collar", kr * 0.7, x, z, y - 0.008, y, "trim_silver", 24)
-        cyl_y("power_knob", kr, x, z, y - 0.018, y - 0.008, "knob_red", 32)
+        for i, (u, v) in enumerate([(u, L["knob_v"]) for u in L["knobs_u"]] + [L["power_knob"]]):
+            x, z = F.x(u), F.z(v)
+            red = i in (0, 1, 4)
+            name = "power_knob" if i == 4 else f"knob_{i + 1}"
+            cyl_y(name + "_collar", kr*.88, x, z, y - .002, y, "trim_silver")
+            cyl_y(name + "_shaft", kr*.62, x, z, y - .008, y - .002, "gun_metal")
+            cyl_y(name, kr, x, z, y - .016, y - .008, "knob_black")
+            cyl_y(name + "_lip", kr, x, z, y - .017, y - .016, "trim_silver")
+            cyl_y(name + "_ring", kr*.93, x, z, y - .0176, y - .017,
+                  "knob_red" if red else "knob_black")
+            if red:
+                cyl_y(name + "_cap", kr*.64, x, z, y - .018, y - .0176, "trim_silver")
         for i, (ju, jv) in enumerate(L["jacks"]):
-            cyl_y(f"jack_{i + 1}", 0.0032, F.x(ju), F.z(jv), y - 0.002, y, "trim_silver", 20)
+            x, z = F.x(ju), F.z(jv)
+            parts.lathe(f"jack_{i + 1}", [(.0023, 0), (.00245, -.0018), (.0034, -.002),
+                        (.0039, -.00155), (.0039, 0)], location=(x, y, z), closed=True,
+                        direction=(0, 1, 0), material="trim_silver", segments=28)
+            cyl_y(f"socket_{i+1}", .0023, x, z, y - .0002, y, "vent_shadow", 24)
 
 
 def screen(F):
@@ -201,17 +272,14 @@ def screen(F):
     L = F.L
     sx, sz, sw, sh = F.box(L["screen_opening"])
     w, h = sw + 0.016, sh + 0.016
-    R = 0.55  # horizontal radius of the face, estimated
-    yc = F.y_front + F.recess + 0.004   # the face's front at its centre, just behind the bezel
     n = 64
     with parts.assembly("screen", inside=True):
         verts = []
         for dy in (0.0, 0.010):
             for i in range(n + 1):
                 u = -w / 2 + w * i / n
-                sag = R - math.sqrt(R * R - u * u)
                 for zz in (sz - h / 2, sz + h / 2):
-                    verts.append((sx + u, yc + sag + dy, zz))
+                    verts.append((sx + u, F.glass_y(u) + dy, zz))
 
         def V(t, i, top):
             return t * (n + 1) * 2 + i * 2 + top
@@ -224,6 +292,21 @@ def screen(F):
         faces.append((V(0, 0, 0), V(1, 0, 0), V(1, 0, 1), V(0, 0, 1)))
         faces.append((V(0, n, 0), V(0, n, 1), V(1, n, 1), V(1, n, 0)))
         glass = _solid("faceplate", verts, faces, "screen_glass")
+        # Front UV in visible screen coordinates, shared by the off glass and viewer signal.
+        uv = glass.data.uv_layers.new(name="UVMap")
+        for loop in glass.data.loops:
+            p = glass.data.vertices[loop.vertex_index].co
+            uv.data[loop.index].uv = (.5 + (p.x - sx) / w, .5 + (p.z - sz) / h)
+        # Smoked phosphor, dark gasket spill and a very soft top-edge reflection.
+        # Shading estimated from the museum photograph, generated here from scratch.
+        m = SPEC[0]["materials"]["screen_glass"]
+        a, b = np.meshgrid(np.linspace(-w/sw, w/sw, 512), np.linspace(-h/sh, h/sh, 384))
+        edge = (abs(a)**14 + abs(b)**14)**(1/14)
+        falloff = .98 - .21*edge**2 - .40*np.minimum(edge,1)**22 + .11*b
+        sheen = .18*np.exp(-((b-.982)/.025)**2) * (1 - a*a)
+        rgb = tiling.srgb(m["hex"]) * (falloff + sheen)[...,None]
+        tint = tiling.image("kv1310", "smoked_glass", np.clip(rgb, 0, 1).astype(np.float32), "sRGB")
+        glass.material_slots[0].material = materials.image("crt_face", tint, metallic=.08, roughness=m["roughness"])
         # Blend the reflection across the cylinder, keeping the faceplate edges sharp.
         glass.data.shade_smooth()
         glass.data.set_sharp_from_angle(angle=math.radians(35))
@@ -237,12 +320,16 @@ def handle(F, spec):
     top = F.feet + F.H
     y = F.y_front + P["from_front"] * (F.sleeve_back - F.y_front)
     with parts.assembly("handle"):
-        parts.box("handle_bar", (L, 0.020, 0.012), location=(0, y, top + hh - 0.009), material="knob_black")
-        parts.box("handle_strip", (L - 0.006, 0.014, 0.003), location=(0, y, top + hh - 0.0015),
-                  material="trim_silver")
+        soften(parts.box("handle_base", (L, .019, .003), location=(0, y, top + .0015),
+                         material="knob_black"), .00085)
+        soften(parts.box("handle_bar", (L, .020, .012), location=(0, y, top + hh - .0067),
+                         material="knob_black"), .0014)
+        soften(parts.box("handle_strip", (L - .005, .015, .001), location=(0, y, top + hh - .0005),
+                         material="trim_silver"), .00036)
         for s in (-1, 1):
-            parts.box(f"handle_post_{'l' if s < 0 else 'r'}", (0.022, 0.016, hh - 0.012),
-                      location=(s * (L / 2 - 0.016), y, top + (hh - 0.012) / 2), material="knob_black")
+            x = s * (L/2 - .015)
+            parts.cylinder(f"handle_post_{'l' if s < 0 else 'r'}", .0067, hh - .0157,
+                           location=(x, y, top + .003), material="knob_black", segments=24)
 
 
 def back_cover(F):
@@ -250,10 +337,11 @@ def back_cover(F):
     and a raised hood over the tube's neck (estimated from the KV-1320UB's back)."""
     W, H, t, z0 = F.W, F.H, F.wall, F.feet
     yb = F.sleeve_back
-    back = F.depth / 2
+    back = F.depth / 2 - .0012  # raised centre badge
     with parts.assembly("back_cover"):
         iw, ih = W - 2 * t - 0.002, H - 2 * t - 0.002
-        parts.box("back_panel", (iw, 0.050, ih), location=(0, yb - 0.010, z0 + H / 2), material="back_plastic")
+        soften(parts.box("back_panel", (iw, .050, ih), location=(0, yb - .010, z0 + H / 2),
+                         material="back_plastic"), .003)
         sx, sz, _, _ = F.box(F.L["screen_opening"])
         plate("neck_hood", rrect(0.20, 0.15, 0.025), sx, sz, yb + 0.014, back, "back_plastic")
         back_detail(F, iw, ih, yb + 0.015, sx, sz, 0.20, 0.15, back)
@@ -300,13 +388,18 @@ def back_detail(F, cw, ch, yf, hx, hz, hw, hh, yh):
     x0, z0, x1, z1 = R(B["aerial_panel"])
     boxes("aerial_panel", [(x0, z0, x1, z1)], yf - 0.001, yf + 0.002, "back_plastic")
     su, sv, ss = B["aerial_socket"]
-    cyl_y("aerial_socket", ss * cw / 2, X(su), Z(sv), yf + 0.001, yf + 0.008, "aerial_socket", segments=16)
+    cyl_y("aerial_socket", ss * cw / 2, X(su), Z(sv), yf + .001, yf + .008, "aerial_socket", segments=24)
+    cyl_y("aerial_bore", ss * cw * .35, X(su), Z(sv), yf + .008, yf + .0083, "vent_shadow", segments=24)
+    cyl_y("aerial_pin", .00075, X(su), Z(sv), yf + .0083, yf + .0086, "gun_metal", segments=12)
     x0, z0, x1, z1 = R(B["switch"])
     boxes("slide_switch", [(x0, z0, x1, z1)], yf - 0.001, yf + 0.003, "back_knob")
     ru, rv, rs = B["red_button"]
     cyl_y("red_button", rs * cw / 2, X(ru), Z(rv), yf - 0.001, yf + 0.004, "button_red", segments=12)
     x0, z0, x1, z1 = R(B["power_socket"])
     boxes("power_socket", [(x0, z0, x1, z1)], yf - 0.001, yf + 0.006, "back_knob")
+    boxes("socket_well", [(x0+.002, z0+.002, x1-.002, z1-.002)], yf+.006, yf+.0063, "vent_shadow")
+    for i in (-1, 1):
+        cyl_y(f"mains_pin_{i}", .0014, (x0+x1)/2 + i*.004, (z0+z1)/2, yf+.0063, yf+.009, "gun_metal", 16)
     x0, z0, x1, z1 = R(B["nameplate"])
     boxes("nameplate", [(x0, z0, x1, z1)], yf - 0.0003, yf + 0.0006, "nameplate_brass")
 
@@ -837,8 +930,9 @@ def chassis(spec, F):
                 (0.0, sd + 0.002)]
         cone = parts.lathe("speaker_cone", prof, location=(qx, yf + sd + 0.006, qz), direction=(0, -1, 0),
                            material="speaker_cone", segments=32)
-        cone.scale = (1, 1, sh_ / sw_)  # elliptical (radiomuseum_kv1310e)
-        cone.data.transform(Matrix.Diagonal((1, 1, 1, 1)))
+        # The local Z axis points into the grille. Only local Y should stretch.
+        cone.data.transform(Matrix.Diagonal((1, sh_ / sw_, 1, 1)))
+        assert min((cone.matrix_world @ v.co).y for v in cone.data.vertices) >= yf
         parts.cylinder("speaker_magnet", 0.015, 0.012, location=(qx, yf + sd + 0.006, qz), direction=(0, 1, 0),
                        material="dark_metal", segments=24)
 
@@ -859,12 +953,26 @@ def quad(name, x0, z0, w, h, y, material):
     return parts._object(name, bm, material, Matrix(), None)
 
 
-def label(name, layers, F, box, y, metallic=0.5):
+def label(name, layers, F, box, y, metallic=0.17):
     """A printed label over a [u0, v0, u1, v1] box: masks from refs/kv1310/labels, each in a
     spec colour (drawn by refs/kv1310/markings-draw.py)."""
     M = SPEC[0]["materials"]
-    img = textures.marking(name, [(os.path.join(LABELS, f), materials.colour(M[c])) for f, c in layers], TEX)
-    mat = materials.image(name, img, metallic=metallic, roughness=0.35, cutout=True)
+    # Print onto matching opaque stock so subpixel strokes survive mipmapping.
+    # The circular channel scale still needs a cutout outside its rim.
+    cutout = name == "dial_numbers"
+    if cutout:
+        img = textures.marking(name, [(os.path.join(LABELS, f), materials.colour(M[c])) for f, c in layers], TEX)
+        roughness = .35
+    else:
+        stock = M["panel_black" if name in ("front_text", "power_print") else "bezel_black"]
+        rgb = np.array(materials.colour(stock), np.float32)
+        for file, key in layers:
+            mask = textures._load_gray(os.path.join(LABELS, file))[..., None]
+            ink = np.array(materials.colour(M[key]), np.float32)
+            rgb = rgb * (1 - mask) + ink * mask
+        img = textures._save(name, rgb, TEX, "sRGB")
+        metallic, roughness = stock["metallic"], stock["roughness"]
+    mat = materials.image(name, img, metallic=metallic, roughness=roughness, cutout=cutout)
     cx, cz, w, h = F.box(box)
     return quad(name, cx - w / 2, cz - h / 2, w, h, y, mat)
 
@@ -875,6 +983,7 @@ def labels(F):
     with parts.assembly("bezel"):
         label("sony_letters", [("sony_plate.png", "letter_silver")], F, L["sony_plate"], yf + ip - 0.0056)
     with parts.assembly("front_panel"):
+        label("power_print", [("pull_on.png", "letter_silver")], F, L["power_text_box"], yf + ip - .0003)
         label("front_text", [("front_text.png", "letter_silver")], F, L["front_text_box"], yf + ip - 0.0003)
     with parts.assembly("control_column"):
         label("badge_print", [("badge_text.png", "letter_silver"), ("badge_blue.png", "badge_blue"),
@@ -907,27 +1016,35 @@ def walnut(spec):
     """Walnut veneer on the sleeve: long streaks along the wrap (across the top, down the sides),
     the sampled colour lightened and darkened by up to a quarter (grain estimated)."""
     m = spec["materials"]["walnut"]
-    w, h, rep_u, rep_v = 1024, 256, 0.6, 0.15
-    mpp_u, mpp_v = rep_u / w, rep_v / h
-    n = tiling._noise(h, w, 0.0012 / mpp_v, 0.25 / mpp_u, 11)              # fine streaks
-    n += 0.6 * tiling._noise(h, w, 0.006 / mpp_v, 0.4 / mpp_u, 12)         # broader bands
-    U = np.arange(w)[None, :] / w
-    V = np.arange(h)[:, None] / h
-    fig = np.sin(2 * np.pi * (V * 6 + 0.35 * np.sin(2 * np.pi * U * 2)))   # gentle figure
-    shade = 1 + 0.10 * n + 0.04 * fig
-    col = tiling.srgb(m["hex"])[None, None] * shade[..., None]
-    base = tiling.image("kv1310", "walnut_base", np.clip(col, 0, 1).astype(np.float32), "sRGB")
-    mat = materials.image("walnut_veneer", base, metallic=0.0, roughness=m["roughness"])
+    # One non-repeating cut per panel. The grain meanders across growth
+    # bands, with short dark rays and a much finer pore relief in the varnish.
+    w, h, rep_u, rep_v = 1024, 640, .5, .32
+    u, v = np.meshgrid(np.arange(w)/w, np.arange(h)/h)
+    bend = tiling._noise(h, w, 125, 310, 10)
+    row = ((v + .019*bend + .004*np.sin(4*np.pi*u + bend))*h).astype(int) % h
+    col = np.arange(w)[None,:]
+    pores = tiling._noise(h, w, 1, 11, 15)[row, col]
+    grain = tiling._noise(h, w, 2, 153, 13)[row, col]
+    ribbon = tiling._noise(h, w, 18, 270, 16)[row, col]
+    rays = np.clip((pores-.18)*2.3, 0, 1)
+    shade = 1 + .28*grain + .17*ribbon - .22*rays
+    tone = tiling.srgb(m["hex"]) * np.array([1.06, .97, .88])
+    base = tiling.image("kv1310", "walnut_base", (tone * shade[..., None]).astype(np.float32), "sRGB")
+    relief = tiling.relief("kv1310", "walnut_pores", .000029 * (grain - rays), rep_u, rep_v)
+    mat = materials.image("walnut_veneer", base, relief, metallic=0., roughness=m["roughness"])
     for nm in ("sleeve_top", "sleeve_bottom", "sleeve_left", "sleeve_right"):
         obj = parts.collection().objects[nm]
         me, mw = obj.data, obj.matrix_world
         uv = me.uv_layers.new(name="UVMap")
         for poly in me.polygons:
-            nz = abs(poly.normal.z)
+            nx, ny, nz = map(abs, poly.normal)
             for li in poly.loop_indices:
                 q = mw @ me.vertices[me.loops[li].vertex_index].co
-                along = q.x if nz > 0.5 else q.z     # the grain runs round the wrap
-                uv.data[li].uv = (along / rep_u, q.y / rep_v)
+                if ny > max(nx, nz):
+                    along, across = (q.x, q.z) if nm in ("sleeve_top", "sleeve_bottom") else (q.z, q.x)
+                else:
+                    along, across = (q.x if nz > nx else q.z), q.y
+                uv.data[li].uv = (along / rep_u, across / rep_v)
         obj.material_slots[0].material = mat
 
 
