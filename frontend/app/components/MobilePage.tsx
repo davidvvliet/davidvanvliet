@@ -35,7 +35,7 @@ export default function MobilePage({ panel, photos }: { panel: React.ReactNode; 
   const [focusedBody, setFocusedBody] = useState<string | null>('Sun');
   const missionId = usePageStore((s) => s.trackRequest?.id ?? null);
   const aetherLaunch = usePageStore((s) => s.aetherLaunch);
-  const simJD = usePageStore((s) => missionId && missionId !== 'cassini' ? s.simJD : 0);
+  const simJD = usePageStore((s) => missionId && !s.trackRequest?.guided ? s.simJD : 0);
   const missionFormat = MISSIONS.find((m) => m.id === missionId)?.dateFormat ?? 'month';
   const missionDate = missionId && simJD
     ? new Date((simJD - 2440587.5) * 86400000).toLocaleDateString('en-US',
@@ -83,7 +83,7 @@ export default function MobilePage({ panel, photos }: { panel: React.ReactNode; 
                   <div className={labelStyles.globeLabelRow}><span className={labelStyles.globeLabelLocation}>{tappedDot.label}</span><span className={labelStyles.globeLabelSubtitle}>{tappedDot.subtitle}</span><span className={labelStyles.globeLabelDescription}>{tappedDot.description}</span></div>
                 ) : tappedStar ? (
                   <>
-                    <div className={labelStyles.globeLabelRow}><span className={labelStyles.globeLabelLocation}>{tappedStar.name}</span><span className={labelStyles.globeLabelDescription}>{tappedStar.lightYears.toLocaleString()} light-years</span>{tappedStar.spectral && <span className={labelStyles.globeLabelSubtitle}>Type {tappedStar.spectral}</span>}</div>
+                    <div className={labelStyles.globeLabelRow}><span className={labelStyles.globeLabelLocation}>{tappedStar.name}</span><span className={labelStyles.globeLabelDescription}>{tappedStar.lightYears > 0 ? tappedStar.lightYears.toLocaleString() + ' light-years' : 'Distance uncertain'}</span>{tappedStar.spectral && <span className={labelStyles.globeLabelSubtitle}>Type {tappedStar.spectral}</span>}</div>
                     {tappedStar.fact && <span className={labelStyles.globeLabelFact}>{tappedStar.fact}</span>}
                   </>
                 ) : focusedBody && !aetherLaunch ? (

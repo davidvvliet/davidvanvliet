@@ -4,10 +4,13 @@ import React, { useRef, useEffect, useCallback, useMemo } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { usePageStore } from '../store/pageStore';
-import { PLANETS, MOONS, STARS, SPECTRAL_COLORS, APOLLO_SITES } from './solarSystemData';
-import type { Flight } from '../missions/cassini/Flight';
+import { PLANETS, MOONS, APOLLO_SITES } from './solarSystemData';
+import type { Flight } from '../missions/guided/Flight';
+import { flightId } from '../missions/guided/ids';
+import { buildSky, skyDirection, OBLIQUITY_DEG, type SkyStar } from './starField';
 import { FOOTPRINT } from '../missions/footprint';
 import { MISSIONS, MissionEvent } from '../missions';
+import { marsColor } from './marsColor';
 import { marsPositionJ2000AU } from './marsEphemeris';
 import { moonPositionJ2000Km } from './lunar';
 import { createSunMaterial, createSunGlowTexture } from './sunShader';
@@ -155,63 +158,7 @@ const MOON_TEXTURE = '/moon.jpg';      // Equirectangular map
 const SUN_COLOR = 0xfff4e8;            // G2V: near-white, faintly warm (the yellow is atmospheric)
 const SUN_ROTATION_DAYS = 25.05;       // sidereal rotation at the equator
 
-// Stars: one sprite each on a sphere that is re-centred on the camera every
-// frame (no parallax, which is physically right at this scale). Directions are
-// true; the sphere radius just has to sit inside the far plane. The sprite is a
-// telescope-style star: saturated core, tinted halo, diffraction spikes. Size
-// follows brightness, so only the bright ones show spikes.
-const STAR_BASE_PX = 22;               // on-screen size (pixels) of a magnitude-0 star's sprite
-const STAR_MIN_PX = 4;                 // faint stars (mag 4-5) still show as a small dot
-const STAR_MAG_EXPONENT = 0.18;        // size = base * 10^(-exp * mag); 0.2 matches real flux by area, lower is gentler
-const OBLIQUITY_DEG = 23.44;           // equatorial -> ecliptic; matches Earth's tilt in the scene
 
-// Draws the star sprite texture once: core + halo + 4 main spikes + 4 fainter diagonals.
-function makeStarTexture(): THREE.CanvasTexture {
-  const size = 256;
-  const c = document.createElement('canvas');
-  c.width = c.height = size;
-  const ctx = c.getContext('2d')!;
-  const mid = size / 2;
-  ctx.clearRect(0, 0, size, size);
-  ctx.globalCompositeOperation = 'lighter';
-
-  const spike = (angle: number, length: number, width: number, alpha: number) => {
-    ctx.save();
-    ctx.translate(mid, mid);
-    ctx.rotate(angle);
-    const g = ctx.createLinearGradient(-length, 0, length, 0);
-    g.addColorStop(0, 'rgba(255,255,255,0)');
-    g.addColorStop(0.5, `rgba(255,255,255,${alpha})`);
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(-length, -width / 2, length * 2, width);
-    ctx.restore();
-  };
-  // Main cross, then a fainter diagonal cross (secondary struts).
-  spike(0, mid, 2.2, 0.9);
-  spike(Math.PI / 2, mid, 2.2, 0.9);
-  spike(Math.PI / 4, mid * 0.55, 1.4, 0.35);
-  spike(-Math.PI / 4, mid * 0.55, 1.4, 0.35);
-
-  // Halo (wide, soft) and core (small, saturated).
-  const halo = ctx.createRadialGradient(mid, mid, 0, mid, mid, mid * 0.5);
-  halo.addColorStop(0, 'rgba(255,255,255,1)');
-  halo.addColorStop(0.15, 'rgba(255,255,255,0.65)');
-  halo.addColorStop(0.5, 'rgba(255,255,255,0.15)');
-  halo.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = halo;
-  ctx.fillRect(0, 0, size, size);
-  const core = ctx.createRadialGradient(mid, mid, 0, mid, mid, mid * 0.09);
-  core.addColorStop(0, 'rgba(255,255,255,1)');
-  core.addColorStop(0.6, 'rgba(255,255,255,1)');
-  core.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = core;
-  ctx.fillRect(0, 0, size, size);
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
 
 // "Fit" distance: how far back the camera must be for an extent to fit the
 // canvas width. Used for per-body zoom limits.
@@ -334,7 +281,7 @@ export function SolarSystem({
   const handledDateSeqRef = useRef(0);
   const trackRequest = usePageStore((s) => s.trackRequest);
   const handledTrackSeqRef = useRef(0);
-  const trackRef = useRef<((id: string | null) => void) | null>(null);
+  const trackRef = useRef<((id: string | null, guided: boolean) => void) | null>(null);
   const footprintShown = usePageStore((s) => s.footprintShown);
   const footprintRef = useRef<((on: boolean) => void) | null>(null);
   const apolloVisible = usePageStore((s) => s.apolloVisible);
@@ -357,7 +304,7 @@ export function SolarSystem({
   const savedViewRef = useRef<{ name: string; dir: THREE.Vector3; radii: number; flyIn?: boolean; intro?: boolean } | null>(null);
   // The same snapshot also persists to localStorage (VIEW_KEY), restored once per page load.
   const restoredStoredViewRef = useRef(false);
-  const aimAtStarRef = useRef<((star: { sprite: THREE.Sprite; px: number; name: string; lightYears: number; spectral: string; fact?: string }) => void) | null>(null);
+  const aimAtStarRef = useRef<((star: SkyStar) => void) | null>(null);
   const focusRequest = usePageStore((s) => s.focusRequest);
   const starsVisible = usePageStore((s) => s.starsVisible);
   const orbitsHighlighted = usePageStore((s) => s.orbitsHighlighted);
@@ -366,7 +313,7 @@ export function SolarSystem({
   const storeSecondsPerDay = usePageStore((s) => s.secondsPerDay);
   secondsPerDay = storeSecondsPerDay; // picked up by angularSpeed() on the next frame
   const setOrbitStyleRef = useRef<((on: boolean) => void) | null>(null);
-  const starFieldRef = useRef<THREE.Group | null>(null);
+  const showStarsRef = useRef<((show: boolean) => void) | null>(null);
   const handledFocusSeqRef = useRef<number>(0);
   const isPointerDownRef = useRef<boolean>(false);
   const moonMaterialRef = useRef<THREE.MeshBasicMaterial | null>(null);
@@ -536,79 +483,14 @@ export function SolarSystem({
     sunGlow.position.copy(sun.position);
     scene.add(sunGlow);
 
-    // Star field. Equatorial (RA/Dec) -> scene frame: the vernal equinox is +x,
-    // the celestial north pole is Earth's tilted pole (0, cos e, sin e), and the
-    // third axis completes a right-handed set. Same rotation as Earth's globe.
-    const starField = new THREE.Group();
-    const starTexture = makeStarTexture();
-    const starSprites: { sprite: THREE.Sprite; px: number; name: string; lightYears: number; spectral: string; fact?: string }[] = [];
-    // Anything on the sky that gets a hover label.
-    const skyPickables: { object: THREE.Object3D; px: number; name: string; lightYears: number; spectral?: string; fact?: string }[] = [];
-    {
-      const e = THREE.MathUtils.degToRad(OBLIQUITY_DEG);
-      const e1 = new THREE.Vector3(1, 0, 0);
-      const e2 = new THREE.Vector3(0, -Math.sin(e), -Math.cos(e));
-      const e3 = new THREE.Vector3(0, Math.cos(e), -Math.sin(e));
-      for (const star of STARS) {
-        const ra = THREE.MathUtils.degToRad(star.raDeg);
-        const dec = THREE.MathUtils.degToRad(star.decDeg);
-        const pos = new THREE.Vector3()
-          .addScaledVector(e1, Math.cos(dec) * Math.cos(ra))
-          .addScaledVector(e2, Math.cos(dec) * Math.sin(ra))
-          .addScaledVector(e3, Math.sin(dec))
-          .multiplyScalar(STAR_SPHERE_RADIUS);
-        const material = new THREE.SpriteMaterial({
-          map: starTexture,
-          color: SPECTRAL_COLORS[star.spectral],
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
-          depthTest: true, // hidden by anything nearer (Earth's occluder, planets)
-          transparent: true,
-        });
-        const sprite = new THREE.Sprite(material);
-        sprite.renderOrder = 1; // draw last so depth from every body is already there (renderOrder isn't inherited from the group)
-        sprite.position.copy(pos);
-        // Sprite size in pixels from magnitude.
-        const px = Math.max(STAR_MIN_PX, STAR_BASE_PX * Math.pow(10, -STAR_MAG_EXPONENT * star.magnitude));
-        starSprites.push({ sprite, px, name: star.name, lightYears: star.lightYears, spectral: star.spectral, fact: star.fact });
-        skyPickables.push({ object: sprite, px, name: star.name, lightYears: star.lightYears, spectral: star.spectral, fact: star.fact });
-        starField.add(sprite);
-      }
-    }
-    // Sprites live at a fixed distance, so a pixel size maps to a fixed world size
-    // for a given canvas height; recomputed on resize.
-    const updateStarSizes = () => {
-      const h = renderer.domElement.clientHeight || 1;
-      const worldPerPx = (2 * STAR_SPHERE_RADIUS * Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2))) / h;
-      for (const { sprite, px } of starSprites) sprite.scale.setScalar(px * worldPerPx);
-    };
-    updateStarSizes();
-
+    // The J2000 sky translates with the camera and never inherits its rotation.
+    const sky = buildSky(STAR_SPHERE_RADIUS);
+    const starField = sky.mesh;
     starField.visible = usePageStore.getState().starsVisible;
-    starFieldRef.current = starField;
     scene.add(starField);
-
-    // Screen-space star hit test: within the sprite's core-ish radius or a minimum.
-    const pickStar = (clientX: number, clientY: number) => {
-      const rect = renderer.domElement.getBoundingClientRect();
-      const px = clientX - rect.left;
-      const py = clientY - rect.top;
-      let best: (typeof skyPickables)[number] | null = null;
-      let bestD = Infinity;
-      if (!starField.visible) return null;
-      for (const s of skyPickables) {
-        if (!s.object.visible) continue;
-        s.object.getWorldPosition(tmpA);
-        tmpB.copy(tmpA).project(camera);
-        if (tmpB.z > 1) continue;
-        const sx = ((tmpB.x + 1) / 2) * rect.width;
-        const sy = ((1 - tmpB.y) / 2) * rect.height;
-        const d = Math.hypot(sx - px, sy - py);
-        const tolerance = Math.max(PICK_MIN_PX, s.px * 0.35);
-        if (d <= tolerance && d < bestD) { best = s; bestD = d; }
-      }
-      return best;
-    };
+    const updateStarSizes = () => sky.resize(renderer.domElement);
+    updateStarSizes();
+    const pickStar = (x: number, y: number) => sky.pick(camera, renderer.domElement, x, y, PICK_MIN_PX);
 
     // Create latitude and longitude lines
     const createLatitudeLines = () => {
@@ -915,6 +797,7 @@ export function SolarSystem({
       const geometry = new THREE.SphereGeometry(radius, segments, segments);
       const solid = spec.solid || !!spec.texture;
       const material = new THREE.MeshBasicMaterial({ color: spec.color, wireframe: !solid, transparent: true, opacity: solid ? 1 : 0.8 });
+      if (spec.name === 'Mars') marsColor(material);
       if (spec.texture) deferMap(spec.name, material, spec.texture);
       const mesh = new THREE.Mesh(geometry, material);
       planetDisposables.push({ geometry, material });
@@ -1064,6 +947,14 @@ export function SolarSystem({
       if (!pinnedStar) return;
       pinnedStar = null;
       if (hoveredStarRef.current !== null) {
+        hoveredStarRef.current = null;
+        onStarHover?.(null);
+      }
+    };
+    showStarsRef.current = (visible) => {
+      starField.visible = visible;
+      if (!visible) {
+        pinnedStar = null;
         hoveredStarRef.current = null;
         onStarHover?.(null);
       }
@@ -1298,7 +1189,7 @@ export function SolarSystem({
         const picked = pickStar(event.clientX, event.clientY);
         if (!picked) ext.clickEmpty?.();
         if (picked) {
-          ext.aimAt?.(picked.object.getWorldPosition(new THREE.Vector3()).sub(camera.position).normalize());
+          ext.aimAt?.(picked.direction.clone());
           // Its label stays, as a `focus` on the main page, until a drag or zoom.
           pinnedStar = { name: picked.name, lightYears: picked.lightYears, spectral: picked.spectral, fact: picked.fact };
           hoveredStarRef.current = picked.name;
@@ -1329,10 +1220,7 @@ export function SolarSystem({
 
       // 3. A star: turn toward it, same as the terminal.
       const picked = pickStar(event.clientX, event.clientY);
-      if (picked) {
-        const star = starSprites.find((s) => s.name === picked.name);
-        if (star) aimAtStarRef.current?.(star);
-      }
+      if (picked) aimAtStarRef.current?.(picked);
     };
 
     controls.addEventListener('start', onControlsStart);
@@ -1400,7 +1288,7 @@ export function SolarSystem({
       activeEvent = null; pendingAim = null;
       for (const s of siteGroups) s.group.visible = false;
     };
-    const loadMission = async (id: string | null) => {
+    const loadMission = async (id: string | null, guided: boolean) => {
       clearMission();
       if (!id) return;
       const spec = MISSIONS.find((m) => m.id === id);
@@ -1426,12 +1314,13 @@ export function SolarSystem({
         return;
       }
       if (signal.aborted) return;
-      if (spec.id === 'cassini') {
+      const film = guided && flightId(spec.id);
+      if (film) {
         try {
-          const { createFlight } = await import('../missions/cassini/Flight');
+          const { createFlight } = await import('../missions/guided/Flight');
           if (signal.aborted) return;
           const path = raw[0].points;
-          flight = createFlight(renderer, path[0][0], path[path.length - 1][0], spec.secondsPerDay!);
+          flight = createFlight(film, renderer, path[0][0], path[path.length - 1][0], spec.secondsPerDay!);
           setFlightPanel(flight.panel);
         } catch {
           if (signal.aborted) return;
@@ -1456,7 +1345,7 @@ export function SolarSystem({
       // ecliptic, keeping the current azimuth. The camera then follows the craft for
       // the whole journey. Without a preset, just pull back.
       const startJD = segments[0].points[0][0];
-      dateRequestRef.current = startJD;
+      dateRequestRef.current = flight ? null : startJD;
       updateMission(startJD); // place the marker before focusing it
       focus = body;
       transition = null;
@@ -1513,7 +1402,7 @@ export function SolarSystem({
       pendingAim = to ? { to, distTo: Math.max(distance, minDistanceFor(body)) } : null;
     };
     let activeEvent: MissionEvent | null = null;
-    trackRef.current = (id) => { loadMission(id); };
+    trackRef.current = loadMission;
 
     // `footprint`: the farthest craft's whole paths at once, each with a dot where its data ends
     // (about now). Nothing moves: no clock jump, no growing tip. The camera eases out once to fit them.
@@ -1582,7 +1471,7 @@ export function SolarSystem({
       // Timed cues (landing footage, radio calls): each pushed once, when the clock first reaches its date.
       // Several can fall due in one frame; they go out as one push, since the
       // terminal only sees the last push made within a frame.
-      const cues = mission.spec.cues;
+      const cues = flight ? undefined : mission.spec.cues;
       const due: string[] = [];
       while (cues && mission.cuesFired < cues.length && jd >= cues[mission.cuesFired].jd) {
         due.push(...cues[mission.cuesFired].lines);
@@ -1622,7 +1511,7 @@ export function SolarSystem({
     const pendingTrack = usePageStore.getState().trackRequest;
     if (pendingTrack && !ext) {
       handledTrackSeqRef.current = pendingTrack.seq;
-      loadMission(pendingTrack.id);
+      loadMission(pendingTrack.id, pendingTrack.guided);
     }
     if (usePageStore.getState().footprintShown) loadFootprint(); // e.g. the scene was rebuilt for true scale
 
@@ -1677,7 +1566,7 @@ export function SolarSystem({
       // Inside a mission event the clock runs at the event's multiple of true speed
       // (if it sets one). The shortest event containing the date wins, so a close-up
       // can nest inside a longer phase.
-      const containing = (mission?.spec.events ?? []).filter((e) => before >= e.fromJD && before < e.toJD);
+      const containing = flight ? [] : (mission?.spec.events ?? []).filter((e) => before >= e.fromJD && before < e.toJD);
       const ev = containing.length ? containing.reduce((a, b) => (b.toJD - b.fromJD < a.toJD - a.fromJD ? b : a)) : null;
       const realtime = !!(ev && ev.speed);
       if (flight) simJD = flight.advance(delta, jump, secondsPerDay);
@@ -1690,18 +1579,20 @@ export function SolarSystem({
         else if (leaving?.view && !leaving.view.stay) { if (mission) { setFocus(mission.body); applyMissionView(); } }
       }
       // A fast clock would step clean over an event of seconds: land on its start instead.
-      const next = mission?.spec.events?.find((e) => before < e.fromJD && simJD > e.fromJD);
+      const next = !flight && mission?.spec.events?.find((e) => before < e.fromJD && simJD > e.fromJD);
       if (next) simJD = next.fromJD;
       // A tracked mission freezes the clock at its last sample (a `date` past it runs on).
       if (mission) {
         const last = mission.segments.filter((seg) => !seg.isStatic).slice(-1)[0].points;
         const endJD = last[last.length - 1][0];
-        if (before < endJD && simJD > endJD) simJD = endJD;
-        else if (before === endJD && jump === null) simJD = endJD;
+        if (!flight) {
+          if (before < endJD && simJD > endJD) simJD = endJD;
+          else if (before === endJD && jump === null) simJD = endJD;
+        }
         // The mission ends at the later of its last sample and its last video: then the date and
         // clock rate go back to what they were before the launch. The pause lets a video pushed
         // by the final cue reach the terminal and count itself first.
-        if (simJD < endJD || flight?.holding()) mission.endedAt = null;
+        if (flight ? !flight.finished() : simJD < endJD) mission.endedAt = null;
         else if (mission.endedAt === null) mission.endedAt = now;
         else if (now - mission.endedAt > MISSION_END_GRACE_MS && usePageStore.getState().missionVideos === 0) {
           const store = usePageStore.getState();
@@ -1923,9 +1814,6 @@ export function SolarSystem({
 
     // Expose focus-by-name for the terminal's `focus` command, and apply any
     // request that arrived before the scene existed (e.g. from another view).
-    // A star: don't travel, turn. The star field is centred on the camera, so a
-    // sprite's local position is its direction. Put the camera on the far side
-    // of the focus from that direction, so the star sits beside the focused body.
     // Turn toward a sky direction (unit vector in scene space) and pin a label for it.
     const aimAtDirection = (dir: THREE.Vector3, label: StarInfo) => {
       hasInteracted = true;
@@ -1947,27 +1835,16 @@ export function SolarSystem({
       hoveredStarRef.current = label.name;
       onStarHover?.(pinnedStar);
     };
-    const aimAtStar = (star: (typeof starSprites)[number]) =>
-      aimAtDirection(star.sprite.position.clone().normalize(), { name: star.name, lightYears: star.lightYears, spectral: star.spectral, fact: star.fact });
+    const aimAtStar = (star: SkyStar) =>
+      aimAtDirection(star.direction, { name: star.name, lightYears: star.lightYears, spectral: star.spectral, fact: star.fact });
 
-    // Equatorial (RA/Dec, degrees) -> scene direction, same frame as the star field.
-    const skyDirection = (raDeg: number, decDeg: number) => {
-      const e = THREE.MathUtils.degToRad(OBLIQUITY_DEG);
-      const ra = THREE.MathUtils.degToRad(raDeg);
-      const dec = THREE.MathUtils.degToRad(decDeg);
-      return new THREE.Vector3()
-        .addScaledVector(new THREE.Vector3(1, 0, 0), Math.cos(dec) * Math.cos(ra))
-        .addScaledVector(new THREE.Vector3(0, -Math.sin(e), -Math.cos(e)), Math.cos(dec) * Math.sin(ra))
-        .addScaledVector(new THREE.Vector3(0, Math.cos(e), -Math.sin(e)), Math.sin(dec))
-        .normalize();
-    };
     // Sagittarius A*, the galactic centre: RA 266.4, Dec -29.0 (J2000), beside the Teapot's spout.
     const GALACTIC_CORE = { name: 'Galactic core', lightYears: 26000, fact: 'This is the direction of the galactic core.' };
     const GALACTIC_CORE_DIR = skyDirection(266.417, -29.008);
     focusByNameRef.current = (name: string) => {
       const body = bodies.find((b) => b.name.toLowerCase() === name.toLowerCase());
       if (body) { setFocus(body, { zoomTo: true }); return; }
-      const star = starSprites.find((s) => s.name.toLowerCase() === name.toLowerCase());
+      const star = sky.byName.get(name.toLowerCase());
       if (star) { aimAtStar(star); return; }
       if (name.toLowerCase() === 'galactic core') aimAtDirection(GALACTIC_CORE_DIR, GALACTIC_CORE);
     };
@@ -2099,8 +1976,9 @@ export function SolarSystem({
       footprintRef.current = null;
       if (transcriptPlaying) usePageStore.getState().setTranscriptPlaying(false);
       trackRef.current = null;
-      starSprites.forEach(({ sprite }) => sprite.material.dispose());
-      starTexture.dispose();
+      showStarsRef.current = null;
+      aimAtStarRef.current = null;
+      sky.dispose();
       textures.forEach((t) => t.dispose());
       orbitRings.forEach((ring) => { ring.geometry.dispose(); (ring.material as THREE.Material).dispose(); });
       renderer.dispose();
@@ -2126,7 +2004,7 @@ export function SolarSystem({
     if (extensionRef.current || !trackRequest || trackRequest.seq === handledTrackSeqRef.current) return;
     if (!trackRef.current) return;
     handledTrackSeqRef.current = trackRequest.seq;
-    trackRef.current(trackRequest.id);
+    trackRef.current(trackRequest.id, trackRequest.guided);
   }, [trackRequest]);
 
   // Show or clear the footprint (terminal `footprint` command). A scene still being built picks it up in init.
@@ -2151,7 +2029,7 @@ export function SolarSystem({
 
   // Show/hide the stars (terminal `stars` command).
   useEffect(() => {
-    if (starFieldRef.current) starFieldRef.current.visible = starsVisible;
+    showStarsRef.current?.(starsVisible);
   }, [starsVisible]);
 
   // Fly to a body requested from the terminal.

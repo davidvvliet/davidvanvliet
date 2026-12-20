@@ -4,7 +4,7 @@
 // Separation at 02:00: https://www.esa.int/Science_Exploration/Space_Science/Cassini-Huygens/Huygens_begins_its_final_journey_into_the_unknown
 // Descent and contact: Lebreton et al., Nature 438, doi:10.1038/nature04347.
 // The camera shows the final parachute, not the entire entry sequence.
-const utc = (iso: string) => Date.parse(iso + 'Z') / 86400000 + 2440587.5;
+import { clockFrom, utc, chapterAt as current, type Film } from '../guided/timeline';
 
 export const chapters = [
   { at: 0, name: 'Cruise', text: 'Two passes by Venus, then Earth and Jupiter, bend the flight path toward Saturn.' },
@@ -34,20 +34,23 @@ export function timeline(first: number, last: number) {
   // Hold on the instant of separation before advancing through the long coast.
   dates.splice(3, 0, dates[2] + 7 / 86400);
   times.splice(3, 0, 34);
-  function convert(x: number, from: number[], to: number[]) {
-    if (x <= from[0]) return to[0];
-    for (let i = 1; i < from.length; i++) {
-      if (x <= from[i]) return to[i - 1] + (to[i] - to[i - 1]) * ((x - from[i - 1]) / (from[i] - from[i - 1]));
-    }
-    return to[to.length - 1];
-  }
-  return {
-    date: (seconds: number) => convert(seconds, times, dates),
-    seconds: (jd: number) => convert(jd, dates, times),
-  };
+  return clockFrom(times.map((t, i) => [t, dates[i]]));
 }
 
-export function chapterAt(t: number) {
-  for (let i = chapters.length - 1; i >= 0; i--) if (t >= chapters[i].at) return chapters[i];
-  return chapters[0];
+export function chapterAt(t: number) { return current(chapters, t); }
+
+const photos = [
+  { label: 'PIA07235', credit: 'ESA/NASA/University of Arizona', link: 'https://science.nasa.gov/resource/titan-descent-2/', alt: 'Mosaic of branching channels and plains from the descent camera' },
+  { label: 'PIA07232', credit: 'NASA/JPL/ESA/University of Arizona', link: 'https://science.nasa.gov/photojournal/first-color-view-of-titans-surface/', alt: 'Rounded stones on the orange surface of Titan' },
+];
+
+export function cassini(first: number, last: number): Film {
+  return {
+    title: 'Cassini–Huygens', clock: timeline(first, last), duration,
+    chapters: chapters.map(ch => {
+      const still = ch.at === 49 ? photos[0] : ch.at === 54 ? photos[1] : null;
+      if (still) return { ...ch, photo: { ...still, src: `/missions/cassini/${still.label}.jpg` } };
+      return ch.at ? { ...ch, shot: 'orbiter' } : ch;
+    }),
+  };
 }

@@ -43,7 +43,7 @@
   font-size: 11px;
   gap: 10px;
 }
-.archive img {
+.archive img, .archive video {
   min-height: 0;
   height: 100%;
   width: 100%;
@@ -168,3 +168,15 @@
   .archive { padding-block: 36px 132px; }
   .timeline { height: 26px; }
 }
+.controls select { min-width: 0; }
+.readout button {
+  pointer-events: auto;
+  color: white;
+  background: #090d11;
+  font: inherit;
+  border: 1px solid #787c7c;
+  border-radius: 0;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.readout button[aria-pressed=true] { color: #7fff91; border-color: #65be77; }

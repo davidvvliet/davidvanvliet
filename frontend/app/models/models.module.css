@@ -177,6 +177,7 @@
 .sourcesTitle { color: #00ff00; }
 .sources ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
 .sources a { color: #ededed; text-decoration: none; }
+.sources a.launch { color: #00ff00; }
 .sources a:hover { text-decoration: underline; }
 @media (max-width: 768px) {
   .detail { flex-direction: column; }

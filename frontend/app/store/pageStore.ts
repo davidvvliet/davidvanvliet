@@ -18,8 +18,8 @@ interface PageState {
   simJD: number;
   setSimJD: (jd: number) => void;
   /** Trace a mission's trajectory (id from MISSIONS), or null to clear. */
-  trackRequest: { id: string | null; seq: number } | null;
-  requestTrack: (id: string | null) => void;
+  trackRequest: { id: string | null; seq: number; guided: boolean } | null;
+  requestTrack: (id: string | null, guided?: boolean) => void;
   /** `launch aether`: the Aether launch runs in the main view instead of the solar system's own camera. */
   aetherLaunch: boolean;
   setAetherLaunch: (on: boolean) => void;
@@ -115,7 +115,7 @@ export const usePageStore = create<PageState>()(
   missionVideos: 0,
   addMissionVideo: (delta) => set((state) => ({ missionVideos: Math.max(0, state.missionVideos + delta) })),
   trackRequest: null,
-  requestTrack: (id) => set((state) => ({ trackRequest: { id, seq: (state.trackRequest?.seq ?? 0) + 1 } })),
+  requestTrack: (id, guided = false) => set((state) => ({ trackRequest: { id, guided, seq: (state.trackRequest?.seq ?? 0) + 1 } })),
   aetherLaunch: false,
   setAetherLaunch: (on) => set({ aetherLaunch: on }),
   dateRequest: null,

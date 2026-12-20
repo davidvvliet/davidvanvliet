@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { release, spacecraft, type Maps } from '../guided/space';
 import { reflectionRig } from '../../models/reflectionRig';
 import { batchRigidParts } from '../cassini/batch';
 import { contactProbes, dust, engine } from './engines';
@@ -13,60 +12,6 @@ const rad = THREE.MathUtils.degToRad;
 
 // All cuts are illustrations in Eagle's local frame, in metres. The orbit backdrop
 // is independent of the map and its heliocentric clock. Only the guided flight loads it.
-async function loadModels(signal: AbortSignal) {
-  const read = async (path: string) => {
-    const response = await fetch(path, {signal});
-    if (!response.ok) throw new Error('Apollo 11 asset unavailable: ' + path);
-    return response;
-  };
-  const [file, moon, earth] = await Promise.all([
-    read('/models/eagle.glb').then(r => r.arrayBuffer()),
-    read('/moon.jpg').then(r => r.blob()),
-    read('/models/aether-launch/earth.jpg').then(r => r.blob()),
-  ]);
-  const {scene} = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(file, '/models/');
-  const map = async (image: Blob) => {
-    const bitmap = await createImageBitmap(image, {imageOrientation: 'flipY', colorSpaceConversion: 'none'});
-    const texture = new THREE.Texture(bitmap);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.needsUpdate = true;
-    return texture;
-  };
-  let lunar: THREE.Texture | undefined;
-  let terrestrial: THREE.Texture | undefined;
-  try {
-    signal.throwIfAborted();
-    lunar = await map(moon);
-    terrestrial = await map(earth);
-    signal.throwIfAborted();
-    return {scene, lunar, terrestrial};
-  } catch (e) {
-    disposeScene(scene);
-    for (const tex of [lunar, terrestrial]) {
-      tex?.image.close();
-      tex?.dispose();
-    }
-    throw e;
-  }
-}
-
-function disposeScene(scene: THREE.Object3D) {
-  const resources = new Set<THREE.BufferGeometry | THREE.Material | THREE.Texture>();
-  scene.traverse(obj => {
-    if (obj instanceof THREE.InstancedMesh) obj.dispose();
-    if (!(obj instanceof THREE.Mesh || obj instanceof THREE.LineSegments)) return;
-    resources.add(obj.geometry);
-    for (const mat of [obj.material].flat()) {
-      resources.add(mat);
-      for (const value of Object.values(mat)) if (value instanceof THREE.Texture) resources.add(value);
-    }
-  });
-  for (const resource of resources) {
-    if (resource instanceof THREE.Texture) resource.image?.close?.();
-    resource.dispose();
-  }
-}
-
 // Orbital framing inspired by Collins' inspection roll and the ascent stage over Mare Smythii.
 // https://science.nasa.gov/image-article/apod-1996-july-21-the-eagle-soars/
 function orbit(moonMap: THREE.Texture, earthMap: THREE.Texture) {
@@ -91,8 +36,10 @@ function orbit(moonMap: THREE.Texture, earthMap: THREE.Texture) {
   };
 }
 
-export async function loadEagle(renderer: THREE.WebGLRenderer, signal: AbortSignal) {
-  const {scene: eagle, lunar, terrestrial} = await loadModels(signal);
+export async function loadEagle(renderer: THREE.WebGLRenderer, signal: AbortSignal, maps: Maps) {
+  const [lunar, terrestrial] = await Promise.all([maps.get('/moon.jpg'), maps.get('/models/aether-launch/earth.jpg')]);
+  signal.throwIfAborted();
+  const eagle = await spacecraft('eagle', signal);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x010204);
   const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 2800);
@@ -120,6 +67,8 @@ export async function loadEagle(renderer: THREE.WebGLRenderer, signal: AbortSign
     stage.traverse(o => { if (o instanceof THREE.Mesh) o.castShadow = o.receiveShadow = true; });
   }
 
+  // Reuse the batched geometry and materials for the rendezvous shot.
+  const visitor = ascent.clone();
   // Nozzle rim stations and radii from probes/eagle.py.
   const lower = engine(descent, 0.3429, 0.73);
   const upper = engine(ascent, 2.53, 0.388);
@@ -218,6 +167,7 @@ export async function loadEagle(renderer: THREE.WebGLRenderer, signal: AbortSign
   }
 
   return {
+    visitor,
     render(t: number) {
       const {clientWidth: w, clientHeight: h} = renderer.domElement;
       if (!w || !h) return;
@@ -244,7 +194,7 @@ export async function loadEagle(renderer: THREE.WebGLRenderer, signal: AbortSign
     },
     dispose() {
       shade.dispose();
-      disposeScene(scene);
+      release(scene);
       env.dispose();
     },
   };

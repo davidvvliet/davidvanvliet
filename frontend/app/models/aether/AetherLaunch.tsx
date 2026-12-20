@@ -73,7 +73,7 @@ export default function AetherLaunch({ embedded = false, onStarHover, onDone }: 
       ) : !embedded && star && (
         <div className={styles.star}>
           <span className={styles.starName}>{star.name}</span>
-          <span className={styles.starDim}>{star.lightYears.toLocaleString()} light-years</span>
+          <span className={styles.starDim}>{star.lightYears > 0 ? star.lightYears.toLocaleString() + ' light-years' : 'Distance uncertain'}</span>
           {star.spectral && <span className={styles.starDim}>Type {star.spectral}</span>}
           {star.fact && <div className={styles.starFact}>{star.fact}</div>}
         </div>

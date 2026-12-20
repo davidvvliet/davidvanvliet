@@ -58,17 +58,21 @@ export class SceneBoundary extends Component<Props, State> {
   }
 }
 
+const stills = {
+  cassini: ['Cassini–Huygens', 'Titan · 14 January 2005 · ESA/NASA/University of Arizona', '/missions/cassini/PIA07235.jpg', 'The Huygens descent camera’s mosaic of Titan’s channels and plains'],
+  apollo11: ['Apollo 11', 'Armstrong, Collins and Aldrin · NASA', '/apollo11-crew.jpg', 'The Apollo 11 crew'],
+  artemis2: ['Artemis II', 'The Moon from Orion · NASA', '/artemis2-moon.jpg', 'The Moon photographed from Orion'],
+  voyager1: ['Voyager 1', '16 November 1980 · NASA/JPL', '/voyager1-saturn-crescent.jpg', 'Crescent Saturn and its rings'],
+  voyager2: ['Voyager 2', '25 August 1989 · NASA/JPL', '/voyager2-neptune-clouds.jpg', 'Cloud shadows on Neptune'],
+};
 function SceneStill({ aether }: { aether: boolean }) {
-  const cassini = usePageStore(s => s.trackRequest?.id === 'cassini');
-  if (cassini) return (
+  const id = usePageStore(s => s.trackRequest?.id);
+  const still = id && Object.hasOwn(stills, id) ? stills[id as keyof typeof stills] : null;
+  if (still) return (
     <figure className={styles.still}>
-      <figcaption>
-        <span>Cassini–Huygens</span>
-        Titan · 14 January 2005 · ESA/NASA/University of Arizona
-      </figcaption>
+      <figcaption><span>{still[0]}</span>{still[1]}</figcaption>
       <div className={styles.frame}>
-        <Image fill unoptimized src="/missions/cassini/PIA07235.jpg"
-          alt="The Huygens descent camera’s mosaic of Titan’s channels and plains" />
+        <Image fill unoptimized src={still[2]} alt={still[3]} />
       </div>
       <span role="status">3D unavailable. Type “launch off” to return.</span>
     </figure>

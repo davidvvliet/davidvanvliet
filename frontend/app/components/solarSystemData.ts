@@ -82,7 +82,7 @@ export const PLANETS: PlanetSpec[] = [
   { name: 'Mercury', au: 0.387, radiusEarths: 0.383, periodDays: 87.97, rotationDays: 58.65, inclinationDeg: 7.0, eccentricity: 0.2056, perihelionDeg: 77.46, axialTiltDeg: 7.04, poleLonDeg: 318.2, nodeDeg: 48.331, meanLongitudeDeg: 252.251, color: 0x8a847c, phaseDeg: 120, texture: '/mercury.jpg' },
   // Venus: retrograde spin expressed as a 177 degree axial tilt (same convention as Uranus and Pluto).
   { name: 'Venus', au: 0.723, radiusEarths: 0.949, periodDays: 224.7, rotationDays: 243.0, inclinationDeg: 3.39, eccentricity: 0.0068, perihelionDeg: 131.6, axialTiltDeg: 178.76, poleLonDeg: 210.2, nodeDeg: 76.68, meanLongitudeDeg: 181.98, color: 0xe8dcc0, phaseDeg: 230, texture: '/venus.jpg' },
-  { name: 'Mars', au: 1.524, radiusEarths: 0.532, periodDays: 686.98, rotationDays: 360 / 350.891982443297, inclinationDeg: 1.85, eccentricity: 0.0934, perihelionDeg: 336.0, axialTiltDeg: 25.4, poleLonDeg: 354.8, nodeDeg: 49.558, meanLongitudeDeg: 355.453, color: 0xc1663f, phaseDeg: 40, texture: '/mars.jpg',
+  { name: 'Mars', au: 1.524, radiusEarths: 0.532, periodDays: 686.98, rotationDays: 360 / 350.891982443297, inclinationDeg: 1.85, eccentricity: 0.0934, perihelionDeg: 336.0, axialTiltDeg: 25.4, poleLonDeg: 354.8, nodeDeg: 49.558, meanLongitudeDeg: 355.453, color: 0xac7a3b, phaseDeg: 40, texture: '/mars.jpg',
     primeMeridian: { w0Deg: 176.049863, rateDegPerDay: 350.891982443297, poleRaDeg: 317.269202, poleDecDeg: 54.432516 },
     // Octavia E. Butler Landing, Jezero Crater (NASA).
     sites: [{ name: 'Perseverance', lat: 18.4447, lon: 77.4508, mission: 'perseverance' }] },

@@ -100,7 +100,7 @@ export default function PublishedModels({ models, circuit, dashboard }: {
             <Logos model={model} />
             <Photos probe={probe} />
           </div>
-          <Sources sources={model.sources} />
+          <Sources sources={model.sources} probe={probe} />
         </div>
       </div>
     );
@@ -184,10 +184,23 @@ export function BoardDetail({ board }: { board: Board }) {
   );
 }
 
+// A flight is downloaded only if the visitor follows the link.
+const apollo: [string, string][] = [['apollo11', 'Apollo 11']];
+const cassini: [string, string][] = [['cassini', 'Cassini–Huygens']];
+const missions: Record<string, [string, string][]> = {
+  voyager: [['voyager1', 'Voyager 1'], ['voyager2', 'Voyager 2']],
+  orion: [['artemis2', 'Artemis II']],
+  'saturn-v': apollo, columbia: apollo, eagle: apollo,
+  cassini, huygens: cassini,
+};
+
 // The sources the model was built from (its spec's list), and how many of its values cite each.
-function Sources({ sources }: { sources: Published["sources"] }) {
+function Sources({ sources, probe }: { sources: Published["sources"]; probe: string }) {
   return (
     <aside className={styles.sources}>
+      {missions[probe]?.map(([id, label]) => (
+        <Link key={id} href={'/?launch=' + id} prefetch={false} className={styles.launch}>Launch {label} →</Link>
+      ))}
       <div className={styles.sourcesTitle}>Sources</div>
       {sources.length === 0 && <div className={styles.dim}>None listed.</div>}
       <ol>

@@ -172,7 +172,7 @@
   height: 100%;
 }
 
-.globeWrapper:has([data-cassini]) .globeLabel {
+.globeWrapper:has([data-flight]) .globeLabel {
   display: none;
 }
 

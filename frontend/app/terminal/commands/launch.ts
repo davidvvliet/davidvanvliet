@@ -2,6 +2,7 @@ import { Command } from "../types";
 import { run } from "../run";
 import { register } from "../registry";
 import { usePageStore } from "../../store/pageStore";
+import { flightId } from '../../missions/guided/ids';
 import { MISSIONS } from '../../missions';
 
 const launch: Command = {
@@ -10,7 +11,8 @@ const launch: Command = {
   description: "Launch a mission and trace its path",
   execute: (args) => {
     const store = usePageStore.getState();
-    const arg = args.join(" ").toLowerCase();
+    const pathOnly = args.length > 1 && args.at(-1)?.toLowerCase() === 'path';
+    const arg = (pathOnly ? args.slice(0, -1) : args).join(" ").toLowerCase();
     if (!arg) {
       // One line per program; missions of the same program list their numbers in the second column.
       const crewed = (m: (typeof MISSIONS)[number]) => /^(apollo|artemis)/.test(m.id);
@@ -56,7 +58,8 @@ const launch: Command = {
       return [`__GRAY__Launching Altair Aether from the Moon's south pole. Use "${run("launch off", "launch off")}" to go back.`];
     }
     store.setAetherLaunch(false);
-    const mission = MISSIONS.find((m) => m.id === arg.replace(/\s+/g, "") || m.name.toLowerCase() === arg);
+    const film = flightId(arg);
+    const mission = MISSIONS.find((m) => m.id === (film ?? arg.replace(/\s+/g, "")) || m.name.toLowerCase() === arg);
     if (!mission) return [`Unknown mission: ${args.join(" ")}. Type "${run("launch")}" to see the list.`];
     store.openPath("/");
     store.setFootprintShown(false); // one picture at a time
@@ -64,15 +67,24 @@ const launch: Command = {
     if (!store.orbitsHighlighted) store.setOrbitsHighlighted(true); // paths make the flybys readable
     // Remember the pre-mission date and rate once; launching another mission keeps the originals.
     if (store.beforeMission === null) store.setBeforeMission({ rate: store.secondsPerDay });
-    store.requestTrack(mission.id);
+    store.requestTrack(mission.id, !!film && !pathOnly);
     const note = mission.note ? [mission.note] : [];
     if (mission.secondsPerDay) {
       store.setSecondsPerDay(mission.secondsPerDay);
-      if (mission.id === "cassini") {
+      if (film && !pathOnly) {
+        const title = {
+          cassini: "Cassini–Huygens · 1997–2017",
+          voyager1: "Voyager 1 · Jupiter, Saturn and the Pale Blue Dot",
+          voyager2: "Voyager 2 · The grand tour of the four giants",
+          apollo11: "Apollo 11 · Saturn V, Columbia and Eagle",
+          artemis2: "Artemis II · Orion Integrity",
+        }[film];
         return [
-          "Cassini–Huygens · 1997–2017",
-          "__DIM__The flight follows JPL Horizons. Close-ups are illustrated, with photographs from Huygens.",
-          `__GRAY__Jump to a chapter in the viewer or use "${run("launch off")}" to return.`,
+          title,
+          film === 'apollo11'
+            ? "__DIM__Reconstructed flight path, illustrated close-ups and NASA footage. Radio is optional."
+            : "__DIM__The flight follows JPL Horizons, with illustrated close-ups and archival photographs.",
+          `__GRAY__Jump to a chapter, open the ${run("launch " + film + " path", "original timeline")} or use "${run("launch off")}" to return.`,
         ];
       }
       const ms = Math.round(mission.secondsPerDay * 1000);
@@ -81,7 +93,7 @@ const launch: Command = {
     }
     return [`__GRAY__Launching ${mission.name}. Use "${run("time")}" to speed up the clock.`, ...note];
   },
-  complete: (args) => (args.length <= 1 ? [...MISSIONS.map((m) => m.id), "aether", "off"] : []),
+  complete: (args) => (args.length <= 1 ? [...MISSIONS.map((m) => m.id), "orion", "aether", "off"] : []),
 };
 
 register(launch);

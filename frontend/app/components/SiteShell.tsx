@@ -17,6 +17,7 @@ import { useIsMobile } from './useIsMobile';
 import styles from '../page.module.css';
 import { usePageStore } from '../store/pageStore';
 import { BODY_FACTS } from './solarSystemData';
+import { flightId } from '../missions/guided/ids';
 import { MISSIONS } from '../missions';
 import { getCommand } from '../terminal';
 
@@ -38,18 +39,19 @@ export default function SiteShell({ children, photos }: { children: React.ReactN
   // the current one so commands can tell where they are.
   useEffect(() => { usePageStore.getState().setView(pathname); }, [pathname]);
   useEffect(() => { usePageStore.getState().setPhotoSlugs(photos.map((p) => p.slug)); }, [photos]);
-  // A direct link starts the same flight as the terminal. Accept this one
-  // named mission only, and consume the link once so Exit and Back stay put.
+  // A direct link starts the same flight as the terminal. Allow only named
+  // flights, and consume the link once so Exit and Back stay put.
   useEffect(() => {
     if (!isExplore) return;
     const url = new URL(window.location.href);
-    if (url.searchParams.get('launch') !== 'cassini') return;
+    const id = flightId(url.searchParams.get('launch') ?? '');
+    if (!id) return;
     const command = getCommand('launch');
     if (!command) return;
     url.searchParams.delete('launch');
     window.history.replaceState(null, '', url);
-    const lines = command.execute(['cassini']);
-    usePageStore.getState().pushTerminalLines(['__IN__launch cassini', ...lines]);
+    const lines = command.execute([id]);
+    usePageStore.getState().pushTerminalLines(['__IN__launch ' + id, ...lines]);
   }, [isExplore]);
   const navRequest = usePageStore((s) => s.navRequest);
   const handledNavSeq = useRef(0);
@@ -67,7 +69,7 @@ export default function SiteShell({ children, photos }: { children: React.ReactN
   // Mission date readout: shown while a mission is launched, as month and year.
   const missionId = usePageStore((s) => s.trackRequest?.id ?? null);
   const aetherLaunch = usePageStore((s) => s.aetherLaunch);
-  const simJD = usePageStore((s) => missionId && missionId !== 'cassini' ? s.simJD : 0);
+  const simJD = usePageStore((s) => missionId && !s.trackRequest?.guided ? s.simJD : 0);
   const missionFormat = MISSIONS.find((m) => m.id === missionId)?.dateFormat ?? 'month';
   const missionDate = missionId && simJD
     ? new Date((simJD - 2440587.5) * 86400000).toLocaleDateString('en-US',
@@ -108,7 +110,7 @@ export default function SiteShell({ children, photos }: { children: React.ReactN
                   <div className={styles.globeLabelRow}><span className={styles.globeLabelLocation}>{hoveredBody}</span><span className={styles.globeLabelDescription}>Click to focus</span></div>
                 ) : hoveredStar ? (
                   <>
-                    <div className={styles.globeLabelRow}><span className={styles.globeLabelLocation}>{hoveredStar.name}</span><span className={styles.globeLabelDescription}>{hoveredStar.lightYears.toLocaleString()} light-years</span>{hoveredStar.spectral && <span className={styles.globeLabelSubtitle}>Type {hoveredStar.spectral}</span>}</div>
+                    <div className={styles.globeLabelRow}><span className={styles.globeLabelLocation}>{hoveredStar.name}</span><span className={styles.globeLabelDescription}>{hoveredStar.lightYears > 0 ? hoveredStar.lightYears.toLocaleString() + ' light-years' : 'Distance uncertain'}</span>{hoveredStar.spectral && <span className={styles.globeLabelSubtitle}>Type {hoveredStar.spectral}</span>}</div>
                     {hoveredStar.fact && <span className={styles.globeLabelFact}>{hoveredStar.fact}</span>}
                   </>
                 ) : focusedBody && !aetherLaunch ? (
