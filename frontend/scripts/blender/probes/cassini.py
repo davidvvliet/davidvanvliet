@@ -5,10 +5,84 @@
 # spec's `dimensions`; positions and sizes no document gives come from `from_reference_model`
 # (measured on model A), every z stretched so the stack is the documented 6.8 m.
 import math
+
+import bmesh
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
 from lib import includes, materials, parts, tiling
 
 def _along(start, direction, s):
     return tuple(start[i] + direction[i] * s for i in range(3))
+
+def _omit_buried_panels(obj, bus, bottom, top):
+    """Drop only triangles completely inside the closed, convex bus core."""
+    directions = [(math.cos(i * math.tau / bus["sides"]), math.sin(i * math.tau / bus["sides"]))
+                  for i in range(bus["sides"])]
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    buried = {v for v in bm.verts if bottom + .001 < v.co.z < top - .001
+              and all(v.co.x * x + v.co.y * y < bus["apothem"] - .001 for x, y in directions)}
+    hidden = [f for f in bm.faces if all(v in buried for v in f.verts)]
+    bmesh.ops.delete(bm, geom=hidden, context='FACES')
+    bm.to_mesh(obj.data)
+    bm.free()
+
+
+def _recess(blanket, origin):
+    """Tuck the existing blanket inward following the Huygens back-cover profile.
+
+    Keep all the reference's facets, including outside the dish-shaped relief. A
+    shallow floor clears the antenna caps. Two slopes approximate the stepped cone.
+    Distances are estimated from specs/huygens.json, not tank dimensions.
+    """
+    for v in blanket.data.vertices:
+        rel = v.co - origin
+        r = math.hypot(rel.y, rel.z)
+        inset = .678 - .39 * max(r - .34, 0) - .8 * max(r - .615, 0)
+        if inset > 0:
+            v.co.x = min(v.co.x, origin.x - inset)
+    blanket.data.update()
+    blanket.data.set_sharp_from_angle(angle=math.radians(30))
+
+
+def _adapter(origin, angles):
+    """Carrier-side spin-eject interface, retained when Huygens releases.
+
+    Place three spring housings at the SEPS recess azimuths. At each pad
+    the cover's floor is 198.5 mm aft of the separation plane. The spring
+    interiors and probe-side fittings are hidden when mated.
+    """
+    axis = (-1, 0, 0)
+    with parts.assembly("bus", core=True):
+        ring = parts.lathe("huygens_support", [(.748, .428), (.772, .421), (.798, .424), (.81, .452),
+                           (.81, .492), (.794, .507), (.735, .507), (.735, .446)],
+                           location=origin, direction=axis, closed=True, segments=48, material="dark_metal")
+        ring.data.set_sharp_from_angle(angle=0.7)
+        parts.lathe("huygens_support_rim", [(.795, .419), (.807, .42), (.814, .432), (.809, .447)],
+                    location=origin, direction=axis, segments=48, material="foil_silver")
+        for i, angle in enumerate(angles, start=1):
+            a = math.radians(angle)
+            pad = origin + Vector((-.199, .773 * math.sin(a), .773 * math.cos(a)))
+            parts.lathe(f"seps_adapter_{i}", [(0, 0), (.047, 0), (.051, .013), (.043, .025),
+                        (.026, .025), (.026, .128), (.041, .128), (.041, .196), (.054, .204),
+                        (.054, .24), (.027, .26), (.027, .42), (0, .42)],
+                        location=pad, direction=axis, segments=12, material="foil_silver")
+            parts.lathe(f"seps_sleeve_{i}", [(.027, .065), (.033, .071), (.033, .119), (.028, .128)],
+                        location=pad, direction=axis, segments=12, material="dark_metal")
+
+
+def _check_clearance(blanket, probe):
+    """Check the assembled probe including hidden hardware, not just its outer shell."""
+    def tree(obj):
+        return BVHTree.FromPolygons([obj.matrix_world @ v.co for v in obj.data.vertices],
+                                    [f.vertices[:] for f in obj.data.polygons])
+
+    shell = tree(blanket)
+    for obj in probe:
+        if obj.type == "MESH" and shell.overlap(tree(obj)):
+            raise ValueError(f"Propulsion blanket intersects Huygens {obj.name}")
+
 
 def build(spec):
     d = {k: v["value"] for k, v in spec["dimensions"].items()}
@@ -26,7 +100,8 @@ def build(spec):
     vertex = Z(hg["rim_z"] - depth)
     surf = lambda r: vertex + r * r / (4 * F)          # dish surface height at radius r
     with parts.assembly("hga"):
-        parts.dish("hga", diameter=d["hga_diameter"], depth=depth, location=(0, 0, vertex), material="hga_white")
+        parts.dish("hga", diameter=d["hga_diameter"], depth=depth, location=(0, 0, vertex),
+                   rings=16, segments=72, material="hga_white")
         # Back structure (NASA assembly model): six radial ribs in two segments each and a
         # stiffening ring, on the back of the shell.
         rb = hg["ribs"]
@@ -47,16 +122,35 @@ def build(spec):
         for i, az in enumerate(tp["foot_azimuths_deg"]):
             fa = math.radians(az)
             foot = (tp["foot_r"] * math.cos(fa), tp["foot_r"] * math.sin(fa), Z(tp["foot_z"]))
+            # Seat each pair on a common shoe tangent to the curved shell.
+            r = tp["foot_r"]
+            norm = Vector((-r * math.cos(fa) / (2 * F), -r * math.sin(fa) / (2 * F), 1)).normalized()
+            pad = Vector((foot[0], foot[1], surf(r))) - .004 * norm
+            parts.lathe(f"hga_shoe_{i + 1}", [(.075, 0), (.075, .012), (.055, .017), (.041, .039), (0, .039)],
+                        location=pad, direction=norm, segments=16, material="foil_silver")
             for j, side in enumerate((-60, 60)):
                 ta = math.radians(az + side)
-                parts.strut(f"hga_tripod_{i + 1}_{j + 1}", foot,
-                            (tp["top_r"] * math.cos(ta), tp["top_r"] * math.sin(ta), Z(tp["top_z"])),
-                            radius=tp["radius"], material="dark_metal")
+                top = (tp["top_r"] * math.cos(ta), tp["top_r"] * math.sin(ta), Z(tp["top_z"]))
+                name = f"hga_tripod_{i + 1}_{j + 1}"
+                parts.strut(name, foot, top, radius=tp["radius"], material="dark_metal")
+                # Titanium end fittings (facts.hga_optics), proportions estimated.
+                for side_name, a, b in (("deck", top, foot), ("foot", foot, top)):
+                    parts.lathe(f"{name}_{side_name}", [(.026, 0), (.026, .049), (.02, .061),
+                                (.02, .105), (.014, .11)], segments=10, location=a,
+                                direction=Vector(b) - Vector(a), material="foil_silver")
         # Subreflector and Kevlar deck with the S-band feed and LGA1, and the X/Ku/Ka feed
         # cluster at the Cassegrain focus: copied from NASA's assembly model (no document gives
         # their shape; refs/cassini/meshes, cut with run.py cut, see from_reference_model.meshes).
         parts.mesh_file("hga_deck", "refs/cassini/meshes/hga_deck.json", material="hga_white")
-        parts.mesh_file("hga_feed", "refs/cassini/meshes/hga_feed.json", material="hga_white")
+        feed = parts.mesh_file("hga_feed", "refs/cassini/meshes/hga_feed.json", material="hga_white")
+        # The donor assembly's central horn is cut off at its 84 mm neck.
+        # Continue the neck down to the new reflector with a flared collar.
+        neck = min(v.co.z for v in feed.data.vertices)
+        parts.lathe("hga_feed_stem", [(.109, vertex - .004), (.109, vertex + .024),
+                    (.062, vertex + .044), (.042, vertex + .112), (.042, neck + .005)],
+                    segments=24, material="hga_white")
+        parts.lathe("hga_feed_clamp", [(.042, neck - .056), (.053, neck - .053),
+                    (.053, neck - .033), (.042, neck - .031)], segments=24, material="foil_silver")
 
     # Upper equipment module: the 12-bay electronics bus (facts.bus), bay 1 on spacecraft +X
     # (our -x), under its blanket (PIA04603); bay panels where NASA's assembly model has them.
@@ -73,18 +167,25 @@ def build(spec):
                        material="blanket_amber")
         # Louvres, connectors and brackets on the bay faces, and the struts, bipods and brackets
         # between the bus top and the dish support: copied from NASA's assembly model.
-        parts.mesh_file("bus_faces", "refs/cassini/meshes/bus_faces.json", material="foil_silver")
-        parts.mesh_file("bus_upper", "refs/cassini/meshes/bus_upper.json", material="foil_silver")
+        for name in ("bus_faces", "bus_upper"):
+            panels = parts.mesh_file(name, f"refs/cassini/meshes/{name}.json", material="foil_silver")
+            _omit_buried_panels(panels, bus, b0, b1)
         # The cylinder under the dish and its bottom plate (NASA assembly model).
-        parts.cylinder("hga_support", radius=hs["radius"], length=h1 - h0,
-                       location=(0, 0, h0), segments=48, material="white_paint")
+        # The assembly's flat cap used to protrude through the reflector.
+        # A hollow drum meets its underside at the outer circumference.
+        r = hs["radius"]
+        h1 = min(h1, surf(r) - .018)
+        drum = parts.lathe("hga_support", [(r - .056, h0), (r, h0), (r, h1),
+                           (r - .018, h1 - .008), (r - .018, h0 + .026), (r - .056, h0 + .026)],
+                           segments=64, closed=True, material="white_paint")
+        drum.data.set_sharp_from_angle(angle=.72)
         parts.cylinder("hga_support_plate", radius=hs["plate_radius"], length=hs["plate_thickness"],
                        location=(0, 0, Z(hs["plate_z"])), segments=48, material="white_paint")
         # Propulsion module under its blanket, and the lower equipment module below it.
         # The blanket wrapped over the tanks and the black blanket panels on its +-y sides, as
         # flown: copied from NASA model A (no document gives the tank or blanket sizes, and the
         # assembly model has no tanks).
-        parts.mesh_file("prop_module", "refs/cassini/meshes/prop_blanket.json", material="blanket_amber")
+        blanket = parts.mesh_file("prop_module", "refs/cassini/meshes/prop_blanket.json", material="blanket_amber")
         parts.mesh_file("prop_black", "refs/cassini/meshes/prop_black.json", material="blanket_black")
         # Lower equipment module under its black blanket (NASA model A).
         parts.mesh_file("lem", "refs/cassini/meshes/lem.json", material="blanket_black")
@@ -115,7 +216,11 @@ def build(spec):
     # its +Xp toward the orbiter (our -x). Roll about its axis not checked against photos.
     hy = ref["huygens"]
     sep = ref["huygens_nose_x"] - 0.375
-    includes.place(spec, "huygens", location=(sep, hy["centre"][1], Z(hy["centre"][2])), direction=(-1, 0, 0))
+    origin = Vector((sep, hy["centre"][1], Z(hy["centre"][2])))
+    _recess(blanket, origin)
+    _adapter(origin, includes.spec(spec, "huygens")["facts"]["ring_items"]["value"]["seps_fittings_deg"])
+    probe = includes.place(spec, "huygens", location=origin, direction=(-1, 0, 0))
+    _check_clearance(blanket, probe)
 
     # LGA2 below Huygens, pointing -X (our +x) (facts.lga2): 6.4 cm across and 33.5 cm long
     # (documents), on the axis and with its tip where NASA's assembly model has it (ref lga2);

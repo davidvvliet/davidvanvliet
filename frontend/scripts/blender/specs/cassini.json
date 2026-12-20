@@ -358,6 +358,10 @@
         }
       ]
     },
+    "probe_adapter": {
+      "value": "Spin-eject support equipment stays on the carrier. Three contact pads line up with the Huygens SEPS recesses.",
+      "source": "launch_kit, p.52, The Huygens Probe. Recess positions from specs/huygens.json, facts.back_cover and facts.ring_items."
+    },
     "hga_optics": {
       "value": "symmetric Cassegrain, F 1315 mm, D 4000 mm, subreflector 571.2 mm (d + Δd); tripod of six CFRP struts to a Kevlar deck carrying the subreflector, S-band feed and LGA1",
       "sources": [
@@ -660,7 +664,12 @@
   "open_questions": [
     "Sizes no document gives (RTGs, engines, tanks, modules, pallets): from the NASA model, labelled as such.",
     "Bus bay panels (cream in NASA's model) and RTG grey: no evenly lit photo found; shared white_paint and dark_metal for now.",
-    "Huygens: the back cover's upper half sits inside the propulsion module's blanket (the NASA model's blanket is a smooth hull there, the real one is not). Huygens itself is its own model (specs/huygens.json). The probe support equipment (spin-eject ring, three struts) has no documented size and is left out."
+    "The propulsion blanket is drawn inward around the Huygens back cover. The ring, three spring housings, blanket relief feed neck, antenna shoes and titanium strut end fittings use estimated dimensions. The probe itself is built from specs/huygens.json."
+  ],
+  "closeups": [
+    {"name":"Probe support, forward side","look":[-0.2,1,-0.16],"target":[1.13,0,-1.12],"radius":1.68},
+    {"name":"Probe support, aft side","look":[-0.09,-1,0.18],"target":[1.13,0,-1.12],"radius":1.68},
+    {"name":"Antenna feed","look":[0.7,1,-0.4],"target":[0,0,2.45],"radius":1.37}
   ],
   "budget": {
     "triangles": 100000,
