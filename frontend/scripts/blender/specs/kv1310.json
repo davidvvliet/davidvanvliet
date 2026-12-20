@@ -10,13 +10,15 @@
     {"name": "handle", "target": [0, -0.08, 0.36], "look": [-0.45, 1, -0.55], "radius": 0.134},
     {"name": "rear", "target": [0, 0.15, 0.174], "look": [-0.45, -1, -0.18], "radius": 0.271},
     {"name": "controls", "target": [0.153, -0.167, 0.14], "look": [-0.3, 1, -0.1], "radius": 0.095},
+    {"name": "boards", "target": [0.108, -0.04, 0.132], "look": [-1, -0.43, -0.42], "radius": 0.152, "internal": true},
+    {"name": "yoke", "target": [-0.0475, 0.013, 0.181], "look": [1, -0.36, -0.46], "radius": 0.107, "internal": true},
     {"name": "tube", "target": [-0.03, -0.01, 0.17], "look": [1, 0.51, -0.22], "radius": 0.272, "internal": true}
   ],
   "viewer": {
     "explore": true,
     "play": {
       "button": "Beam",
-      "note": "Sweep slowed 100×"
+      "note": "Sweep slowed 500×"
     }
   },
   "listed": true,
@@ -269,9 +271,9 @@
       "note": "System M is the 525-line, 60-field system of Japan and the US (the table's Japan footnotes sit under M)"
     },
     "beam_slowdown": {
-      "value": 100,
+      "value": 500,
       "source": "itu_bt470",
-      "quote": "chosen: the Beam sweep runs 100 times slower than a real line (facts.line_period 63.5555 µs, of which facts.line_blanking is the retrace), so a line's visible sweep takes 100 × (63.5555 − 10.8) µs = 5.28 ms and its retrace 1.08 ms; 64 lines take 0.41 s",
+      "quote": "chosen: the Beam sweep runs 500 times slower than a real line (facts.line_period 63.5555 µs, of which facts.line_blanking is the retrace), so a line's visible sweep takes 500 × (63.5555 − 10.8) µs = 26.38 ms, with a 5.4 ms retrace. 64 lines take 2.03 s",
       "note": "only the sweep: the electrons' flight through the gun is slowed far more, and 64 lines stand in for 525"
     },
     "chassis_kv7010": {
@@ -362,9 +364,8 @@
     "beam_animation": {
       "value": {
         "fps": 50,
-        "to_start": 0.5,
+        "to_start": 0.9,
         "lines": 64,
-        "segments": 12,
         "back": 0.4,
         "overscan": 1.04,
         "line_fill": 0.85,
@@ -374,7 +375,7 @@
         "packet_period": 0.6
       },
       "source": "belt_1972",
-      "quote": "slow motion, timings chosen to be watched: the beams cross at the lens and again at the grille (belt_1972) and the yoke sweeps them line by line; 64 lines stand in for the 525 of a frame (facts.line_period's System M), each lit in 12 pieces as the spot passes and fading over persist seconds; the raster overscans the screen opening by 4% so it fills it behind the bezel; a line and its retrace take facts.line_period and facts.line_blanking slowed facts.beam_slowdown times; 50 frames a second, so the spot is sampled about every third line (the phosphor pieces light at their exact times)"
+      "quote": "slow motion, timings chosen to be watched: the beams cross at the lens and again at the grille (belt_1972) and the yoke sweeps them line by line; 64 lines stand in for the 525 of a frame (facts.line_period's System M), each lit continuously as the spot passes and fading over persist seconds; the raster overscans the screen opening by 4% so it fills it behind the bezel; a line and its retrace take facts.line_period and facts.line_blanking slowed facts.beam_slowdown times; 50 frames a second, so the gun position is sampled and interpolated while the phosphor glows at the exact scan time"
     },
     "chassis_kv7010": {
       "value": {
@@ -599,7 +600,7 @@
     "Screen size: 12-inch is what the sources say for the first sets (Science Museum: \"This initial 12-inch model\"; Belt: \"the 9- and 12-inch\"), but no source gives the KV-1310's tube type, its diagonal, neck diameter or length. The KV-1310E has a 330AB22 (\"13\\\" (sichtbar 30,5 cm)\"), the Science Museum's sectioned 1971 tube is a 330CB22. Until found, the tube is sized from the photo's screen opening and these figures stay estimates.",
     "Aperture grille pitch, strip width, frame and any damper wires; cathode spacing and focus lens size: none found for the 1968 tube. The IEEE paper (Yoshida, Ohgoshi, Miyaoka, \"The 'Trinitron' - A New Color Tube\", IEEE Trans. BTR-14, July 1968) likely has them but wasn't obtained. Belt (1972) has the gun's layout, not its sizes.",
     "Chassis layout: no KV-1310 manual or interior photo found. The chassis follows its sibling the KV-7010UA: the board list from its Sony service manual, the places from its Sams Photofact (SD and CV upright beside the tube, HV section with the 1S2/DY86 rectifier tube behind the tuners, power transformer below); sizes estimated.",
-    "The walnut figure, glass shading and metal finish are procedural approximations. Only measurements and colour samples come from kahaku_00063.",
+    "The support brackets, component positions, foil tails, solder pads, yoke windings and boot profiles are illustrative. The walnut figure, glass shading and metal finish are procedural approximations. Only measurements and colour samples come from kahaku_00063.",
     "Photo licence: no openly licensed photo of a KV-1310 was found. The Commons photos are of the KV-1320UB (CC BY 4.0) and a 13-inch European set in Milan (CC BY-SA 4.0), both with different front panels.",
     "The back: no KV-1310 back view found; the open wood sleeve and black plastic back cover follow the sibling KV-1320UB (Commons photo, CC BY 4.0), as estimates. The back's vents, aerial panel, switch, power socket and nameplate are laid out from the same photo (from_photos.back_layout).",
     "Inside finishes (bulb glass, grille steel, gun metal, yoke copper) are estimated colours: no photo of a 1968 tube's inside found. The Science Museum's sectioned 1971 tube (co34468) photos are CC BY-NC-SA and weren't used."

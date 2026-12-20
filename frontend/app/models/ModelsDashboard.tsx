@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, ReactNode, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Component, ReactNode, Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { OrbitControls, useGLTF } from "@react-three/drei";
@@ -11,6 +11,11 @@ import StudioLights from "./StudioLights";
 import styles from "./models.module.css";
 import type { Held } from "../circuits/finrocket/FinRocket";
 import { tagged, within, groupOf, blenderSize, m2 } from "./parts";
+import type { Channel } from "./Trinitron";
+
+const Trinitron = lazy(() => import("./Trinitron"));
+const Sweep = lazy(() => import("./Trinitron").then(m => ({ default: m.Sweep })));
+type Receiver = { powered: boolean; channel: Channel; power(): void; tune(): void };
 
 type Check = { name: string; ok: boolean; measured: number | null; expected: number; unit: string; detail?: string; source?: string | null };
 type Build = {
@@ -199,8 +204,8 @@ type Controls = THREE.EventDispatcher<{ start: object }> & { target: THREE.Vecto
 // rest and appears t seconds into the play (a TV's phosphor lighting as the beam passes).
 // `onEnd`: called once when a play reaches the end of the longest clip or fade.
 // `playPart`: the part that starts the animation when clicked (`onPlay`), the camera's shutter button.
-function Model({ probe, shot, released, selected, inspect, url, title, exploded, focus, setFocus, onLabel, onReady, explore = true, focusable = NONE, explodable = NO_PARTS, ghost = false, inner = false, hide = NO_PARTS, playStart = null, playPart = null, onPlay, onEnd }: {
-  probe: string; shot?: string; released?: boolean; selected?: string; inspect?: (name?: string) => void; url: string; title?: string; exploded: boolean; focus: string | null; setFocus: (f: string | null) => void; explore?: boolean;
+function Model({ probe, receiver, shot, released, selected, inspect, url, title, exploded, focus, setFocus, onLabel, onReady, explore = true, focusable = NONE, explodable = NO_PARTS, ghost = false, inner = false, hide = NO_PARTS, playStart = null, playPart = null, onPlay, onEnd }: {
+  probe: string; receiver?: Receiver; shot?: string; released?: boolean; selected?: string; inspect?: (name?: string) => void; url: string; title?: string; exploded: boolean; focus: string | null; setFocus: (f: string | null) => void; explore?: boolean;
   focusable?: Focusable[]; explodable?: string[]; ghost?: boolean; inner?: boolean; hide?: string[]; playStart?: number | null; playPart?: string | null; onPlay?: () => void; onEnd?: () => void;
   onLabel: (label: { name: string; size: THREE.Vector3 } | null) => void; onReady?: () => void;
 }) {
@@ -213,7 +218,12 @@ function Model({ probe, shot, released, selected, inspect, url, title, exploded,
   readyRef.current = onReady;
   useEffect(() => { readyRef.current?.(); }, [scene]);
   const [hover, setHover] = useState<string | null>(null);
-  const hinges = useHinges(scene);
+  const reduced = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+  const hinges = useHinges(scene, !!receiver && reduced);
+  const channel = receiver?.channel;
+  useEffect(() => {
+    if (channel) hinges.set("channel_dial", channel === 9);
+  }, [hinges, channel]);
   // Without explore, only the spec's listed parts ("viewer": {"focus": [...]}) can be focused, and a
   // click anywhere else on the model focuses the whole model (WHOLE).
   const canFocus = (g: string) => ghost ? seen.has(g) : explore || g === WHOLE || focusable.some((f) => f.part === g);
@@ -249,7 +259,6 @@ function Model({ probe, shot, released, selected, inspect, url, title, exploded,
   const engine = useMemo(() => selected ? engineAt(scene, selected) : null, [scene, selected]);
   const frame = compose(engine ? engineFrame(engine) : separation ?? preset ?? opening, sphere, camera.fov, aspect);
   const previousAspect = useRef<number | null>(null);
-  const reduced = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
 
   useEffect(() => {
     // The distance that frames the whole model: zoom and flight limits scale with it, so a 4 mm
@@ -538,8 +547,10 @@ function Model({ probe, shot, released, selected, inspect, url, title, exploded,
     const first = e.intersections.find((i) => within(i.object, scene));
     return !!playPart && !!first && groupOf(first.object, scene) === playPart;
   };
+  const powerKnob = (o: THREE.Object3D) => receiver && !ghost && tagged(o)?.name.startsWith("power_knob");
   const onMove = (e: ThreeEvent<PointerEvent>) => {
     if (engine) return;
+    if (powerKnob(e.object)) { e.stopPropagation(); setHover(null); gl.domElement.style.cursor = "pointer"; return; }
     if (inspect && installedPart(e.object)) { e.stopPropagation(); setHover(null); gl.domElement.style.cursor = "pointer"; return; }
     if (onPlayPart(e)) { e.stopPropagation(); setHover(null); gl.domElement.style.cursor = "pointer"; return; }
     // Seen through the faded outside, the inside file's parts behind it get the event.
@@ -560,6 +571,8 @@ function Model({ probe, shot, released, selected, inspect, url, title, exploded,
     e.stopPropagation();
     // A part on a hinge with somewhere to go (its joint's move_to) moves instead of focusing.
     const h = hingeGroup(e.intersections[0]?.object ?? e.object, scene);
+    if (powerKnob(e.object)) { receiver?.power(); return; }
+    if (receiver && h === "channel_dial") { receiver.tune(); return; }
     if (h) { hinges.toggle(h); return; }
     const g = pick(e); // without explore: a listed part, or nothing
     if (!g) return;
@@ -575,6 +588,12 @@ function Model({ probe, shot, released, selected, inspect, url, title, exploded,
   return <>
     <primitive object={scene} onPointerMove={onMove} onClick={onClick}
       onPointerOut={() => { setHover(null); gl.domElement.style.cursor = ""; }} />
+    {inner && probe === "kv1310" && <Suspense fallback={null}>
+      <Sweep scene={scene} start={playStart} />
+    </Suspense>}
+    {receiver?.powered && !ghost && <Suspense fallback={null}>
+      <Trinitron scene={scene} channel={receiver.channel} reduced={reduced} />
+    </Suspense>}
     {inner && probe === "gg1320" && !hide.includes("laser_path") && !focus && <RingBeams scene={scene} reduced={reduced} />}
     {engine && <Suspense fallback={null}><InstalledEngine engine={engine} stage={scene} /></Suspense>}
   </>;
@@ -599,7 +618,7 @@ function hingeGroup(o: THREE.Object3D | null, scene: THREE.Object3D): string | n
   return null;
 }
 
-function useHinges(scene: THREE.Object3D) {
+function useHinges(scene: THREE.Object3D, instant: boolean) {
   const hinges = useMemo(() => {
     const hs: Hinge[] = [];
     scene.traverse((o) => {
@@ -615,7 +634,7 @@ function useHinges(scene: THREE.Object3D) {
   useEffect(() => { moved.current = new Set(); }, [scene]);
   const q = useMemo(() => new THREE.Quaternion(), []);
   useFrame((_, dt) => {
-    const a = Math.min(1, dt * 6);
+    const a = instant ? 1 : Math.min(1, dt * 6);
     for (const h of hinges) {
       const goal = moved.current.has(h.group) ? h.to : h.restDeg;
       if (Math.abs(goal - h.now) < 1e-3) { if (h.now === goal) continue; h.now = goal; } else h.now += (goal - h.now) * a;
@@ -632,6 +651,9 @@ function useHinges(scene: THREE.Object3D) {
   }, [hinges]);
   return useMemo(() => ({
     meshes: (group: string | null) => (group ? byGroup.get(group) ?? [] : []),
+    set: (group: string, active: boolean) => {
+      if (active) moved.current.add(group); else moved.current.delete(group);
+    },
     toggle: (group: string) => {
       const s = moved.current;
       if (s.has(group)) s.delete(group); else s.add(group);
@@ -689,6 +711,13 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
   const staged = probe === "eagle" || probe === "saturn-v";
   const [exploded, setExploded] = useState(false);
   const [inside, setInside] = useState(initialInside);
+  const [powered, setPowered] = useState(false);
+  const [channel, setChannel] = useState<Channel>(6);
+  const receiver: Receiver | undefined = probe === "kv1310" ? {
+    powered, channel,
+    power() { setPowered(on => !on); },
+    tune() { setChannel(ch => ch === 6 ? 9 : 6); setPowered(true); },
+  } : undefined;
   const [innerFocus, setInnerFocus] = useState<string | null>(null);
   const [lit, setLit] = useState(false);
   const [playStart, setPlayStart] = useState<number | null>(null);
@@ -713,6 +742,8 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
     setSelected(undefined);
     setExploded(false);
     setInside(initialInside);
+    setPowered(false);
+    setChannel(6);
     setInnerFocus(null);
     setLit(false);
     setPlayStart(null);
@@ -753,7 +784,7 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
   }, []);
   return (
     <ViewerBoundary resetKey={url}>
-      <div className={styles.tools}>
+      <div className={styles.tools} data-receiver={receiver ? "" : undefined}>
         {selected && (
           <>
             <button className={styles.explode} onClick={() => inspect()}>← Engine bay</button>
@@ -762,6 +793,15 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
             </a>
           </>
         )}
+        {receiver && !inside && <>
+          <button className={styles.explode} aria-pressed={powered} onClick={receiver.power}>
+            {powered ? "Power off" : "Power on"}
+          </button>
+          <button className={styles.explode} onClick={receiver.tune}
+            title={channel === 6 ? "Channel 9 · NASA first step" : "Channel 6 · Test card"}>
+            {channel === 6 ? "Apollo 11" : "Test card"}
+          </button>
+        </>}
         {!selected && !inside && opening.views?.map(({ label }) => (
           <button key={label} aria-pressed={shot === label} className={styles.explode}
             onClick={() => { setFocus(null); setExploded(false); setDetached(false); setShot(shot === label ? undefined : label); }}>
@@ -863,7 +903,7 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
         <FlipGroup key={url} flipped={inside && insideFlip === "x"}>
           <Suspense fallback={null}>
             <HeldGroup held={held}>
-              <Model probe={probe} shot={shot} released={huygens && detached} inspect={bay ? inspect : undefined} selected={selected} key={url} url={url} title={title} exploded={exploded} focus={inside ? innerFocus : focus} setFocus={inside ? setInnerFocus : setFocus} onLabel={setLabel}
+              <Model probe={probe} receiver={receiver} shot={shot} released={huygens && detached} inspect={bay ? inspect : undefined} selected={selected} key={url} url={url} title={title} exploded={exploded} focus={inside ? innerFocus : focus} setFocus={inside ? setInnerFocus : setFocus} onLabel={setLabel}
                 onReady={onReady} explore={explore} focusable={focusable} explodable={explodable} ghost={inside} playStart={playStart}
                 playPart={play?.part ?? null} onPlay={start} onEnd={internalUrl ? undefined : () => setNoting(false)} />
               {!exploded && children}

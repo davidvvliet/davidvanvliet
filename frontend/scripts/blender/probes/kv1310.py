@@ -536,8 +536,14 @@ def picture_tube(spec, F):
         loft_y("neck", [(y_neck0, superellipse(rn, rn, 2.0)), (y_end, superellipse(rn, rn, 2.0))],
                sx, sz, glass, cap_back=True)
         # The anode button on the funnel's top, about where the funnel starts to narrow.
-        cyl_ya = parts.cylinder("anode_button", 0.006, 0.004, location=(sx, y_in + 0.07, sz + ph / 2 * 0.86),
-                                direction=(0, 0, 1), material="gun_metal")
+        # Interpolate between adjacent sections so the boot sits on the glass.
+        (ya, pa), (yb, pb) = rings[3:5]
+        za, zb = max(z for _,z in pa), max(z for _,z in pb)
+        base = Vector((sx, (ya+yb)/2, sz+(za+zb)/2))
+        normal = Vector((0, za-zb, yb-ya)).normalized()
+        parts.lathe("anode_button", [(0,0), (.013,0), (.013,.001), (.007,.004), (.005,.009), (0,.009)],
+                    location=base, direction=normal, material="knob_black", segments=32)
+        ANIM["anode"] = tuple(base + .008 * normal)
         # Base pins at the neck's end.
         for i in range(12):
             a = 2 * math.pi * i / 12
@@ -611,6 +617,16 @@ def electron_gun(spec, sx, sz, y_def, y_neck0, y_end, rn, y_grille, T):
         prof2 = [(rn + 0.010, 0.006), (rn + 0.016, 0.006), (rn + 0.026, 0.040), (rn + 0.020, 0.040)]
         parts.lathe("yoke_core", prof2, location=(sx, y_neck0 + 0.012, sz), direction=(0, -1, 0),
                     closed=True, material="black", segments=48)
+        # Visible turns over the flared end and a clamp behind the ferrite.
+        for i in range(9):
+            t = (i+.5)/9
+            r = rn + .020 + t*.014
+            parts.lathe(f"turn_{i}", [(r-.0007,0), (r+.0003,0), (r+.0013,.0011), (r,.00125)],
+                        location=(sx, y_neck0-.0274-t*.015, sz), direction=(0,-1,0), closed=True,
+                        material="yoke_copper", segments=40)
+        parts.lathe("yoke_clamp", [(rn+.008,0), (rn+.011,0), (rn+.011,.005), (rn+.008,.005)],
+                    location=(sx,y_neck0+.011,sz), direction=(0,-1,0),
+                    material="gun_metal", closed=True, segments=40)
     with parts.assembly("neck_magnets", internal=True):
         # Four magnets for static convergence (belt_1972), as rings on the neck behind the yoke.
         for k in range(4):
@@ -662,7 +678,7 @@ def beam_animation(spec, F):
     """Slow motion (estimates.beam_animation): electrons stream from the three cathodes, cross
     in the lens, are bent back by the convergence plates and land together on the phosphor; the
     yoke swings them across the screen line by line, and each spot glows and fades behind them.
-    The real beam draws 525 lines a frame; 64 are drawn here, slowed 100 times (facts.beam_slowdown)."""
+    The real beam draws 525 lines a frame; 64 are drawn here, slowed 500 times (facts.beam_slowdown)."""
     A = spec["estimates"]["beam_animation"]["value"]
     fps = A["fps"]
     sc = bpy.context.scene
@@ -673,7 +689,7 @@ def beam_animation(spec, F):
     _, _, sw, sh = F.box(L["screen_opening"])
     R = spec["estimates"]["tube"]["value"]["face_radius_x"]
     D = y_def - land
-    n_lines, n_seg = A["lines"], A["segments"]
+    n_lines = A["lines"]
     t0 = A["to_start"]
     fx = spec["facts"]
     slow = fx["beam_slowdown"]["value"]
@@ -732,23 +748,15 @@ def beam_animation(spec, F):
                               material=glow("phosphor_glow", 8.0), segments=16)
         spot.parent = pivot
         spot.matrix_parent_inverse = pivot.matrix_world.inverted()
-    # The phosphor where the spot passed: each line in short pieces that light as the spot
-    # reaches them ("show_from") and fade behind it ("fade_out"); on the face's outside, where the
-    # picture is seen (the glass is drawn opaque).
+    # A single curved phosphor sheet. The viewer computes when the spot crossed
+    # each pixel using the same active scan, blanking and persistence as the gun.
     with parts.assembly("phosphor_glow", internal=True):
-        h = pitch * A["line_fill"]
-        face = lambda x: land - 0.010 + sag(x) - 0.0003
-        seg = (X1 - X0) / n_seg
-        for k, z in enumerate(zs):
-            for j in range(n_seg):
-                xa, xb = X0 + j * seg - 0.0003, X0 + (j + 1) * seg + 0.0003
-                verts = [(sx + xa, face(xa), sz + z - h / 2), (sx + xb, face(xb), sz + z - h / 2),
-                         (sx + xb, face(xb), sz + z + h / 2), (sx + xa, face(xa), sz + z + h / 2)]
-                o = _solid(f"glow_{k + 1}_{j + 1}", verts, [(0, 1, 2, 3)], glow("phosphor_glow", 3.0))
-                t_hit = t0 + k * per + A["line"] * (j + 0.5) / n_seg
-                o["show_from"] = round(t_hit, 5)
-                o["fade_out"] = [round(t_hit + 0.05, 5), round(t_hit + 0.05 + A["persist"], 5)]
-                o.hide_render = True    # dark at rest: left out of the sheet (still exported)
+        w, h = X1 - X0, pitch * n_lines
+        raster = curved_sheet("raster", sx, sz, w, h, land - .0103, R,
+                              glow("phosphor_glow", 2.2), n=64, uv=(w,h))
+        raster["raster"] = [float(n_lines), t0, per, A["line"], A["line_fill"], A["persist"]]
+        raster["show_from"] = t0
+        raster.hide_render = True
 
     total = {}
     for g, f, gun, fan, j in packets:
@@ -812,7 +820,7 @@ def smoothstep(u):
 def board(name, x, y, z, w, d, along, seed, parts_count=40):
     """A printed circuit board `w` x `d` (thickness 1.6 mm) and its parts, seeded so every
     build places them the same. `along`: "xy" lies flat (parts on top), "yz" stands upright
-    facing -x (parts on that side), "zy" the same facing +x, "xz" stands upright facing -y."""
+    facing -x (parts on that side), "zy" the same facing +x, "xz" stands upright facing -y, "back" faces +y."""
     rng = np.random.default_rng(seed)
     t = 0.0016
     if along == "xy":
@@ -820,24 +828,55 @@ def board(name, x, y, z, w, d, along, seed, parts_count=40):
     elif along in ("yz", "zy"):
         size, nrm = (t, w, d), (-1 if along == "yz" else 1, 0, 0)
     else:
-        size, nrm = (w, t, d), (0, -1, 0)
+        size, nrm = (w, t, d), (0, 1 if along == "back" else -1, 0)
     parts.box(name, size, location=(x, y, z), material="pcb")
     n = Vector(nrm)
     # in-plane axes
-    a1, a2 = {"xy": ((1, 0, 0), (0, 1, 0)), "yz": ((0, 1, 0), (0, 0, 1)), "zy": ((0, 1, 0), (0, 0, 1)), "xz": ((1, 0, 0), (0, 0, 1))}[along]
+    a1, a2 = {"xy": ((1, 0, 0), (0, 1, 0)), "yz": ((0, 1, 0), (0, 0, 1)), "zy": ((0, 1, 0), (0, 0, 1)), "xz": ((1, 0, 0), (0, 0, 1))}["xz" if along == "back" else along]
     a1, a2 = Vector(a1), Vector(a2)
     base = Vector((x, y, z)) + n * (t / 2)
-    for i in range(parts_count):
-        p = base + a1 * rng.uniform(-w / 2 + 0.008, w / 2 - 0.008) + a2 * rng.uniform(-d / 2 + 0.008, d / 2 - 0.008)
+    # Spread the illustrative components over unique sites. Keep the solder
+    # side readable from the outside. Pool all pads and leads by board.
+    lead, foil, lids = bmesh.new(), bmesh.new(), bmesh.new()
+    nx, ny = int(w/.013), int(d/.013)
+    sites = rng.choice(nx*ny, parts_count, replace=False)
+    for i, site in enumerate(sites):
+        row, col = divmod(int(site), nx)
+        dx = (col+.5)*w/nx - w/2
+        dy = (row+.5)*d/ny - d/2
+        p = base + a1 * dx + a2 * dy
         kind = rng.choice(["cap", "can", "res", "res", "res"])
+        pitch = .0036 if kind == "res" else .0023
+        for sign in (-1, 1):
+            solder = p + sign*pitch*a1 - t*n
+            parts._cyl(lead, .0013, .0009, 8, parts.frame(solder, -n))
+            parts._cyl(foil, .00195, .00018, 10, parts.frame(solder, -n))
+            # Short foil tails are a schematic finish, not a working circuit.
+            span = (d/ny)*.5
+            delta = sign * a2 * span
+            dims = a2 * span + a1*.0016 + n*.00012
+            parts._box(foil, tuple(abs(v) for v in dims),
+                       Matrix.Translation(solder + .5*delta - .00006*n))
+            dx = sign*(w/(2*nx)-pitch)
+            dims = a1*abs(dx) + a2*.0016 + n*.00012
+            parts._box(foil, tuple(abs(v) for v in dims),
+                       Matrix.Translation(solder + delta + .5*dx*a1 - .00006*n))
         if kind == "cap":
             r, h = rng.uniform(0.003, 0.006), rng.uniform(0.010, 0.020)
+            if along == "back": h = min(h, .013)
+            parts._cyl(lids, r*.82, .00065, 12, parts.frame(p+n*h, n))
             parts.cylinder(f"{name}_c{i}", r, h, location=tuple(p), direction=tuple(n), material="capacitor", segments=12)
         elif kind == "can":
             parts.cylinder(f"{name}_q{i}", 0.0045, 0.006, location=tuple(p), direction=tuple(n), material="gun_metal", segments=12)
         else:
             dims = a1 * 0.009 + a2 * 0.0025 + n * 0.005
             parts.box(f"{name}_r{i}", tuple(abs(v) for v in dims), location=tuple(p + n * 0.0025), material="resistor")
+
+    for mesh, label, mat in ((foil,"lands","yoke_copper"), (lead,"solder","gun_metal"), (lids,"tops","foil_silver")):
+        if mesh.verts:
+            parts._object(f"{name}_{label}", mesh, mat, Matrix(), None)
+        else:
+            mesh.free()
 
 
 def chassis(spec, F):
@@ -852,7 +891,27 @@ def chassis(spec, F):
         # A steel tray on the cabinet floor carries everything.
         parts.box("chassis_tray", (W - 2 * t - 0.004, yb - yf - 0.01, 0.0015),
                   location=(0, (yf + yb) / 2, z0 + t + 0.00075), material="dark_metal")
+    # Estimated folded brackets from the base tray to the upright boards and
+    # the shelf over the power transformer. The rear two cards share their rails.
     C = spec["estimates"]["chassis_kv7010"]["value"]
+    floor = z0 + t + .0015
+    with parts.assembly("chassis", internal=True):
+        bw = C["sd_board"][0]
+        for label, x, y, width, end in (
+            ("sd", -W/2 + t + .012, yb-bw/2-.005, bw, z0+t+.010),
+            ("cv", x_col-.045, yf+.13, .16, z0+t+.025)
+        ):
+            parts.box(label+"_shoe", (.007, width, end-floor), (x,y,(end+floor)/2), material="dark_metal")
+        for side in (-1,1):
+            x = x_col + side*.051
+            parts.box(f"card_rail_{side}", (.002, .008, .244), (x,yb-.04,floor+.122), material="dark_metal")
+            parts.box(f"card_foot_{side}", (.015, .04, .002), (x,yb-.04,floor+.001), material="gun_metal")
+        shelf = z0+H*.72-.025
+        for side in (-1,1):
+            parts.box(f"hv_pillar_{side}", (.003, .044, shelf-floor), (sx+.107+side*.038, yb-.04, (shelf+floor)/2),
+                      material="dark_metal")
+        parts.box("hv_shelf", (.079, .076, .002), (sx+.107, yb-.05, shelf-.001), material="gun_metal")
+        parts.box("output_support", (.075, .025, .002), (sx+.107, yb-.025, z0+H*.45-.0185), material="dark_metal")
     with parts.assembly("board_sd", internal=True):
         # Upright on the left, beside the tube's cone, parts facing the tube (Sams side view).
         bw, bh = C["sd_board"]
@@ -860,12 +919,12 @@ def chassis(spec, F):
     with parts.assembly("power_transformer", internal=True):
         # PT under the HV section at the back (Sams top and bottom views).
         px_, py_, pz_ = C["pt"]
-        x, y, z = sx + 0.10, yb - 0.045, z0 + t + 0.0015
+        x, y, z = sx + 0.107, yb - 0.045, z0 + t + 0.0015
         parts.box("pt_core", (px_, py_, pz_), location=(x, y, z + pz_ / 2), material="dark_metal")
         parts.box("pt_winding", (px_ * 0.5, py_ + 0.008, pz_ * 0.7), location=(x, y, z + pz_ * 0.45), material="yoke_copper")
         parts.box("pt_clamp", (px_ + 0.006, py_ * 0.3, 0.003), location=(x, y, z + pz_ + 0.0015), material="gun_metal")
     with parts.assembly("board_cv", internal=True):
-        board("board_cv", x_col - 0.045, yf + 0.13, z0 + t + 0.11, 0.16, 0.17, "yz", 2, 45)
+        board("board_cv", x_col - 0.045, yf + 0.13, z0 + t + 0.11, 0.16, 0.17, "zy", 2, 45)
     with parts.assembly("board_power", internal=True):
         board("board_power", x_col, yb - 0.04, z0 + t + 0.07, 0.10, 0.11, "xz", 3, 25)
     with parts.assembly("board_rv", internal=True):
@@ -874,11 +933,13 @@ def chassis(spec, F):
         # The tube socket board on the neck's end.
         T = spec["estimates"]["tube"]["value"]
         y_end = F.y_front + F.recess + 0.004 + T["neck_end_behind_face"]
-        board("board_n", sx, y_end + 0.014, sz, 0.05, 0.05, "xz", 5, 6)
+        parts.cylinder("neck_socket", .014, .012, location=(sx, y_end+.0012, sz),
+                       direction=(0,1,0), material="knob_black", segments=24)
+        board("board_n", sx, y_end + 0.014, sz, 0.05, 0.05, "back", 5, 6)
     with parts.assembly("hv_rectifier", internal=True):
         # V801, a 1S2/DY86 vacuum diode beside the flyback: glass bulb, its anode inside, a cap on top.
         rd, rl = C["rectifier"]
-        rx, ry, rz = sx + 0.085, yb - 0.06, z0 + H * 0.66
+        rx, ry, rz = sx + 0.085, yb - 0.06, shelf
         parts.cylinder("v801_socket", rd * 0.75, 0.008, location=(rx, ry, rz), direction=(0, 0, 1), material="black", segments=16)
         parts.lathe("v801_bulb", [(0, 0), (rd / 2, 0), (rd / 2, rl * 0.85), (rd * 0.3, rl), (0, rl)],
                     location=(rx, ry, rz + 0.008), material="tube_glass", segments=20)
@@ -907,8 +968,8 @@ def chassis(spec, F):
         parts.cylinder("flyback_winding", 0.017, 0.035, location=(fx, fy - 0.03, fz), direction=(0, 1, 0),
                        material="yoke_copper", segments=24)
         ph = sh + 0.030
-        parts.tube("hv_lead", [(fx, fy - 0.02, fz + 0.025), (fx - 0.05, fy - 0.08, sz + ph / 2 * 0.95),
-                               (sx, yf + 0.08, sz + ph / 2 * 0.86 + 0.004)], 0.0025, segments=8,
+        parts.tube("hv_lead", [(fx, fy - 0.012, fz + 0.025), (fx - 0.05, fy - 0.08, sz + ph / 2 * 0.95),
+                               ANIM["anode"]], 0.0025, segments=8,
                    bend_radius=0.03, material="black")
     with parts.assembly("tuner", internal=True):
         # Drum VHF tuner behind the channel dial, on the dial's shaft.

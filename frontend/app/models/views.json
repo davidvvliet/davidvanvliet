@@ -27,10 +27,10 @@
     "interior": { "direction": [1, 0.33, 0.58], "target": [0, 0.04, 0.015], "radius": 0.094 }
   },
   "kv1310": {
-    "direction": [0.32, 0.23, 1], "scale": 0.87,
-    "views": [{ "label": "Tuner", "direction": [0.28, 0.1, 1], "target": [0.153, 0.144, 0.167], "radius": 0.102 }],
-    "interior": { "direction": [1, 0.37, 0.43], "target": [-0.03, 0.17, 0.01], "radius": 0.32 },
-    "sections": [{ "label": "Tube", "direction": [-1, 0.18, 0.17], "target": [-0.046, 0.18, -0.008], "radius": 0.217 }]
+    "direction": [0.38, 0.27, 1], "scale": 0.805,
+    "views": [{ "label": "Tuner", "direction": [0.28, 0.1, 1], "target": [0.153, 0.16, 0.167], "radius": 0.146 }],
+    "interior": { "direction": [1, 0.58, 0.43], "target": [-0.01, 0.17, 0.01], "radius": 0.295 },
+    "sections": [{ "label": "Tube", "direction": [-1, 0.225, 0.56], "target": [-0.046, 0.18, -0.008], "radius": 0.217 }]
   },
   "huygens": {
     "direction": [0.61, 0.46, 1], "scale": 0.79,
