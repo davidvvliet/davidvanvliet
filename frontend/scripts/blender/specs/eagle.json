@@ -1,0 +1,78 @@
+{
+  "title": "Apollo 11 · Eagle (LM-5)",
+  "logos": ["nasa"],
+  "note": "Tranquility Base, 20 July 1969. Landed, gear down, bays closed, hatch shut. The plaque is exposed for inspection. Meters. Blender +z is LM +X up, -y is LM +Z forward to the ladder, -x is LM +Y. Z=0 is the nominal footpad plane. Separation is a reversible cutaway for inspecting the two stages.",
+  "viewer": {"explode": ["Ascent stage"]},
+  "sources": [
+    {"id":"press","title":"NASA · Apollo 11 Press Kit, pp. 96–103, structure and dimensions","url":"https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/Apollo11_Press-Kit_restored.pdf#page=102","licence":"NASA, educational use","credit":"Dimensions and stage arrangement from NASA’s Apollo 11 Press Kit, pp. 96–103."},
+    {"id":"gear","title":"W. F. Rogers · Lunar Module Landing Gear Subsystem, NASA TN D-6850","url":"https://ntrs.nasa.gov/api/citations/19720018253/downloads/19720018253.pdf#page=13","licence":"Work of the US Gov. Public Use Permitted.","credit":"Landing gear based on W. F. Rogers, NASA TN D-6850, configuration and Apollo 11 flight-test sections and Appendix C."},
+    {"id":"truss","title":"NASA · LM-5 Structures Handout, pp. 1-1–1-6","url":"https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11LM5structures.pdf#page=5","licence":"NASA, educational use"},
+    {"id":"heat","title":"NASA · Thermal Protection from Engine-Plume Environments, Fig. 12","url":"https://ntrs.nasa.gov/api/citations/19720018272/downloads/19720018272.pdf#page=20","licence":"NASA, educational use"},
+    {"id":"steps","title":"NASA · Apollo Lunar Lander Module Design, OCHMO-TB-022, p. 6","url":"https://www.nasa.gov/wp-content/uploads/2023/03/apollo-lunar-lander-technical-brief-ochmo.pdf#page=6","licence":"NASA, educational use"},
+    {"id":"model","title":"NASA / Michael D. Carbajal · Apollo Lunar Module, generic 3D reference","url":"https://science.nasa.gov/3d-resources/apollo-lunar-module/","licence":"NASA 3D Resources: “All of these assets are free to download and use.”","credit":"Layout reference and flag and lettering textures adapted from Apollo Lunar Module, NASA / Michael D. Carbajal. LM-5 reconstruction by this site."},
+    {"id":"inspection","title":"NASA · Collins’ undocking inspection, AS11-44-6573–6599","url":"https://apollojournals.org/alsj/a11/images11.html#6573","licence":"NASA, educational use","credit":"Exterior reference from NASA’s Apollo 11 Hasselblad photographs, magazine 44, including AS11-44-6576, 6581 and 6584."},
+    {"id":"cabin","title":"NASA · Forward hatch, glazing and porch, AS11-40-5863","url":"https://images-assets.nasa.gov/image/as11-40-5863/as11-40-5863~medium.jpg","licence":"NASA, educational use","credit":"Cabin and finishes based on NASA AS11-40-5863."},
+    {"id":"plate","title":"NASA · Ladder and plaque, AS11-40-5899","url":"https://images-assets.nasa.gov/image/as11-40-5899/as11-40-5899~medium.jpg","licence":"NASA, educational use","credit":"Ladder plaque texture derived from NASA AS11-40-5899."},
+    {"id":"close","title":"NASA · Thrusters and plume shield, AS11-40-5922","url":"https://apollojournals.org/alsj/a11/AS11-40-5922HR.jpg","licence":"NASA, educational use","credit":"Plume shields, aft panels and jet detail from NASA AS11-40-5922."},
+    {"id":"back","title":"NASA · Equipment bay and thermal blankets, AS11-40-5927","url":"https://images-assets.nasa.gov/image/as11-40-5927/as11-40-5927~medium.jpg","licence":"NASA, educational use","credit":"Surface colours and rear details based on NASA AS11-40-5927."},
+    {"id":"foot","title":"NASA · Footpad blankets, AS11-40-5925","url":"https://apollojournals.org/alsj/a11/AS11-40-5925HR.jpg","licence":"NASA, educational use"}
+  ],
+  "reference_model": {
+    "url":"https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/apollo-lunar-module/Apollo%20Lunar%20Module.glb",
+    "source":"model",
+    "note":"run.py ref measured 6.427 × 6.427 × 5.013 in imported units, 97,588 triangles and 2,120 loose pieces. Scaling the span to 9.45 m gives a height of 7.37 m. This is a guide to the layout only. All meshes are newly constructed. Reuse only the flag and lettering art on the correct LM-5 sides."
+  },
+  "dimensions": {
+    "overall_height":{"object":"*","measure":"z","value":6.985,"source":"press, p.96, 22 ft 11 in over extended landing gear","tolerance":0.01},
+    "gear_span":{"object":["pad_front","pad_aft"],"measure":"y","value":9.4488,"source":"press, p.96, 31 ft diagonally across the landing gear","tolerance":0.002},
+    "pad_centres":{"measure":"distance","axis":"x","from":{"object":"pad_left"},"to":{"object":"pad_right"},"value":8.512556,"source":"gear, p.6, twice 167.57 inches measured from spacecraft X axis","tolerance":0.001},
+    "pad_diameter":{"object":"pad_front","measure":"x","value":0.9398,"source":["gear, Appendix C pp.50–51 and Fig C-5, 37 inches","press, p.103, 37 inches"],"conflict":"truss sheet 1-2 rounds to 36 inches. Prefer the flight report and press kit.","tolerance":0.001},
+    "pad_depth":{"object":"pad_front","measure":"z","value":0.1778,"source":"gear, Appendix C p.50, about 7 inches"},
+    "descent_height":{"measure":"distance","axis":"z","from":{"object":"pad_front","at":"bottom"},"to":{"object":"stage_ring","at":"top"},"value":3.2258,"source":"press, p.101, 10 ft 7 in"},
+    "ascent_height":{"measure":"distance","axis":"z","from":{"object":"stage_ring","at":"top"},"to":{"object":"radar","at":"top"},"value":3.7592,"source":"press, p.96, 12 ft 4 in. Check the highest rigid projection in the displayed antenna pose."},
+    "descent_width":{"object":"descent_shell","measure":"x","value":4.2926,"source":"press, p.101, 14 ft 1 in. Applied across flats, excluding outriggers."},
+    "nozzle_clearance":{"measure":"distance","axis":"z","from":{"object":"pad_front","at":"bottom"},"to":{"object":"descent_nozzle","at":"bottom"},"value":0.3429,"source":"gear, p.20 Fig 17. LM-5 after touchdown, photographic estimate of 13.5 in. Flat unstroked design is 19 in."},
+    "forward_hatch":{"object":"hatch","measure":"x","value":0.8128,"source":"press, p.96, 32 inch square opening"},
+    "tunnel_diameter":{"object":"tunnel","measure":"diameter","value":0.8128,"source":"press, p.101, 32 inch docking tunnel. Use inch value."},
+    "rung_pitch":{"measure":"distance","from":{"object":"rung_0"},"to":{"object":"rung_1"},"value":0.2286,"source":"steps, p.6, 9 inches between rungs taken along ladder rails"}
+  },
+  "facts": {
+    "legs":{"value":4,"source":["truss, pp.1-1–1-6, primary, secondary, outrigger and lock trusses","gear, Figs 2 and 4, design geometry"]},
+    "probe_length":{"value":1.70688,"source":"gear, p.8, 5.6 feet before touchdown. Three probes, none on the forward leg. Landed bends are illustrative."},
+    "ladder":{"source":["steps, p.6, 30 inches to bottom of ladder","inspection, AS11-44-6576, nine visible treads","plate, ladder rail, rung and plaque widths estimated from the rung interval. In the 1280-pixel scan use the plaque face between rungs, x=467–747 and y=514–786."]},
+    "surface":{"source":["heat, Fig. 12, LM-5 H-film wrap on primary strut. Later materials differ.","foot, engine-facing and outer footpad insulation differ","close, crumpled deflectors taper upwards below the four jet quads. Scale estimated from stage height."]},
+    "markings":{"source":["inspection, AS11-44-6576, rotate upright. Flag left, UNITED STATES right, looking at ladder. Viewed from orbit, gear probes still straight.","model, PNG sources TEXTURE_ and TEXTUREA. UV bounds for printed rectangles."]},
+    "layout":{"source":["model, imported lower stage half width 1.508, deck Z 2.423, cabin and equipment outlines scaled by stage heights separately. Detail proportions estimated.","press, pp.97–102, four stage attachments, collar and nozzle positions, hatch and aerial locations","back, leg stance, aft equipment cut lines and cable supports estimated relative to 37 in pad","cabin, triangular windows, round port and metallic lip, estimated from hatch width","inspection, shielding and thruster layout informed by AS11-44-6576, 6581 and 6584."]},
+    "wrinkles":{"source":"back, fold dimensions estimated from aft blanket, strut and landing-pad glints. Geometry for large folds, tiled normal maps for creases. Surface roughness and metallic response are artistic approximations throughout."}
+  },
+  "materials": {
+    "eagle_skin":{"hex":"#c4c5bf","metallic":0.42,"roughness":0.46,"source":"back, left upper fairing mean x534–548 y212–288"},
+    "eagle_panel":{"hex":"#dcdce2","metallic":0.58,"roughness":0.41,"source":"back, aft shield mean x710–784 y250–349"},
+    "eagle_dark":{"hex":"#2c2b2f","metallic":0.21,"roughness":0.57,"source":"cabin, mean x784–789 y260–309, dark face"},
+    "eagle_shadow":{"hex":"#171619","metallic":0.18,"roughness":0.66,"source":"cabin, mean x842–875 y204–251, window surround"},
+    "eagle_glass":{"hex":"#354663","metallic":0.63,"roughness":0.15,"source":"cabin, reflected window mean #6b6e8e at x947–979 y249–277, darkened to compensate for studio reflections. Estimated."},
+    "eagle_film":{"hex":"#c38351","metallic":0.79,"roughness":0.33,"source":"back, mean warm highlights x880–963 y513–705. Keep R in (166,235), G>80, R-B>75."},
+    "eagle_gold":{"hex":"#c59852","metallic":0.78,"roughness":0.31,"source":"back, mean warm highlights x987–1099 y804–899, same filter as eagle_film."},
+    "eagle_skirt":{"hex":"#61565f","metallic":0.67,"roughness":0.4,"source":"back, mean x577–683 y514–576 as estimate for dark metallic surfaces."},
+    "eagle_silver":{"hex":"#e4e3e4","metallic":0.83,"roughness":0.31,"source":"back, narrow aft foil strip x661–672 y255–332"}
+  },
+  "ground":{"z":0,"contacts":["pad_*"]},
+  "mounts":{"flag":{"on":"flag_panel"},"lettering":{"on":"lettering_panel"},"plaque":{"on":"plaque_mount"}},
+  "closeups":[
+    {"name":"Ladder and porch","look":[-0.43,1,-0.21],"target":[0,-3.33,2.17],"radius":1.7},
+    {"name":"First steps","look":[-0.44,1,-0.32],"target":[0,-4.1,0.56],"radius":0.8},
+    {"name":"Window and hatch","look":[0.25,1,0.1],"target":[0,-1.96,4.71],"radius":1.42},
+    {"name":"Plume shield","look":[-0.86,1,0.13],"target":[1.87,-1.76,3.89],"radius":1.2},
+    {"name":"Nozzle from below","look":[-0.25,0.36,1],"target":[0,0,1.3],"radius":2.68},
+    {"name":"Rear equipment","look":[-0.4,-1,-0.26],"target":[0,1.3,4.35],"radius":2.58},
+    {"name":"Docking tunnel","look":[0.16,-0.28,-1],"target":[0,0,6.08],"radius":1.72},
+    {"name":"Inspection","look":[-0.52,1,-0.12],"target":[0,0,3.2],"radius":5.17}
+  ],
+  "open_questions":[
+    "Inspection photo fits are approximate. AS11-44-6581 constrains seven lower-stage landmarks. AS11-40-5927 constrains eight points across both stages. Neither view is a scale drawing.",
+    "Schematic stage interface and ascent nozzle. Joint and routing detail, bay depth, panel breaks, antenna poses and folded probe shapes are estimated. Internal plumbing is omitted.",
+    "The model combines nominal stage heights with the observed engine-skirt clearance. It simplifies the uneven landing surface, footpad tilt and individual secondary-strut stroke.",
+    "Blankets, creases and material response are inferred from unevenly illuminated film. Markings on the descent stage use NASA’s illustrated lettering, so glyphs may differ."
+  ],
+  "budget":{"triangles":50000,"glb_bytes":1500000}
+}

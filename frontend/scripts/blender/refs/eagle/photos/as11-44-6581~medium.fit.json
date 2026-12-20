@@ -1,0 +1,13 @@
+{
+  "note":"Orbital view AS11-44-6581, four footpads, engine skirt and two knees. The probes here are deployed. Inspect the upper stage separately, as the antennas move.",
+  "landmarks":[
+    {"xyz":[0,-4.2563,0.079],"px":[453,876]},
+    {"xyz":[0,4.2563,0.079],"px":[1062,694]},
+    {"xyz":[4.2563,0,0.079],"px":[633,777]},
+    {"xyz":[-4.2563,0,0.079],"px":[824,799]},
+    {"xyz":[0,0,0.343],"px":[740,761]},
+    {"xyz":[0,-3.05,2.87],"px":[495,654]},
+    {"xyz":[0,3.05,2.87],"px":[898,523]}
+  ],
+  "centre":[0,0,3.1], "distance":24, "iters":0
+}
