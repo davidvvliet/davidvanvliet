@@ -10,18 +10,22 @@ const RING = [0, 1, 2, 3].map((k) => {
   return [Math.cos(a) * 8, 0, Math.sin(a) * 8] as [number, number, number];
 });
 
-export default function StudioLights() {
+export default function StudioLights({ rim = false }: { rim?: boolean }) {
   return (
     <>
-      <ambientLight intensity={0.25} />
-      <directionalLight position={[5, 7, 6]} intensity={3} />
-      <directionalLight position={[-6, -1, -3]} intensity={0.6} />
-      <Environment resolution={64}>
+      <ambientLight intensity={rim ? 0.18 : 0.25} />
+      <directionalLight position={rim ? [4, 6, 1] : [5, 7, 6]} color={rim ? "#ffedd4" : "white"} intensity={rim ? 2.1 : 3} />
+      <directionalLight position={rim ? [-3, 2, -5] : [-6, -1, -3]} color={rim ? "#acd6ff" : "white"} intensity={rim ? 4.4 : 0.6} />
+      <Environment resolution={rim ? 128 : 64}>
+        {rim && <>
+          <Lightformer form="rect" color="#b7d8ff" intensity={4} position={[-4, 2, 3]} scale={[1.6, 10, 1]} rotation-y={1} />
+          <Lightformer form="rect" color="#ffebd1" intensity={3} position={[3, 0, -3]} scale={[1.5, 11, 1]} rotation-y={-1} />
+        </>}
         <Lightformer form="rect" intensity={2} position={[0, 5, 0]} scale={[10, 10, 1]} rotation-x={Math.PI / 2} />
         <Lightformer form="rect" intensity={0.8} position={[-5, 1, 3]} scale={[6, 4, 1]} rotation-y={Math.PI / 3} />
         <Lightformer form="rect" intensity={0.4} position={[5, -1, -3]} scale={[6, 4, 1]} rotation-y={-Math.PI / 1.5} />
         {RING.map((p, i) => (
-          <Lightformer key={i} form="rect" intensity={0.6} position={p} scale={[4, 12, 1]} />
+          <Lightformer key={i} form="rect" intensity={rim ? 0.45 : 0.6} position={p} scale={[4, 12, 1]} />
         ))}
       </Environment>
     </>

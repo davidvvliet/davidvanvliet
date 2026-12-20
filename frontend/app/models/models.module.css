@@ -62,9 +62,9 @@
 .trees .active { color: #ededed; }
 
 /* The viewer's buttons (Explode, Internal), top left. */
-.tools { position: absolute; top: 0.5rem; left: 0.75rem; z-index: 1; display: flex; gap: 0.5rem; }
+.tools { position: absolute; top: 0.5rem; left: 0.75rem; right: 5.5rem; z-index: 1; display: flex; flex-wrap: wrap; gap: 0.4rem; pointer-events: none; }
 .explode {
-  background: none; border: 1px solid #00ff00; padding: 0.2rem 0.6rem; color: #bbb; font: inherit; cursor: pointer;
+  background: #090909df; pointer-events: auto; border: 1px solid #00ff00; padding: 0.2rem 0.6rem; color: #bbb; font: inherit; cursor: pointer;
 }
 .explode:hover, .explode.active { color: #ededed; }
 /* "play": {"note"}: shown beside the buttons while the animation plays. */

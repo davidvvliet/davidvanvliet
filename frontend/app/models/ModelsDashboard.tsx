@@ -4,6 +4,8 @@ import { Component, ReactNode, Suspense, useEffect, useMemo, useRef, useState } 
 import { Canvas, ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { OrbitControls, useGLTF } from "@react-three/drei";
+import { engineAt, engineFrame, installedPart, InstalledEngine } from "./InstalledEngine";
+import { compose, presentation } from "./presentation";
 import StudioLights from "./StudioLights";
 import styles from "./models.module.css";
 import type { Held } from "../circuits/finrocket/FinRocket";
@@ -56,7 +58,7 @@ type Part = { group: string; meshes: THREE.Mesh[] };
 
 // Each group is pushed away from the core (the assembly tagged core, else "bus", else the
 // largest group): a fixed step plus a share of its distance, capped so parts stay in view.
-function useParts(scene: THREE.Object3D) {
+function useParts(scene: THREE.Object3D, probe: string) {
   return useMemo(() => {
     scene.updateMatrixWorld(true);
     const parts = new Map<string, Part>();
@@ -126,6 +128,11 @@ function useParts(scene: THREE.Object3D) {
       [...members].sort((a, b) => along(a) - along(b)).forEach((g, i, list) =>
         offsets.set(g, base.clone().addScaledVector(dir, gap * (i - (list.length - 1) / 2))));
     }
+    if (probe === "eagle") {
+      // Keep the landing gear planted. Both stages use the same glTF world frame.
+      offsets.clear();
+      offsets.set("Ascent stage", new THREE.Vector3(0, 3.8, 0));
+    }
     // Units, and each unit's offset in its parent's frame, less what it inherits from an
     // ancestor unit that moves too.
     const units: Unit[] = [];
@@ -145,7 +152,7 @@ function useParts(scene: THREE.Object3D) {
     };
     visit(scene, zero);
     return { parts: [...parts.values()], units, offsets, boxes, centre, inside };
-  }, [scene]);
+  }, [scene, probe]);
 }
 
 const HIGHLIGHT = new THREE.Color("#1d4f66");
@@ -174,8 +181,8 @@ type Controls = THREE.EventDispatcher<{ start: object }> & { target: THREE.Vecto
 // rest and appears t seconds into the play (a TV's phosphor lighting as the beam passes).
 // `onEnd`: called once when a play reaches the end of the longest clip or fade.
 // `playPart`: the part that starts the animation when clicked (`onPlay`), the camera's shutter button.
-function Model({ url, title, exploded, focus, setFocus, onLabel, onReady, explore = true, focusable = NONE, explodable = NO_PARTS, ghost = false, inner = false, hide = NO_PARTS, playStart = null, playPart = null, onPlay, onEnd }: {
-  url: string; title?: string; exploded: boolean; focus: string | null; setFocus: (f: string | null) => void; explore?: boolean;
+function Model({ probe, shot, selected, inspect, url, title, exploded, focus, setFocus, onLabel, onReady, explore = true, focusable = NONE, explodable = NO_PARTS, ghost = false, inner = false, hide = NO_PARTS, playStart = null, playPart = null, onPlay, onEnd }: {
+  probe: string; shot?: string; selected?: string; inspect?: (name?: string) => void; url: string; title?: string; exploded: boolean; focus: string | null; setFocus: (f: string | null) => void; explore?: boolean;
   focusable?: Focusable[]; explodable?: string[]; ghost?: boolean; inner?: boolean; hide?: string[]; playStart?: number | null; playPart?: string | null; onPlay?: () => void; onEnd?: () => void;
   onLabel: (label: { name: string; size: THREE.Vector3 } | null) => void; onReady?: () => void;
 }) {
@@ -183,7 +190,7 @@ function Model({ url, title, exploded, focus, setFocus, onLabel, onReady, explor
   // A copy per mount (geometry is shared): explode, fades and Suspense hiding change the
   // objects, and useGLTF's cached scene is reused by the next mount and the /models grid.
   const scene = useMemo(() => gltf.scene.clone(true), [gltf.scene]);
-  const { parts, units, boxes, centre, inside: seen } = useParts(scene);
+  const { parts, units, boxes, inside: seen } = useParts(scene, probe);
   const readyRef = useRef(onReady);
   readyRef.current = onReady;
   useEffect(() => { readyRef.current?.(); }, [scene]);
@@ -214,11 +221,19 @@ function Model({ url, title, exploded, focus, setFocus, onLabel, onReady, explor
   // Boxes are in the model's own frame (as loaded); `box` too. The flight turns them into the
   // world's with the parents' transform, so a model turned over (FlipGroup) is flown to right.
   const flight = useRef<{ dir: THREE.Vector3; box?: THREE.Box3; home?: boolean } | null>(null);
+  const sphere = useMemo(() => new THREE.Box3().setFromObject(scene).getBoundingSphere(new THREE.Sphere()), [scene]);
+  const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
+  const opening = presentation(probe);
+  const preset = opening.views?.find(v => v.label === shot);
+  const separation = probe === "eagle" && exploded
+    ? { direction: [0.42, 0.14, 1], target: [0, 5.1, 0], radius: 5.5 } : null;
+  const engine = useMemo(() => selected ? engineAt(scene, selected) : null, [scene, selected]);
+  const frame = compose(engine ? engineFrame(engine) : separation ?? preset ?? opening, sphere, camera.fov, aspect);
+  const reduced = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
 
   useEffect(() => {
     // The distance that frames the whole model: zoom and flight limits scale with it, so a 4 mm
     // chip works the same as a 40 m spacecraft.
-    const sphere = new THREE.Box3().setFromObject(scene).getBoundingSphere(new THREE.Sphere());
     const fov = THREE.MathUtils.degToRad(camera.fov) * Math.min(1, camera.aspect);
     const dist = (sphere.radius * 1.15) / Math.sin(fov / 2);
     if (inner) {
@@ -230,15 +245,15 @@ function Model({ url, title, exploded, focus, setFocus, onLabel, onReady, explor
       if (controls) flight.current = { dir: camera.position.clone().sub(controls.target).normalize(), box };
       return;
     }
-    camera.position.copy(centre).addScaledVector(new THREE.Vector3(0.6, 0.45, 0.66).normalize(), dist);
-    camera.near = dist / 100;
+    camera.position.copy(frame.target).addScaledVector(frame.dir, frame.dist);
+    camera.near = frame.dist / 100;
     homeNear.current = camera.near;
-    homeDist.current = dist;
+    homeDist.current = frame.dist;
     camera.far = dist * 10;
     camera.updateProjectionMatrix();
-    if (controls) { controls.target.copy(centre); controls.update(); }
-    else camera.lookAt(centre);
-  }, [scene, camera, controls, centre, inner]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (controls) { controls.target.copy(frame.target); controls.update(); }
+    else camera.lookAt(frame.target);
+  }, [scene, camera, controls, aspect, inner]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Focusing a part starts a flight to it, and clearing the focus one back to the whole model
   // (the framing it loaded with, from the current side); any drag or scroll ends it.
@@ -259,6 +274,15 @@ function Model({ url, title, exploded, focus, setFocus, onLabel, onReady, explor
     controls.addEventListener("start", stop);
     return () => controls.removeEventListener("start", stop);
   }, [controls]);
+
+  // An explicit shot resets orientation too, even after free orbit. The interior
+  // has its own fit. On closing it restore the exterior instead of leaving it clipped.
+  const previous = useRef({ shot, ghost, selected });
+  useEffect(() => {
+    const moved = previous.current.shot !== shot || previous.current.ghost !== ghost || previous.current.selected !== selected;
+    previous.current = { shot, ghost, selected };
+    if (!inner && !ghost && controls && moved) flight.current = { dir: frame.dir, home: true };
+  }, [shot, ghost, inner, controls, selected]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A focused part that isn't in this build (renamed or removed) clears the focus.
   // (Not while the inside is shown: the outside and inside files share one focus.)
@@ -377,7 +401,7 @@ function Model({ url, title, exploded, focus, setFocus, onLabel, onReady, explor
 
   useFrame((_, dt) => {
     const goal = exploded ? 1 : 0;
-    if (Math.abs(goal - t.current) < 1e-4) { t.current = goal; } else t.current += (goal - t.current) * Math.min(1, dt * 5);
+    if (reduced || Math.abs(goal - t.current) < 1e-4) { t.current = goal; } else t.current += (goal - t.current) * Math.min(1, dt * 5);
     const k = smooth(t.current);
     // While the model's animation plays, it places the parts.
     if (playStart === null) for (const u of units) u.node.position.copy(u.rest).addScaledVector(u.local, explore || explodable.includes(u.group) ? k : 0);
@@ -389,12 +413,18 @@ function Model({ url, title, exploded, focus, setFocus, onLabel, onReady, explor
       const off = new THREE.Vector3();
       if (flyBox && !flight.current.box) for (const u of units) if (u.group === focus) off.copy(u.node.position).sub(u.rest).applyMatrix3(new THREE.Matrix3().setFromMatrix4(u.node.parent!.matrixWorld));
       const fov = THREE.MathUtils.degToRad(camera.fov) * Math.min(1, camera.aspect);
-      const goalTarget = flyBox ? flyBox.getCenter(new THREE.Vector3()).add(off) : centre.clone().applyMatrix4(parent);
-      const dist = flyBox ? Math.max(flyBox.getSize(new THREE.Vector3()).length() * 0.65, Math.min(0.05, homeDist.current * 0.01)) / Math.sin(fov / 2) : homeDist.current;
+      const goalTarget = flyBox ? flyBox.getCenter(new THREE.Vector3()).add(off) : frame.target.clone().applyMatrix4(parent);
+      const dist = flyBox ? Math.max(flyBox.getSize(new THREE.Vector3()).length() * 0.65, Math.min(0.05, homeDist.current * 0.01)) / Math.sin(fov / 2) : frame.dist;
       const goalPos = goalTarget.clone().addScaledVector(flight.current.dir, dist);
-      const a = 1 - Math.exp(-dt * 5);
-      camera.position.lerp(goalPos, a);
+      const a = reduced ? 1 : 1 - Math.exp(-dt * 6);
+      // Arc between directions to keep the camera out of the vehicle. Damping
+      // the log of distance makes the long trip to Voyager's record feel even.
+      const offset = camera.position.clone().sub(controls.target);
+      const from = Math.max(1e-9, offset.length());
+      const turn = new THREE.Quaternion().setFromUnitVectors(offset.normalize(), flight.current.dir);
+      offset.applyQuaternion(new THREE.Quaternion().slerp(turn, a));
       controls.target.lerp(goalTarget, a);
+      camera.position.copy(controls.target).addScaledVector(offset, from * (dist / from) ** a);
       controls.update();
       // Done once there and the part has stopped moving.
       if (t.current === goal && camera.position.distanceTo(goalPos) < dist * 0.002 && controls.target.distanceTo(goalTarget) < dist * 0.002) flight.current = null;
@@ -402,7 +432,7 @@ function Model({ url, title, exploded, focus, setFocus, onLabel, onReady, explor
     // The pivot stays a little ahead of the camera, so zooming keeps going instead of slowing to
     // a stop at it (zoom heads for the cursor and takes the pivot along).
     if (controls && !flight.current) {
-      const floor = homeDist.current * 0.03;
+      const floor = Math.min(homeDist.current, frame.dist) * 0.03;
       if (camera.position.distanceTo(controls.target) < floor) {
         controls.target.copy(camera.position).add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(floor));
         controls.update();
@@ -454,6 +484,8 @@ function Model({ url, title, exploded, focus, setFocus, onLabel, onReady, explor
     return !!playPart && !!first && groupOf(first.object, scene) === playPart;
   };
   const onMove = (e: ThreeEvent<PointerEvent>) => {
+    if (engine) return;
+    if (inspect && installedPart(e.object)) { e.stopPropagation(); setHover(null); gl.domElement.style.cursor = "pointer"; return; }
     if (onPlayPart(e)) { e.stopPropagation(); setHover(null); gl.domElement.style.cursor = "pointer"; return; }
     // Seen through the faded outside, the inside file's parts behind it get the event.
     if (ghost) { const g = pick(e); setHover(g); if (g) { e.stopPropagation(); gl.domElement.style.cursor = "pointer"; } return; }
@@ -465,6 +497,9 @@ function Model({ url, title, exploded, focus, setFocus, onLabel, onReady, explor
   };
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     if (e.delta > 4) return; // the end of an orbit drag, not a click
+    if (engine) return;
+    const part = inspect && installedPart(e.object);
+    if (part) { e.stopPropagation(); gl.domElement.style.cursor = ""; setHover(null); inspect?.(part); return; }
     if (onPlayPart(e)) { e.stopPropagation(); onPlay?.(); return; }
     if (ghost) { const g = pick(e); if (g) { e.stopPropagation(); setFocus(g === focus ? null : g); } return; }
     e.stopPropagation();
@@ -476,14 +511,17 @@ function Model({ url, title, exploded, focus, setFocus, onLabel, onReady, explor
     setFocus(g === focus ? null : g); // another part moves the focus to it
   };
   // The label is drawn by the Viewer in a fixed panel, so it never covers the part.
-  const label = explore ? hover ?? focus : (hover && canFocus(hover) ? hover : null) ?? focus;
+  const label = engine ? null : explore ? hover ?? focus : (hover && canFocus(hover) ? hover : null) ?? focus;
   useEffect(() => {
     const box = label === WHOLE ? new THREE.Box3().setFromObject(scene) : label ? boxes.get(label) : undefined;
     const name = label === WHOLE ? title ?? "Whole model" : focusable.find((f) => f.part === label)?.label ?? label;
     onLabel(label && box ? { name: name!, size: box.getSize(new THREE.Vector3()) } : null);
   }, [label, boxes, onLabel, focusable]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <primitive object={scene} onPointerMove={onMove} onClick={onClick}
-    onPointerOut={() => { setHover(null); gl.domElement.style.cursor = ""; }} />;
+  return <>
+    <primitive object={scene} onPointerMove={onMove} onClick={onClick}
+      onPointerOut={() => { setHover(null); gl.domElement.style.cursor = ""; }} />
+    {engine && <Suspense fallback={null}><InstalledEngine engine={engine} stage={scene} /></Suspense>}
+  </>;
 }
 
 export type Focusable = { part: string; label: string };
@@ -586,6 +624,10 @@ export function Viewer({ probe, title, url, breakdown, stale, compact, onReady, 
   focus?: string | null; onFocus?: (f: string | null) => void; explore?: boolean; focusable?: Focusable[]; explodable?: string[];
   internalUrl?: string; insideFlip?: string | null; light?: string[]; play?: Play | null; held?: React.RefObject<Held>;
 }) {
+  const [selected, setSelected] = useState<string>();
+  const [shot, setShot] = useState<string>();
+  const opening = presentation(probe);
+  const eagle = probe === "eagle";
   const [exploded, setExploded] = useState(false);
   const [inside, setInside] = useState(false);
   const [innerFocus, setInnerFocus] = useState<string | null>(null);
@@ -594,7 +636,7 @@ export function Viewer({ probe, title, url, breakdown, stale, compact, onReady, 
   const [flash, setFlash] = useState(false);
   const [noting, setNoting] = useState(false);
   const start = () => { setPlayStart(performance.now()); setNoting(true); };
-  useEffect(() => { setInside(false); setInnerFocus(null); setLit(false); setPlayStart(null); setNoting(false); }, [probe]);
+  useEffect(() => { setShot(undefined); setSelected(undefined); setExploded(false); setInside(false); setInnerFocus(null); setLit(false); setPlayStart(null); setNoting(false); }, [probe]);
   // The light shows while the shutter is open, whether or not "Light" is on.
   // Checked every frame against the animation's clock (timers drift when frames are slow).
   const [w0, w1] = play?.light ?? [-1, -1];
@@ -620,20 +662,50 @@ export function Viewer({ probe, title, url, breakdown, stale, compact, onReady, 
   const [label, setLabel] = useState<{ name: string; size: THREE.Vector3 } | null>(null);
   const [innerLabel, setInnerLabel] = useState<{ name: string; size: THREE.Vector3 } | null>(null);
   const shownLabel = inside ? innerLabel ?? label : label;
+  const bay = shot === "Engine bay" && (probe === "starship" || probe === "superheavy");
+  const inspect = (name?: string) => { setFocus(null); setSelected(name); };
   const down = useRef<{ x: number; y: number } | null>(null);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setFocus(null); setInnerFocus(null); } };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setSelected(undefined); setFocus(null); setInnerFocus(null); } };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   return (
     <ViewerBoundary resetKey={url}>
       <div className={styles.tools}>
+        {selected && (
+          <>
+            <button className={styles.explode} onClick={() => inspect()}>← Engine bay</button>
+            <a className={styles.explode} href={`/models?probe=${selected.includes("_vac_") ? "raptor3vac" : "raptor3"}`}>
+              {selected.includes("_vac_") ? "Raptor Vacuum" : "Raptor 3"} ↗
+            </a>
+          </>
+        )}
+        {!selected && !inside && opening.views?.map(({ label }) => (
+          <button key={label} aria-pressed={shot === label} className={styles.explode}
+            onClick={() => { setFocus(null); setExploded(false); setShot(shot === label ? undefined : label); }}>
+            {shot === label ? "Overview" : label}
+          </button>
+        ))}
+        {bay && !selected && <>
+          <button className={styles.explode} onClick={() => inspect(probe === "starship" ? "ship_engine_sl_0" : "booster_engine_00")}>Raptor 3</button>
+          {probe === "starship" && <button className={styles.explode} onClick={() => inspect("ship_engine_vac_0")}>Vacuum</button>}
+        </>}
+        {shot === "Huygens" && <a className={styles.explode} href="/models?probe=huygens">Entry probe ↗</a>}
+        {probe === "x15" && exploded && <a className={styles.explode} href="/models?probe=xlr99">XLR99 ↗</a>}
         {/* Without explore, only the spec's listed parts move; its focusable parts are clicked on the model. */}
         {/* A model with an inside (internal.glb) shows that instead of exploding. */}
         {!internalUrl && (explore || explodable.length > 0) && (
-          <button className={`${styles.explode} ${exploded ? styles.active : ""}`} onClick={() => setExploded((x) => !x)}>
-            {exploded ? "Assemble" : "Explode"}
+          <button className={`${styles.explode} ${exploded ? styles.active : ""}`} aria-pressed={exploded}
+            onClick={() => {
+              const span = opening.views?.some(v => v.label === "Full span");
+              if (span || eagle) {
+                setFocus(null);
+                setShot(exploded ? undefined : eagle ? "Separated" : "Full span");
+              }
+              setExploded(!exploded);
+            }}>
+            {eagle ? (exploded ? "Join stages" : "Separate stages") : (exploded ? "Assemble" : "Explode")}
           </button>
         )}
         {internalUrl && (
@@ -668,18 +740,18 @@ export function Viewer({ probe, title, url, breakdown, stale, compact, onReady, 
           if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) <= 4) { setFocus(null); setInnerFocus(null); }
         }}>
         <color attach="background" args={["#090909"]} />
-        <StudioLights />
+        <StudioLights rim={opening.rim} />
         <FlipGroup key={url} flipped={inside && insideFlip === "x"}>
           <Suspense fallback={null}>
             <HeldGroup held={held}>
-              <Model key={url} url={url} title={title} exploded={exploded} focus={inside ? innerFocus : focus} setFocus={inside ? setInnerFocus : setFocus} onLabel={setLabel}
+              <Model probe={probe} shot={shot} inspect={bay ? inspect : undefined} selected={selected} key={url} url={url} title={title} exploded={exploded} focus={inside ? innerFocus : focus} setFocus={inside ? setInnerFocus : setFocus} onLabel={setLabel}
                 onReady={onReady} explore={explore} focusable={focusable} explodable={explodable} ghost={inside} playStart={playStart}
                 playPart={play?.part ?? null} onPlay={start} onEnd={internalUrl ? undefined : () => setNoting(false)} />
             </HeldGroup>
           </Suspense>
           <Suspense fallback={null}>
             {inside && internalUrl && (
-              <Model key={internalUrl} url={internalUrl} exploded={false} focus={innerFocus} setFocus={setInnerFocus} onLabel={setInnerLabel} inner hide={lit || flash ? NO_PARTS : light} playStart={playStart} onEnd={() => setNoting(false)} />
+              <Model probe={probe} key={internalUrl} url={internalUrl} exploded={false} focus={innerFocus} setFocus={setInnerFocus} onLabel={setInnerLabel} inner hide={lit || flash ? NO_PARTS : light} playStart={playStart} onEnd={() => setNoting(false)} />
             )}
           </Suspense>
         </FlipGroup>

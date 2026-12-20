@@ -47,14 +47,14 @@ function published(): Published[] {
   const dir = path.join(process.cwd(), "public", "models");
   try {
     const files = fs.readdirSync(dir);
-    // A spec with "listed": false (an engine shown only on its vehicle) stays off the page.
+    // Unlisted engines and payloads still have source pages linked from their carrier.
     return files.filter((f) => f.endsWith(".glb")).map((f) => f.slice(0, -4)).sort()
-      .filter((probe) => spec(probe).listed !== false).map((probe) => {
+      .map((probe) => {
       const s = spec(probe);
       const cited = citationCounts(s);
       // Licences are shown up to any ":" (the terms, not the harness's note on what it kept).
       return {
-        probe, title: (s.title ?? probe).replace(/\s*\(.*\)\s*$/, ""), // the name only, not its note in brackets
+        probe, listed: s.listed !== false, title: (s.title ?? probe).replace(/\s*\(.*\)\s*$/, ""), // the name only, not its note in brackets
         logos: s.logos ?? [], page: s.viewer?.page ?? null, thumb: files.includes(`${probe}.webp`), explore: s.viewer?.explore !== false, focus: s.viewer?.focus ?? [], explode: s.viewer?.explode ?? [], insideFlip: s.viewer?.inside_flip ?? null, light: s.viewer?.light ?? [], play: s.viewer?.play ?? null, pivot: pivotOf(dir, probe),
         internal: fs.existsSync(path.join(dir, "internal", `${probe}.glb`)), // inside parts (run.py approve)
         grid: fs.existsSync(path.join(dir, "grid", `${probe}.glb`)), // the lighter copy for the grid's cards (run.py approve)

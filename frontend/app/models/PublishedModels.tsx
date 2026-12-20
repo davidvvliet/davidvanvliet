@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera, View, useGLTF } from "@react-three/drei";
+import { compose, presentation } from "./presentation";
 import StudioLights from "./StudioLights";
 import * as THREE from "three";
 import ModelsDashboard, { Viewer, type Focusable } from "./ModelsDashboard";
@@ -14,7 +15,7 @@ import { PHOTOS } from "./photos";
 import { FinRocketReadout, FinRocketView, type FinRocketData, type Held } from "../circuits/finrocket/FinRocket";
 
 export type Published = {
-  probe: string; title: string; page: string | null; thumb: boolean; logos: string[]; explore: boolean; focus: Focusable[]; explode: string[]; insideFlip: string | null; light: string[]; play: { part?: string; button?: string; note?: string; light?: [number, number] } | null; internal: boolean; grid: boolean;
+  probe: string; listed: boolean; title: string; page: string | null; thumb: boolean; logos: string[]; explore: boolean; focus: Focusable[]; explode: string[]; insideFlip: string | null; light: string[]; play: { part?: string; button?: string; note?: string; light?: [number, number] } | null; internal: boolean; grid: boolean;
   pivot: [number, number, number] | null; // the point the card turns about: the spec's viewer.pivot part's centre
   sources: { title: string; url: string; licence: string | null; cited: number }[];
 };
@@ -30,8 +31,6 @@ export type Board = {
 
 // The card camera; scripts/blender/thumbnail.py renders the thumbnail from the same view.
 const FOV = 35;
-const FIT = 1.15; // bounding-sphere margin
-const VIEW_DIR = new THREE.Vector3(0.6, 0.45, 0.66).normalize(); // from the model's centre, y up
 const TURN_SECONDS = 20;
 
 // The logos in each card's top right corner (and the detailed view's), from the spec's "logos": who
@@ -111,15 +110,15 @@ export default function PublishedModels({ models, circuit, dashboard }: {
     thumb: m.thumb ? `/models/${m.probe}.webp` : undefined, corner: <Logos model={m} />, pivot: m.pivot,
   });
   const OWN = ["aether"];
-  const cards = models.filter((m) => !OWN.includes(m.probe)).sort((a, b) => orgRank(a) - orgRank(b)).map(card);
+  const cards = models.filter((m) => m.listed && !OWN.includes(m.probe)).sort((a, b) => orgRank(a) - orgRank(b)).map(card);
   const own = models.filter((m) => OWN.includes(m.probe)).map(card);
   const more: CardItem[] = circuit ? [{
     key: "circuits", href: "/circuits", url: `/circuits/${circuit}.glb`, title: "My circuit experiments",
   }] : [];
   return (
     <Grid back={{ href: "/", label: "← explore" }} title="Models" rows={[cards, own, more]} empty="No published models yet.">
-      These models were created using my Blender harness with Opus 5.5. Only primary sources, mostly
-      NASA&apos;s own, were used for maximum accuracy. The sources for each model can be found in its detailed view.
+      I built these models with my Blender harness using engineering drawings, mission records and photographs.
+      Open a model to inspect its parts and see its sources.
     </Grid>
   );
 }
@@ -260,10 +259,10 @@ function Card({ item, spin, root }: { item: CardItem; spin: boolean; root: React
       )}
       <View className={styles.cardView}>
         <PerspectiveCamera makeDefault fov={FOV} />
-        <StudioLights />
+        <StudioLights rim={presentation(item.key).rim} />
         {seen && (
           <Suspense fallback={null}>
-            <Spinning url={item.url} pivot={item.pivot ?? null} spin={spin} hover={hover} onReady={() => setReady(true)} />
+            <Spinning probe={item.key} url={item.url} pivot={item.pivot ?? null} spin={spin} hover={hover} onReady={() => setReady(true)} />
           </Suspense>
         )}
       </View>
@@ -299,41 +298,29 @@ function Photos({ probe }: { probe: string }) {
   );
 }
 
-// The model turning about its vertical axis, framed so its bounding sphere stays in the card.
-// With a pivot (a point: the spec's viewer.pivot part's centre, measured by approve on the full
-// model) it turns about that instead (a craft's body, not its long booms), far enough out that
-// every vertex stays in the card. The spin pauses while
-// the card is hovered.
-function Spinning({ url, pivot, spin, hover, onReady }: {
-  url: string; pivot: [number, number, number] | null; spin: boolean; hover: React.RefObject<boolean>; onReady: () => void;
+// Turn about the subject in the opening shot. Long booms can extend past the card.
+function Spinning({ probe, url, pivot, spin, hover, onReady }: {
+  probe: string; url: string; pivot: [number, number, number] | null; spin: boolean; hover: React.RefObject<boolean>; onReady: () => void;
 }) {
-  const gltf = useGLTF(url);
-  const { scene, centre, radius } = useMemo(() => {
-    const s = gltf.scene.clone(true); // the viewer gets its own copy of the cached scene too
-    s.updateMatrixWorld(true);
-    if (!pivot) {
-      const sphere = new THREE.Box3().setFromObject(s).getBoundingSphere(new THREE.Sphere());
-      return { scene: s, centre: sphere.center, radius: sphere.radius };
+  const gltf = useGLTF(url, "/draco/");
+  const scene = useMemo(() => gltf.scene.clone(true), [gltf.scene]);
+  const { target: centre, dir, dist } = useMemo(() => {
+    const sphere = new THREE.Box3().setFromObject(scene).getBoundingSphere(new THREE.Sphere());
+    const view = presentation(probe);
+    if (pivot && !view.target) {
+      sphere.radius += sphere.center.distanceTo(new THREE.Vector3(...pivot));
+      sphere.center.set(...pivot);
     }
-    const c = new THREE.Vector3(...pivot);
-    let r = 0;
-    const v = new THREE.Vector3();
-    s.traverse((o) => {
-      const pos = (o as THREE.Mesh).isMesh ? (o as THREE.Mesh).geometry.getAttribute("position") : null;
-      if (!pos) return;
-      for (let i = 0; i < pos.count; i++) r = Math.max(r, v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).distanceTo(c));
-    });
-    return { scene: s, centre: c, radius: r };
-  }, [gltf.scene, pivot?.[0], pivot?.[1], pivot?.[2]]); // eslint-disable-line react-hooks/exhaustive-deps
+    return compose(view, sphere, FOV, 1);
+  }, [probe, scene, pivot]);
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   useEffect(() => {
-    const dist = (radius * FIT) / Math.sin(THREE.MathUtils.degToRad(FOV) / 2);
-    camera.position.copy(centre).addScaledVector(VIEW_DIR, dist);
+    camera.position.copy(centre).addScaledVector(dir, dist);
     camera.near = dist / 100;
     camera.far = dist * 10;
     camera.lookAt(centre);
     camera.updateProjectionMatrix();
-  }, [camera, centre, radius]);
+  }, [camera, centre, dir, dist]);
   useEffect(onReady, [onReady]);
   const turn = useRef<THREE.Group>(null);
   useFrame((_, dt) => {

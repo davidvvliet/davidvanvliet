@@ -2,7 +2,8 @@
 #   blender --background --factory-startup --python thumbnail.py -- <in.glb> <out.webp> [pivot]
 # The card shows it until the live model has loaded, then swaps to the model spinning from the
 # same view, so the camera and lights here copy the site's grid card (app/models/PublishedModels.tsx).
-import math, sys
+import json, math, sys
+from pathlib import Path
 import bpy
 from mathutils import Matrix, Vector
 
@@ -37,6 +38,20 @@ if pivot:
     # for the card, in three.js axes (Blender x, y, z -> x, z, -y): the grid copy it spins has
     # its parts joined, so the part can't be found by name there
     print("PIVOT", round(centre.x, 4), round(centre.z, 4), round(-centre.y, 4))
+
+views = Path(__file__).resolve().parents[2] / "app/models/views.json"
+view = json.loads(views.read_text()).get(Path(out).stem, {})
+def blender_xyz(v):
+    x, y, z = v
+    return Vector((x, -z, y))
+
+if view:
+    VIEW = blender_xyz(view["direction"]).normalized()
+    radius = view.get("radius", radius) * view.get("scale", 1)
+    if "target" in view:
+        centre = blender_xyz(view["target"])
+    if view.get("rim"):
+        LIGHTS = (((4, -1, 6), 2.1), ((-3, 5, 2), 4.4))
 
 scene = bpy.context.scene
 scene.render.engine = "BLENDER_EEVEE"
