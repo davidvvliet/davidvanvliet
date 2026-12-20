@@ -61,6 +61,13 @@
     "MEMS die traced from and textured with ZeptoBars' MPU-6050 die photo (CC BY 3.0, Wikimedia Commons)",
     "MPU-6050 package marking traced from a photo by Raimond Spekking (CC BY-SA 4.0, Wikimedia Commons)"
   ],
+  "orion": [
+    "Orion dimensions and propulsion layout from NASA, Artemis II Reference Guide (2026).",
+    "Crew module colours and layout from NASA Artemis II solar wing photographs ART002E012476 and ART002E004357.",
+    "Engine and aft blanket finishes from NASA Artemis II image ART002E012583.",
+    "Service module, thrusters and array finishes from NASA Artemis II image ART002E012584.",
+    "NASA and ESA insignia reproduced as spacecraft markings from the site's vector artwork. Placement from NASA KSC-20240201-PH-RNS01-0002 and flight imagery."
+  ],
   "perseverance": [
     "Material colours sampled from NASA/JPL-Caltech photo PIA24045",
     "Material colours sampled from NASA/JPL-Caltech photo PIA23499",

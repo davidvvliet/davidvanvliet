@@ -1,0 +1,84 @@
+{
+  "title": "Orion · Artemis II",
+  "logos": ["nasa", "esa"],
+  "note": "Integrity in free flight with the wings deployed in a neutral sun-tracking pose. Blender +Z runs from the main engine exit to the apex, -Y faces the flag and NASA worm. The glTF maps this to +Y and +Z respectively. These are drawing axes, not a navigation convention.",
+  "sources": [
+    {"id": "guide", "title": "NASA · Artemis II Reference Guide, pp. 76, 79–81, 95–96, 128", "url": "https://www.nasa.gov/wp-content/uploads/2026/01/a2-reference-guide-012825.pdf#page=134", "read": "2026-12-20", "licence": "NASA publication, facts and short excerpts", "credit": "Orion dimensions and propulsion layout from NASA, Artemis II Reference Guide (2026)."},
+    {"id": "windows", "title": "NASA · Artemis II Lunar Science Data User Guide, Fig. 2", "url": "https://assets.science.nasa.gov/content/dam/science/missions/artemis/artemis-ii-prelimsci-report-/artemis2_data_user_guide.pdf#page=17", "read": "2026-12-20", "licence": "NASA publication, layout reference only"},
+    {"id": "power", "title": "ESA · European Service Module power and drive geometry", "url": "https://www.esa.int/cs/articles/about-us/directorates/human-and-robotic-exploration/moon/artemis/european-service-module-power", "read": "2026-12-20", "licence": "ESA Standard Licence, technical data only"},
+    {"id": "engines", "title": "ESA · European Service Module engines powering Artemis II", "url": "https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/European_Service_Module_engines_powering_Artemis_II", "read": "2026-12-20", "licence": "ESA Standard Licence, technical data only"},
+    {"id": "saw", "title": "NASA · Artemis II external inspection, ART002E012476", "url": "https://images-assets.nasa.gov/image/art002e012476/art002e012476~large.jpg", "read": "2026-12-20", "licence": "NASA imagery, visual reference only", "credit": "Crew module colours and layout from NASA Artemis II solar wing photographs ART002E012476 and ART002E004357."},
+    {"id": "side", "title": "NASA · Orion snaps a selfie, ART002E004357", "url": "https://images-assets.nasa.gov/image/art002e004357/art002e004357~large.jpg", "read": "2026-12-20", "licence": "NASA imagery, visual reference only"},
+    {"id": "oms", "title": "NASA · Guiding the Journey, ART002E012583", "url": "https://images-assets.nasa.gov/image/art002e012583/art002e012583~large.jpg", "read": "2026-12-20", "licence": "NASA imagery, visual reference only", "credit": "Engine and aft blanket finishes from NASA Artemis II image ART002E012583."},
+    {"id": "aft", "title": "NASA · The Powerhouse of the Orion Spacecraft, ART002E012584", "url": "https://images-assets.nasa.gov/image/art002e012584/art002e012584~large.jpg", "read": "2026-12-20", "licence": "NASA imagery, visual reference only", "credit": "Service module, thrusters and array finishes from NASA Artemis II image ART002E012584."},
+    {"id": "marks", "title": "NASA · Artemis II adapter and ESA markings, KSC-20240201-PH-RNS01-0002", "url": "https://www.nasa.gov/reference/european-service-module/", "read": "2026-12-20", "licence": "NASA imagery as reference. NASA and ESA identifiers belong to their respective agencies.", "credit": "NASA and ESA insignia reproduced as spacecraft markings from the site's vector artwork. Placement from NASA KSC-20240201-PH-RNS01-0002 and flight imagery."},
+    {"id": "cameras", "title": "NASA PDS · Artemis II solar array wing cameras", "url": "https://pds.nasa.gov/ds-view/pds/viewContext.jsp?identifier=urn%3Anasa%3Apds%3Acontext%3Ainstrument%3Aartemis2_orion.saw&version=1.0", "read": "2026-12-20", "licence": "NASA instrument description, facts only"}
+  ],
+  "reference_model": {"note": "The NASA 3D Resources repository lists printable Orion capsule pieces, no assembled Artemis II flight vehicle in 3D Models. Model made from the flight guide and photographs."},
+  "dimensions": {
+    "crew_height": {"object": ["heat_shield", "forward_hatch"], "measure": "z", "value": 3.4, "source": "guide, p. 128, crew module", "quote": "11 feet (3.4 meters)"},
+    "heat_shield_diameter": {"object": "heat_shield", "measure": "diameter", "value": 5, "source": "guide, pp. 80 and 128", "quote": "16.5 feet (5 meters)"},
+    "service_height": {"note": "Measured to the forward face. The overlapping heat shield cradle and umbilical rise above that plane.", "object": ["oms_bell", "adapter"], "measure": "z", "value": 4.8, "source": "guide, p. 128, service module including adapter", "quote": "15.7 feet (4.8 meters)"},
+    "adapter_diameter": {"object": "adapter", "measure": "diameter", "value": 5, "source": "guide, p. 128, wide forward end", "quote": "16.5 feet (5 meters)"},
+    "wing_span": {"object": ["wing_tip_1", "wing_tip_3"], "measure": "distance", "from": {"object": "wing_tip_1"}, "to": {"object": "wing_tip_3"}, "value": 18.9, "source": "guide, p. 128", "quote": "62 feet (18.9 meters)"},
+    "wing_length": {"object": ["wing_base_1", "wing_tip_1"], "measure": "distance", "from": {"object": "wing_base_1", "at": "origin"}, "to": {"object": "wing_tip_1"}, "value": 7.375, "source": "power, technical details", "quote": "Wing length: 7375 mm"},
+    "panel_length": {"object": "panel_1_1", "measure": "length", "value": 2.13, "source": "power, technical details", "quote": "three panels 2130 x 1920 mm"},
+    "panel_width": {"object": ["panel_edge_l", "panel_edge_r"], "measure": "distance", "from": {"object": "panel_edge_l"}, "to": {"object": "panel_edge_r"}, "value": 1.92, "source": "power, technical details", "quote": "2130 x 1920 mm"}
+  },
+  "facts": {
+    "propulsion": {"value": "One OMS bell, eight auxiliary engines and 24 ESM reaction control nozzles in six pods. Twelve thrusters on the capsule.", "source": ["guide, pp. 76 and 128", "engines"]},
+    "solar": {"value": "Four articulated wings of three panels each. The 15,000 cells are suggested by 25 by 50 divisions per panel. The circuit layout, hinge hardware and neutral sweep are illustrative.", "source": ["guide, pp. 96 and 128", "power", "aft, scale set by panel dimensions"]},
+    "windows": {"value": "Four forward panes, side hatch window about 90 degrees left of their centreline as viewed from the apex, central docking hatch window. The dark band over the two centre panes is modelled as an overhang.", "source": ["windows, Fig. 2", "saw"]},
+    "camera": {"value": "One inward-looking head on each wing tip", "source": "cameras"},
+    "thermal": {"value": "Reflective blue-silver faces over silica tiles. The ablative shield is separate, beneath the crew cabin. Its exterior tape covers the block layout.", "source": ["guide, pp. 79–81", "saw"]},
+    "artwork": {"value": "Rasterised in-repo vector paths for spacecraft identification. The worm uses refs/hubble/logo/NASA_Worm_logo.svg at 480 px, the roundel public/logos/nasa.svg at 320 px and public/logos/esa.svg at 180 px with the light website fill restored to dark blue. The flag is generated at build time. No photo pixels are mapped onto the model.", "source": ["marks", "saw", "side"]},
+    "registration": {"value": "In a 960 px wide view, the wordmark covers about 360 px against an adapter diameter near 700 px. Its model arc is estimated at 2.6 m. The 1080 px inspection shows the flag, round insignia and windows in order along the backshell.", "source": ["side", "saw"]},
+    "marks": {"value": "NASA and ESA marks on the rear face of the adapter. The red lateral wordmark and round insignia are separate markings.", "source": ["marks", "side"]},
+    "estimates": {"value": "All unlisted dimensions, especially cone slope, window surround, side hatch, vent spacing, forward cover and engine contours, are appearance estimates from the 5 m capsule and the guide assembly views. The narrow barrel radius is inferred from half the deployed span less the wing length. The 5 m diameter is for the wide adapter. Small details and the two exposed separation faces are diagrammatic.", "source": ["guide, pp. 76 and 128", "side", "aft", "saw", "power"]}
+  },
+  "materials": {
+    "backshell": {"hex": "#8fa6c0", "metallic": 0.72, "roughness": 0.25, "source": "saw, blue-silver patches at x483 y218 and x725 y340 in the 1080 px frame, lightened to represent reflective tape"},
+    "aqua": {"hex": "#699ba9", "metallic": 0.7, "roughness": 0.23, "source": "saw, teal highlight above windows near x841 y375, balanced for scene lighting"},
+    "tape": {"hex": "#d1d3d6", "metallic": 0.81, "roughness": 0.27, "source": "saw, bright square tape junctions, estimated"},
+    "rim": {"hex": "#bb864e", "metallic": 0.77, "roughness": 0.31, "source": "side, warm seam between adapter and crew module, estimated"},
+    "seal": {"hex": "#24242a", "metallic": 0.22, "roughness": 0.52, "source": "saw, dark cover above port, estimated"},
+    "window": {"hex": "#262536", "metallic": 0.4, "roughness": 0.11, "source": "saw, glass centre near x655 y514, tint estimated"},
+    "white": {"hex": "#e5e4e1", "metallic": 0.12, "roughness": 0.5, "source": "marks, radiator below logo at x555 y323 and x648 y408 on 960 px frame, compensated for shade"},
+    "skirt": {"hex": "#cdd0d1", "metallic": 0.48, "roughness": 0.34, "source": "side, silver band under red worm, estimated"},
+    "alloy": {"hex": "#929597", "metallic": 0.69, "roughness": 0.38, "source": "saw, port surround near x558 y128"},
+    "oms_coating": {"hex": "#b0b5b8", "metallic": 0.26, "roughness": 0.43, "source": "oms, main nozzle exterior samples around (340,460) and (365,413) on the 1350 px frame"},
+    "aux_alloy": {"hex": "#948d78", "metallic": 0.57, "roughness": 0.32, "source": "oms, warm grey rims near (215,552) and (252,216), balanced for lighting"},
+    "heated_alloy": {"hex": "#70788b", "metallic": 0.62, "roughness": 0.35, "source": "oms, blue-grey nozzle root near (237,219)"},
+    "carbon": {"hex": "#57535a", "metallic": 0.45, "roughness": 0.45, "source": "aft, warm grey engine exterior, estimated"},
+    "cells": {"hex": "#24233a", "metallic": 0.52, "roughness": 0.31, "source": "aft, dark indigo cell faces, estimated"},
+    "gold": {"hex": "#c69c63", "metallic": 0.7, "roughness": 0.36, "source": "aft, harness and release fittings, estimated"},
+    "flag_red": {"hex": "#bd3b42", "metallic": 0.08, "roughness": 0.5, "source": "saw, stripe colour estimated"},
+    "flag_blue": {"hex": "#273760", "metallic": 0.08, "roughness": 0.5, "source": "saw, canton colour estimated"}
+  },
+  "joints": {
+    "wing_1": {"min": -35, "max": 25, "angle": 0, "move_to": -25, "group": "wings", "source": "power, inner axis limits, illustrative sweep"},
+    "wing_2": {"min": -35, "max": 25, "angle": 0, "move_to": -25, "group": "wings", "source": "power, inner axis limits, illustrative sweep"},
+    "wing_3": {"min": -35, "max": 25, "angle": 0, "move_to": -25, "group": "wings", "source": "power, inner axis limits, illustrative sweep"},
+    "wing_4": {"min": -35, "max": 25, "angle": 0, "move_to": -25, "group": "wings", "source": "power, inner axis limits, illustrative sweep"}
+  },
+  "mounts": {
+    "nasa_worm": {"on": "adapter"},
+    "roundel": {"on": "backshell"},
+    "flag": {"on": "backshell"},
+    "esa": {"on": "adapter"},
+    "nasa_aft": {"on": "adapter"}
+  },
+  "closeups": [
+    {"name": "Integrity", "target": [0, -1, 5.9], "look": [-0.14, 1, -0.26], "radius": 2.92},
+    {"name": "Crew windows", "target": [1.35, -0.95, 6.4], "look": [-0.78, 0.55, -0.41], "radius": 1.52},
+    {"name": "Forward bay cover", "target": [0, 0, 7.9], "look": [-0.22, 0.17, -1], "radius": 1.7},
+    {"name": "Crew hatch", "target": [1.25, 1.4, 6.2], "look": [-0.67, -0.74, -0.57], "radius": 1.64},
+    {"name": "OMS engine", "target": [0, 0, 0.82], "look": [0.46, -0.2, 1], "radius": 2.38},
+    {"name": "Adapter", "target": [0, -1.97, 3.81], "look": [0, 0.66, 1], "radius": 1.22},
+    {"name": "Drive and yoke", "target": [2.15, 1.52, 1.85], "look": [-0.9, 0.5, -0.6], "radius": 1.29},
+    {"name": "Array hinges", "target": [4.18, 2.93, 1.81], "look": [0.24, 0.47, -1], "radius": 1.28},
+    {"name": "Wing camera", "target": [7.74, 5.42, 1.84], "look": [0.3, 0.95, -0.45], "radius": 0.45}
+  ],
+  "open_questions": ["Exact clocking and geometry of the out-of-view hatches, RCS pod angles, wiring and wing-drive mechanisms are approximated. No interior or descent systems are modelled."],
+  "budget": {"triangles": 50000, "glb_bytes": 1500000}
+}
