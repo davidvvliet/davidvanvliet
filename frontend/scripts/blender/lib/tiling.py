@@ -97,6 +97,42 @@ def weld_lines(probe, steel_hex, ring_h, line, darken, rings=1, shade_spread=0.0
     rgb = srgb(steel_hex)[None, None] * shade[:, None, None] * np.ones((1, 8, 1))
     return image(probe, "stainless_steel_welds", np.clip(rgb, 0, 1).astype(np.float32), "sRGB")
 
+def rolled_steel(probe, steel_hex, ring_h, radius, weld):
+    """Weld colour plus shallow bead and sheet relief for reflected light. A short,
+    wide repeat preserves the seam across UV wrap and fits in the mobile asset.
+    Distort only the shading normals, never the measured cylinder or its mounts."""
+    rings = weld["rings"]
+    base = weld_lines(probe, steel_hex, ring_h, weld["line"], weld["darken"],
+                      rings=rings, shade_spread=weld["shade_spread"])
+    width, height = 2 * math.pi * radius / 4, rings * ring_h
+    w, h = 384, 240 * rings
+    u = (np.arange(w) + 0.5) / w * (2 * math.pi)
+    v = (np.arange(h)[:, None] + 0.5) / h * height
+    # Mirror a narrow bead in the rolled metal. The shallow depression beside
+    # it catches a second, broader highlight at an oblique viewing angle.
+    dy = (v + ring_h / 2) % ring_h - ring_h / 2
+    x = dy / weld["line"]
+    depth = weld["bead"] * (np.exp(-4 * x*x) - 0.85 * np.exp(-0.045 * x*x))
+    # Each ring has its own low-frequency waviness. Ease the deformation to
+    # zero at both welded edges, keeping the tangent continuous across repeats.
+    rng = np.random.default_rng(701)
+    row = (v / ring_h).astype(int)
+    t = 2 * math.pi * (v / ring_h - row)
+    wave = np.zeros((h, w))
+    for i, j, gain in ((2, 1, 0.6), (5, -1, 0.25), (9, 2, 0.15)):
+        wave += gain * np.sin(i*u + j*t + rng.uniform(0, 2*math.pi, rings)[row])
+    profile = depth + weld["ripple"] * np.sin(t / 2)**2 * wave
+    return base, relief(probe, "steel_rolled_normal", profile, width, height), width, height
+
+def relief(probe, name, profile, width, height):
+    """Tangent-space normals from a periodic grid of heights in metres."""
+    h, w = profile.shape
+    sx = (np.roll(profile, 1, 1) - np.roll(profile, -1, 1)) * (w / (2 * width))
+    sy = (np.roll(profile, 1, 0) - np.roll(profile, -1, 0)) * (h / (2 * height))
+    normal = np.stack([sx, sy, np.ones_like(sx)], axis=2)
+    normal /= np.linalg.norm(normal, axis=2, keepdims=True)
+    return image(probe, name, (normal * 0.5 + 0.5).astype(np.float32), "Non-Color")
+
 def cyl_uv(obj, repeat_w, repeat_h, R):
     """UVs that wrap round the z axis: u = angle x R / repeat_w (the same at every height, so
     a whole number of repeats goes round and there is no seam), v = z / repeat_h."""

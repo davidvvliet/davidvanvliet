@@ -352,10 +352,12 @@
       "value": {
         "top_below_booster_top": 28.0,
         "height": 1.5,
-        "stands_out": 0.1
+        "stands_out": 0.1,
+        "rib_spacing": 0.18,
+        "rib_depth": 0.015
       },
       "unit": "m",
-      "source": "photo_pad_f13: a ribbed band round the booster at y 760-772 (28.2 to 29.6 m below the ring top at 0.122 m/px); photo_f12_ascent shows it dark, about 0.37 of the booster's length from the top (26.8 m). Estimated: 28 m, 1.5 m tall."
+      "source": "photo_pad_f13: a ribbed band round the booster at y 760-772 (28.2 to 29.6 m below the ring top at 0.122 m/px); photo_f12_ascent shows it dark, about 0.37 of the booster's length from the top (26.8 m). Estimated: 28 m, 1.5 m tall. Relief shading on the band is estimated. Ribs about 0.18 m apart with 0.015 m depth make the unresolved pattern visible in close views."
     },
     "hot_stage_ring_height": {
       "value": 3.8,
@@ -389,10 +391,12 @@
         "line": 0.02,
         "darken": 0.8,
         "rings": 7,
-        "shade_spread": 0.04
+        "shade_spread": 0.04,
+        "bead": 0.0018,
+        "ripple": 0.005
       },
       "unit": "m",
-      "source": "photo_wdr: the weld lines between the 1.83 m steel rings show in every photo but are under a pixel wide; line width (20 mm) and how dark (0.8 as bright as the steel) estimated. photo_b19_transport shows neighbouring rings differing slightly in brightness (each rolled from its own sheet): each ring's brightness is varied by up to 4%, over a 7-ring repeat (estimated)."
+      "source": "photo_wdr: the weld lines between the 1.83 m steel rings show in every photo but are under a pixel wide; line width (20 mm) and how dark (0.8 as bright as the steel) estimated. photo_b19_transport shows neighbouring rings differing slightly in brightness (each rolled from its own sheet): each ring's brightness is varied by up to 4%, over a 7-ring repeat (estimated). Surface shading estimate only. A 1.8 mm highlight on the weld bead and up to 5 mm of shallow sheet waviness break the reflections at each ring. The 4% brightness envelope repeats every seven rings. The material simulates the relief, the measured shell is unchanged."
     },
     "hot_stage_crown": {
       "value": {
@@ -436,10 +440,11 @@
     "grid_fin_mount": {
       "value": {
         "diameter": 0.9,
-        "stands_out": 0.3
+        "stands_out": 0.3,
+        "bevel": 0.04
       },
       "unit": "m",
-      "source": "photo_b19_lift (fin crop x 5542-9180, y 2598-3810, 0.0113 m/px): each fin turns on a round geared mount on the body at its root, about 80 px (0.9 m) across. How far it stands out estimated."
+      "source": "photo_b19_lift (fin crop x 5542-9180, y 2598-3810, 0.0113 m/px): each fin turns on a round geared mount on the body at its root, about 80 px (0.9 m) across. How far it stands out estimated. A stepped collar and 40 mm bevel are estimates for the shape inside that envelope."
     },
     "aft_manifold": {
       "value": {
@@ -613,16 +618,16 @@
     {
       "name": "hot-stage crown",
       "target": [
-        -4.2,
         0,
-        69.5
+        0,
+        70
       ],
       "look": [
-        -1,
-        -0.25,
-        0.15
+        0.87,
+        0.45,
+        -0.55
       ],
-      "radius": 4
+      "radius": 5.3
     },
     {
       "name": "hot stage and grid fins",
@@ -632,11 +637,11 @@
         68
       ],
       "look": [
-        0.7,
+        -0.9,
         -1,
-        0.3
+        -0.8
       ],
-      "radius": 8
+      "radius": 8.8
     },
     {
       "name": "booster base and engines",
@@ -648,9 +653,9 @@
       "look": [
         0.4,
         -1,
-        -0.6
+        0.33
       ],
-      "radius": 7
+      "radius": 6
     },
     {
       "name": "chines and raceway",
@@ -660,11 +665,39 @@
         18
       ],
       "look": [
-        0.3,
         -1,
+        0.26,
         0.1
       ],
-      "radius": 12
+      "radius": 13
+    },
+    {
+      "name": "33 engine exits",
+      "target": [
+        0,
+        0,
+        0.75
+      ],
+      "look": [
+        0.1,
+        0.08,
+        1
+      ],
+      "radius": 5.45
+    },
+    {
+      "name": "grid fin and slew mount",
+      "target": [
+        6.4,
+        0,
+        65.5
+      ],
+      "look": [
+        -0.8,
+        0.67,
+        -1
+      ],
+      "radius": 3.3
     }
   ],
   "budget": {

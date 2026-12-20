@@ -20,9 +20,8 @@ def build(spec):
     steel = "stainless_steel"
     sm = spec["materials"]
     wl = P["weld_lines"]
-    welds = tiling.weld_lines("superheavy", sm[steel]["hex"], F["ring_height"], wl["line"],
-                              wl["darken"], rings=wl["rings"], shade_spread=wl["shade_spread"])
-    steel_tex = materials.image("stainless_steel_textured", welds, metallic=sm[steel]["metallic"],
+    welds, relief, roll_w, roll_h = tiling.rolled_steel("superheavy", sm[steel]["hex"], F["ring_height"], R, wl)
+    steel_tex = materials.image("stainless_steel_textured", welds, relief, metallic=sm[steel]["metallic"],
                                 roughness=sm[steel]["roughness"])
 
     with parts.assembly("booster", core=True):
@@ -30,7 +29,10 @@ def build(spec):
         tank_top = hb - P["hot_stage_crown"]["height"]   # the dome's base, where the struts stand
         tank = parts.cylinder("booster_tank", R, tank_top - aft, location=(0, 0, aft), segments=64,
                               material=steel_tex)
-        tiling.cyl_uv(tank, 1.0, F["ring_height"] * wl["rings"], R)
+        for face in tank.data.polygons:
+            if abs(face.normal.z) > 0.999:
+                face.use_smooth = False
+        tiling.cyl_uv(tank, roll_w, roll_h, R)
 
         # 33 Raptor 3s (facts.engine_rings): 3 centre and 10 middle hanging lowest (exits at
         # z = 0) from their own thrust structure, 20 outer on the aft skirt, beyond the tank wall,
@@ -41,16 +43,21 @@ def build(spec):
         centre = [90, 90 + c[0], 90 + c[0] + c[1]]
         rings = [(el["centre_r"], centre, 0), (el["middle_r"], [18 + 36 * k for k in range(10)], 0),
                  (el["outer_r"], [9 + 18 * k for k in range(20)], el["outer_raised"])]
+        covered = engines.cluster(rap, lod="low", shielded=True)
+        exposed = engines.cluster(rap, lod="low")
         k = 0
         for r, angles, z in rings:
             for a in angles:
-                objs = engines.place(rap, f"booster_engine_{k:02d}", location=_at(a, r, z),
-                                     roll_deg=a, lod="low")
-                # a mount from the engine's top up to the aft plate (the outer ones' covers)
-                top = max((o.matrix_world @ v.co).z for o in objs for v in o.data.vertices)
-                parts.cylinder(f"booster_engine_{k:02d}_mount", el["mount_r"], aft - top + 0.04,
-                               location=_at(a, r, top - 0.06), segments=8,
-                               material="dark_metal")
+                name = f"booster_engine_{k:02d}"
+                if r < el["inner_structure"]["r"]:
+                    # The inner 13 disappear into the closed shield.
+                    covered(name, _at(a, r, z), a)
+                else:
+                    objs = exposed(name, _at(a, r, z), a)
+                    top = max((o.matrix_world @ v.co).z for o in objs for v in o.data.vertices)
+                    parts.cylinder(f"{name}_mount", el["mount_r"], aft - top + 0.04,
+                                   location=_at(a, r, top - 0.06), segments=8,
+                                   material="dark_metal")
                 k += 1
         # The aft plate, covered in metallic tiles (from_photos.aft_plate_tiles): one tile in a
         # small repeating image, mapped flat from below.
@@ -268,9 +275,23 @@ def build(spec):
         bd = P["band"]
         b1 = hb - bd["top_below_booster_top"]
         b0 = b1 - bd["height"]
-        parts.lathe("booster_band", [(R - 0.05, b0), (R + bd["stands_out"], b0),
+        # The ribbed band is barely visible at full length. A grooved relief
+        # tile keeps the raised edges crisp in the close inspection view.
+        stripe = (np.arange(64) + 0.5) / 64
+        grooves = np.exp(-((stripe - 0.5) / 0.10)**2)
+        tex = tiling.image("superheavy", "band_ribs", (np.tile(np.array(srgb), (8, 64, 1)) *
+                           (1 - 0.3*grooves[None, :, None])).astype(np.float32), "sRGB")
+        normal = tiling.relief("superheavy", "band_normal", np.tile(-bd["rib_depth"] * grooves, (8, 1)),
+                               bd["rib_spacing"], bd["height"])
+        rib = materials.image("band_ribs", tex, normal, metallic=0.8, roughness=0.45)
+        band = parts.lathe("booster_band", [(R - 0.05, b0), (R + bd["stands_out"], b0),
                                      (R + bd["stands_out"], b1), (R - 0.05, b1)], closed=True,
-                    segments=64, smooth=False, material="dark_metal")
+                    segments=64, material=rib)
+        for face in band.data.polygons:
+            if abs(face.normal.z) > 0.999:
+                face.use_smooth = False
+        repeats = round(2 * math.pi * R / bd["rib_spacing"])
+        tiling.cyl_uv(band, 2 * math.pi * R / repeats, bd["height"], R)
 
         # Grid fins: three, in a T (90/90/180): +y, -y and the heat-shield side (+x).
         gf = P["grid_fin"]
@@ -282,6 +303,14 @@ def build(spec):
                            material="grid_fin")
             # The fin turns on a round, geared mount on the body (from_photos.grid_fin_mount).
             gm = P["grid_fin_mount"]
-            parts.cylinder(f"grid_fin_{tag}_mount", gm["diameter"] / 2, gm["stands_out"] + 0.05,
-                           location=_at(a, R - 0.05, zc), direction=_at(a, 1, 0), segments=32,
-                           material="grid_fin")
+            r, d, b = gm["diameter"] / 2, gm["stands_out"], gm["bevel"]
+            mount = parts.lathe(f"grid_fin_{tag}_mount",
+                                [(r, -2*b), (r, b), (r-b, 2*b), (r-2*b, 2*b), (r-2*b, d-b),
+                                 (r-b, d-b), (r-b, d), (0, d)],
+                                location=_at(a, R, zc), direction=_at(a, 1, 0), segments=24,
+                                material=["grid_fin", "dark_metal"])
+            for face in mount.data.polygons:
+                if abs(face.normal.z) > 0.999:
+                    face.use_smooth = False
+                if 2*b < face.center.z < d-b:
+                    face.material_index = 1

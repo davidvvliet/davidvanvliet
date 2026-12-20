@@ -15,16 +15,6 @@ def _at(angle_deg, r, z):
     a = math.radians(angle_deg)
     return (r * math.cos(a), r * math.sin(a), z)
 
-def _bell(exit_r, throat_r, throat_z, top, wall=0.03):
-    """Engine bell profile, exit at z = 0: hollow, flared to `exit_r` from a throat `throat_r`
-    at `throat_z`, with a powerhead up to `top`. Down the inside from the throat, round the
-    lip, up the outside."""
-    curve = [(exit_r, 0), (exit_r * 0.86, throat_z * 0.33), (exit_r * 0.62, throat_z * 0.7),
-             (throat_r, throat_z)]
-    inside = [(r - wall, z + wall * 0.5) for r, z in reversed(curve)]
-    return ([(0, throat_z)] + inside + curve
-            + [(throat_r * 1.6, throat_z + 0.3), (throat_r * 1.6, top), (0, top)])
-
 def _sheet(name, r, a0, a1, z0, z1, material, segments=48):
     """A curved sheet on the leeward side: radius `r`, from angle `a0` to `a1` (degrees),
     `z0` to `z1`, facing out, UVs in metres (u along the arc from a0, v = z - z0)."""
@@ -71,20 +61,20 @@ def build(spec):
     tiles_tex = materials.image("heat_shield_tiles_textured", tbase, tnorm,
                                 metallic=sm[tiles]["metallic"], roughness=sm[tiles]["roughness"])
     wl = P["weld_lines"]
-    welds = tiling.weld_lines("starship", sm[steel]["hex"], F["ring_height"], wl["line"], wl["darken"])
-    steel_tex = materials.image("stainless_steel_textured", welds, metallic=sm[steel]["metallic"],
+    welds, relief, roll_w, roll_h = tiling.rolled_steel("starship", sm[steel]["hex"], F["ring_height"], R, wl)
+    steel_tex = materials.image("stainless_steel_textured", welds, relief, metallic=sm[steel]["metallic"],
                                 roughness=sm[steel]["roughness"])
 
     def steel_uv(obj):
         # One UV map serves both: tile repeats for the tiles, weld lines (1.83 m) for the steel.
-        # The weld image is one ring tall, the tile image `rows` rows, so v is scaled per material.
+        # Map the steel rings independently of the hexagonal tile spacing.
         tiling.cyl_uv(obj, tile_w, tile_h, R)
         uv = obj.data.uv_layers.active.data
         for poly in obj.data.polygons:
             if poly.material_index == 1:
                 for li in poly.loop_indices:
                     u, v = uv[li].uv
-                    uv[li].uv = (u * tile_w, v * tile_h / F["ring_height"])
+                    uv[li].uv = (u * tile_w / roll_w, v * tile_h / roll_h)
 
     with parts.assembly("ship", core=True):
         z0 = 0.0                            # ship base
@@ -209,13 +199,14 @@ def build(spec):
         # skirt (facts.ship_engines, from_photos.engines).
         # The engines are models of their own (specs/raptor3.json, specs/raptor3vac.json): the
         # engines in the bay at the simple level of detail (seen from below, low shows facets).
-        r3, r3v = engines.load(spec, "raptor3"), engines.load(spec, "raptor3vac")
+        sl = engines.cluster(engines.load(spec, "raptor3"))
+        r3v = engines.load(spec, "raptor3vac")
+        vac = engines.cluster(r3v)
         for i, a in enumerate(en["sl_angles_deg"]):
-            engines.place(r3, f"ship_engine_sl_{i}", location=_at(a, en["sl_ring_radius"], en["sl_exit_above_base"]),
-                          roll_deg=a + en["sl_roll_deg"], lod="simple")
+            sl(f"ship_engine_sl_{i}", _at(a, en["sl_ring_radius"], en["sl_exit_above_base"]), a + en["sl_roll_deg"])
         for i, a in enumerate(en["rvac_angles_deg"]):
-            engines.place(r3v, f"ship_engine_vac_{i}", location=_at(a, en["rvac_ring_radius"], en["rvac_exit_above_base"]),
-                          roll_deg=a + en["rvac_roll_deg"], lod="simple")
+            vac(f"ship_engine_vac_{i}", _at(a, en["rvac_ring_radius"], en["rvac_exit_above_base"]),
+                a + en["rvac_roll_deg"])
             # Heavy brackets on the skirt wall either side of each vacuum bell.
             b = en["rvac_brackets"]
             for side in (-1, 1):
@@ -288,9 +279,15 @@ def build(spec):
 
         # Stiffening rings round the inside of the skirt.
         sr = en["skirt_rings"]
+        ri = R - wall - sr["stands_in"]
+        # Reserve the full lip envelope even though the wall starts to
+        # taper before it reaches the first ring.
+        nz = r3v["nozzle"]
+        outer = nz["exit_diameter"]["value"] / 2 + nz["wall"]["value"]
+        if en["rvac_ring_radius"] + outer > ri:
+            raise ValueError("Vacuum bell envelope crosses a skirt stiffener")
         for k in range(sr["count"]):
             z = sr["from"] + (sr["to"] - sr["from"]) * k / (sr["count"] - 1)
-            ri = R - wall - sr["stands_in"]
             # Only the faces seen from the bay: the underside and the inner edge.
             parts.lathe(f"ship_skirt_ring_{k:02d}", [(R - wall + 0.005, z), (ri, z), (ri, z + sr["height"])],
                         segments=48, smooth=False, material="dark_metal")
@@ -308,6 +305,15 @@ def build(spec):
             for i, f in enumerate(fractions):
                 z = root_top[2] + (root_bot[2] - root_top[2]) * f
                 rb = r_body(z)
+                # The pin follows the chord, while the body follows the ogive.
+                # Keep each sleeve coaxial with the existing rod.
+                origin = Vector(rod(root_top, mid)).lerp(Vector(rod(root_bot, mid)), f)
+                axis = Vector(root_bot) - Vector(root_top)
+                rad, half = fh["rod_radius"], fh["bracket"] / 2
+                parts.lathe(f"{name}_hinge_sleeve_{i}",
+                            [(rad, -half-rad), (rad*1.35, -half-rad), (rad*1.5, -half),
+                             (rad*1.5, half), (rad*1.35, half+rad), (rad, half+rad)],
+                            location=origin, direction=axis, segments=12, material=steel)
                 a = rb - 0.1
                 parts.box(f"{name}_bracket_{i}", (fh["bracket"], fh["bracket"], standoff + 0.15),
                           location=(ux * (a + (standoff + 0.15) / 2), uy * (a + (standoff + 0.15) / 2), z),
@@ -360,13 +366,27 @@ def build(spec):
                                           z0 + af["root_chord"] - hz["outer_height"] + hz["height"] / 2),
                                 direction=(1, 0, 0), up=(0, 0, 1), material=steel)
 
+        def pin(name, a, z, spec):
+            # The pins have a flat, dark end inside a steel rim (photo_wdr).
+            # Size the small bevels and collar from the visual design allowance.
+            r = spec["diameter"] / 2
+            length, b = spec["stands_out"], spec["bevel"]
+            pin = parts.lathe(name, [(r + b, -r / 2), (r + b, 2*b), (r, 3*b),
+                                     (r, length - b), (r - b, length), (r - 2*b, length),
+                                     (r - 2*b, length - b), (0, length - b)],
+                              segments=32, location=_at(a, R, z), direction=_at(a, 1, 0),
+                              material=[steel, "aft_hardware_dark"])
+            for face in pin.data.polygons:
+                if abs(face.normal.z) > 0.999:
+                    face.use_smooth = False
+                    if len(face.vertices) == 3:
+                        face.material_index = 1
+
         # Catch pins on the forward section, either side of the tower side (from_photos.catch_pins).
         cp = P["catch_pins"]
         zp = top - cp["below_tip"]
         for a, tag in ((180 - cp["from_tower_deg"], "left"), (180 + cp["from_tower_deg"], "right")):
-            parts.cylinder(f"ship_catch_pin_{tag}", cp["diameter"] / 2, cp["stands_out"] + 0.2,
-                           location=_at(a, R - 0.2, zp), direction=_at(a, 1, 0), segments=20,
-                           material=steel)
+            pin(f"ship_catch_pin_{tag}", a, zp, cp)
 
         # Raceways down the leeward side: two steel covers with pointed tops
         # (from_photos.raceways).
@@ -406,7 +426,9 @@ def build(spec):
         rib_img = tiling.image("starship", "aft_skirt_ribs",
                                (_rgb(sm[steel])[None, None] * shade[None, :, None] * np.ones((8, 1, 1))).astype(np.float32),
                                "sRGB")
-        rib_mat = materials.image("aft_skirt_ribs", rib_img, metallic=sm[steel]["metallic"],
+        rib_normal = tiling.relief("starship", "rib_normal", np.tile((k - 1) * rb["line"] / 4, (8, 1)),
+                                   rb["period"], 1.0)
+        rib_mat = materials.image("aft_skirt_ribs", rib_img, rib_normal, metallic=sm[steel]["metallic"],
                                   roughness=sm[steel]["roughness"])
         ribs = _sheet("ship_aft_skirt_ribs", R + 0.01, a0, a1, z0 + ak["ribs_from"], ak["band_bottom"], rib_mat)
         uvl = ribs.data.uv_layers.active.data
@@ -424,21 +446,27 @@ def build(spec):
         col = {n: _rgb(sm[n]) for n in ("aft_fitting_red", "aft_fitting_gold", "aft_hardware_dark")}
         cyc = [col["aft_fitting_red"], col["aft_fitting_gold"], _rgb(sm[steel])]
         img = np.broadcast_to(_rgb(sm[steel]), (H, W, 3)).copy()
+        height = np.zeros_like(XX)
         slot = (XX // hb_["slot_period"]).astype(int)
         xin = XX % hb_["slot_period"] - hb_["slot_period"] / 2
         top0 = bh - hb_["rim"]
         img[YY < hb_["bottom_rim"]] = col["aft_hardware_dark"]
         rim = YY >= top0
         img[rim] = col["aft_hardware_dark"]
+        height[rim] = hb_["stands_out"] / 2
         for i in range(3):
             m = rim & (slot == i) & (np.abs(xin) < hb_["stripe_width"] / 2)
             img[m] = cyc[i]
+            height[m] += hb_["stands_out"] / 4
             s_ = (slot == i) & (np.abs(xin) < hb_["slot_width"] / 2) & (YY > hb_["slot_from"]) & (YY < top0 - 0.12)
             img[s_] = col["aft_hardware_dark"]
+            height[s_] = -hb_["stands_out"]
             cap = s_ & (YY > top0 - 0.12 - hb_["cap"])
             img[cap] = cyc[(i + 1) % 3]
+            height[cap] = hb_["stands_out"] / 3
         band_img = tiling.image("starship", "aft_hardware_band", img.astype(np.float32), "sRGB")
-        band_mat = materials.image("aft_hardware_band", band_img, metallic=sm["aft_hardware_dark"]["metallic"],
+        band_n = tiling.relief("starship", "slot_normal", height, bw, bh)
+        band_mat = materials.image("aft_hardware_band", band_img, band_n, metallic=sm["aft_hardware_dark"]["metallic"],
                                    roughness=sm["aft_hardware_dark"]["roughness"])
         band = _sheet("ship_aft_hardware_band", R + hb_["stands_out"], a0, a1, ak["band_bottom"],
                       ak["band_top"], band_mat)
@@ -458,9 +486,7 @@ def build(spec):
         # (from_photos.aft_fittings).
         afp = P["aft_fittings"]
         for a, tag in ((180 - afp["from_tower_deg"], "left"), (180 + afp["from_tower_deg"], "right")):
-            parts.cylinder(f"ship_aft_fitting_{tag}", afp["diameter"] / 2, afp["stands_out"] + 0.2,
-                           location=_at(a, R - 0.2, afp["z"]), direction=_at(a, 1, 0), segments=20,
-                           material=steel)
+            pin(f"ship_aft_fitting_{tag}", a, afp["z"], afp)
 
         # Vents and ports: dark round (and one square) openings as cut-out decals on the skin
         # (from_photos.ports).

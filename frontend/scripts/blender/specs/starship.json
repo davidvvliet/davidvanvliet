@@ -359,10 +359,14 @@
     "weld_lines": {
       "value": {
         "line": 0.02,
-        "darken": 0.8
+        "darken": 0.8,
+        "rings": 7,
+        "shade_spread": 0.04,
+        "bead": 0.0018,
+        "ripple": 0.005
       },
       "unit": "m",
-      "source": "photo_wdr: the weld lines between the 1.83 m steel rings show in every photo but are under a pixel wide; line width (20 mm) and how dark (0.8 as bright as the steel) estimated."
+      "source": "photo_wdr: the weld lines between the 1.83 m steel rings show in every photo but are under a pixel wide; line width (20 mm) and how dark (0.8 as bright as the steel) estimated. Surface shading estimate only. A 1.8 mm highlight on the weld bead and up to 5 mm of shallow sheet waviness break the reflections at each ring. The 4% brightness envelope repeats every seven rings. The material simulates the relief, the measured shell is unchanged."
     },
     "engines": {
       "value": {
@@ -374,7 +378,7 @@
         ],
         "sl_exit_above_base": 0.2,
         "rvac_exit": 2.45,
-        "rvac_ring_radius": 3.2,
+        "rvac_ring_radius": 3.14,
         "rvac_angles_deg": [
           60,
           180,
@@ -446,11 +450,11 @@
       },
       "unit": "m, degrees from +x",
       "source": [
-        "render_aft_b3, seen from below: the skirt's open end is 580 px across at the 1400 px view (9 m, 0.0155 m/px). Sea-level bells 83 px (1.29 m, agreeing with faa_plume's 1.30 m), their centres about 0.9 m from the axis in a triangle; vacuum bells 155-162 px (2.45 m), centres 3.2-3.3 m out (3.2 so they clear the skirt wall); all recessed inside the skirt, the vacuum bells' exits nearly at its edge, the sea-level ones higher. The render has six vacuum bells (a later nine-engine ship); V3 has three (facts.ship_engines), in every other slot. Which three, and how the layout is clocked against the flaps, isn't shown: built with a sea-level engine toward +x and the vacuum bells between them. Exit heights, bay depth and wall thickness estimated.",
+        "render_aft_b3, seen from below: the skirt's open end is 580 px across at the 1400 px view (9 m, 0.0155 m/px). Sea-level bells 83 px (1.29 m, agreeing with faa_plume's 1.30 m), their centres about 0.9 m from the axis in a triangle; vacuum bells 155-162 px (2.45 m), centres 3.2-3.3 m out (estimate on a different ship; the 2.474 m outside diameter in raptor3vac_spec gives 3.143 m maximum to clear a 4.38 m radius skirt stiffener at full lip diameter. Use 3.14 m to clear the entire ring, including the polygonal wall.); all recessed inside the skirt, the vacuum bells' exits nearly at its edge, the sea-level ones higher. The render has six vacuum bells (a later nine-engine ship); V3 has three (facts.ship_engines), in every other slot. Which three, and how the layout is clocked against the flaps, isn't shown: built with a sea-level engine toward +x and the vacuum bells between them. Exit heights, bay depth and wall thickness estimated.",
         "photo_hotstage (a V3 ship, the six engines from the hot-stage ring before launch): the sea-level bells' exits about level with the vacuum bells', so sl_exit_above_base 0.2 like the vacuum ones'.",
         "photo_ship_underside: the bay's ceiling is the aft dome, a plate of bolted panels; the sea-level engines hang from its centre and the vacuum engines from its slope, so aft_dome runs from the sea-level engines' tops up its slope past the vacuum engines' tops to the skirt (heights below).",
         "raptor3_spec: the sea-level engine is 2.94 m tall; with its exit at 0.2 m its top is at 3.14, so aft_dome's flat centre at 3.15.",
-        "raptor3vac_spec: the vacuum engine is 4.74 m tall; with its exit at 0.2 m its top is at 4.94 at r 3.2 (the dome there about 4.8, the engine's cap sitting in it); the dome meets the skirt at bay_depth 5.05. Its shape between estimated.",
+        "raptor3vac_spec: the vacuum engine is 4.74 m tall; with its exit at 0.2 m its top is at 4.94 at r 3.14 (the dome there about 4.8, the engine's cap sitting in it); the dome meets the skirt at bay_depth 5.05. Its shape between estimated.",
         "photo_ship_underside: about a dozen stiffening rings round the inside of the skirt (skirt_rings, spacing and size estimated); a heavy bracket on the skirt wall 27 degrees either side of each vacuum bell (centre 380 px out at 65 and 119 degrees round the 742 px skirt, the top vacuum bell at 91), size estimated.",
         "photo_ship_underside: which way each engine's pump faces isn't seen; sea-level pumps outward, vacuum pumps inward (away from the skirt wall), estimated."
       ]
@@ -472,7 +476,7 @@
         ]
       },
       "unit": "m, brackets as fractions along the root",
-      "source": "render_aft_b3 (full size, 0.0085 m/px; the aft flaps are edge-on there): each aft flap's root edge stands about 60 px (0.5 m) off the body, joined by brackets about 30 px (0.25 m) thick, with a thin rod (about 15 px, 0.13 m across) between flap and body. photo_wdr shows a bracket at the forward flaps' roots too, closer to the nose. Bracket count and spacing estimated (the render shows only the lower end of the aft flap)."
+      "source": "render_aft_b3 (full size, 0.0085 m/px; the aft flaps are edge-on there): each aft flap's root edge stands about 60 px (0.5 m) off the body, joined by brackets about 30 px (0.25 m) thick, with a thin rod (about 15 px, 0.13 m across) between flap and body. photo_wdr shows a bracket at the forward flaps' roots too, closer to the nose. Bracket count and spacing estimated (the render shows only the lower end of the aft flap). Sleeve profile is a visual estimate. Each bracket extends one rod radius on either end with a collar up to 1.5 times the radius."
     },
     "catch_pins": {
       "value": {
@@ -480,10 +484,11 @@
         "from_tower_deg": 39,
         "below_tip": 14.8,
         "diameter": 0.9,
-        "stands_out": 1.0
+        "stands_out": 1.0,
+        "bevel": 0.035
       },
       "unit": "m, degrees either side of the tower side (-x)",
-      "source": "photo_wdr (nose crop x 2510-2810, y 640-990): two stubby steel cylinders with dark end faces stick out where the nose meets the barrel, centre at y 902 (tip y 557, 0.0428 m/px along: 14.8 m below the tip), about 22 px (0.9 m) across. Taken as the catch pins nsf_block3_moon puts on the nose cone (inferred: not labelled). One points almost at the camera (45-55 degrees off the leeward side, see tile_layout) and the other is on the far limb, the near one 5 px left of the axis (2 degrees), at about 141 degrees, so they sit about 39 degrees either side of the tower side. Length estimated. Corrected (2026-10-28): the camera looks along about 143 degrees, not 130. The two raceways, which sit 40 degrees apart in this photo, are mirrored about the tower side (a scale model of the ship seen from the tower side, user's photo), so the camera is at 180 - (17 + 56) / 2 = 143 degrees; every angle read from this photo moves by +13 degrees."
+      "source": "photo_wdr (nose crop x 2510-2810, y 640-990): two stubby steel cylinders with dark end faces stick out where the nose meets the barrel, centre at y 902 (tip y 557, 0.0428 m/px along: 14.8 m below the tip), about 22 px (0.9 m) across. Taken as the catch pins nsf_block3_moon puts on the nose cone (inferred: not labelled). One points almost at the camera (45-55 degrees off the leeward side, see tile_layout) and the other is on the far limb, the near one 5 px left of the axis (2 degrees), at about 141 degrees, so they sit about 39 degrees either side of the tower side. Length estimated. Corrected (2026-10-28): the camera looks along about 143 degrees, not 130. The two raceways, which sit 40 degrees apart in this photo, are mirrored about the tower side (a scale model of the ship seen from the tower side, user's photo), so the camera is at 180 - (17 + 56) / 2 = 143 degrees; every angle read from this photo moves by +13 degrees. Design estimate for the dark end and highlight at the edge of the pin. A 35 mm bevel and a collar of the same width, unresolved in the photo."
     },
     "tile_edge": {
       "value": "jagged: the tiles stop on whole hexagons, so the edge follows the tiles' sides and steps half a tile every row",
@@ -603,17 +608,18 @@
         }
       },
       "unit": "m (z above the ship's base), degrees either side of the tower side",
-      "source": "photo_wdr (aft crop x 2500-2780, y 1560-1790, viewed at 3x): the leeward aft skirt is clad in fine vertical ribs, about one every 3 px (0.106 m at 0.0353 m/px across the aft end) from just above the base (y 1767) up to a band of hardware from y 1662 to 1613 (z 4.8 to 6.9 m). The band: a rim about 10 px (0.43 m) tall at the top with coloured vertical stripes, below it a row of dark slots about every 7 px (0.24 m), each about 0.08 m wide with a coloured fitting at its top. The windward side is tiled to the base (photo_s39_fire), so the ribs and band cover the leeward half only (+-88 degrees about the tower side, inside the tile edge). Line widths, cap and rim heights within a few cm estimated; the stripes cycle red, gold and steel."
+      "source": "photo_wdr (aft crop x 2500-2780, y 1560-1790, viewed at 3x): the leeward aft skirt is clad in fine vertical ribs, about one every 3 px (0.106 m at 0.0353 m/px across the aft end) from just above the base (y 1767) up to a band of hardware from y 1662 to 1613 (z 4.8 to 6.9 m). The band: a rim about 10 px (0.43 m) tall at the top with coloured vertical stripes, below it a row of dark slots about every 7 px (0.24 m), each about 0.08 m wide with a coloured fitting at its top. The windward side is tiled to the base (photo_s39_fire), so the ribs and band cover the leeward half only (+-88 degrees about the tower side, inside the tile edge). Line widths, cap and rim heights within a few cm estimated; the stripes cycle red, gold and steel. Relief shading estimates based on those outlines. Rib depth is a quarter of the line width. The slot depth matches the band offset, the rim is half as high and the stripe and cap highlights use a quarter and a third of that offset."
     },
     "aft_fittings": {
       "value": {
         "from_tower_deg": 39,
         "z": 4.6,
         "diameter": 0.9,
-        "stands_out": 1.4
+        "stands_out": 1.4,
+        "bevel": 0.035
       },
       "unit": "m",
-      "source": "photo_wdr (aft crop): a stubby steel cylinder like the catch pins at x 2633, y 1667 (z 4.6 m), about 23 px (0.9 m) across and 1.4 m long, pointing almost at the camera (about 141 degrees). The other side is hidden behind the tower's walkway; taken as mirrored about the tower side, like the catch pins (assumed). Corrected (2026-10-28): the camera looks along about 143 degrees, not 130. The two raceways, which sit 40 degrees apart in this photo, are mirrored about the tower side (a scale model of the ship seen from the tower side, user's photo), so the camera is at 180 - (17 + 56) / 2 = 143 degrees; every angle read from this photo moves by +13 degrees."
+      "source": "photo_wdr (aft crop): a stubby steel cylinder like the catch pins at x 2633, y 1667 (z 4.6 m), about 23 px (0.9 m) across and 1.4 m long, pointing almost at the camera (about 141 degrees). The other side is hidden behind the tower's walkway; taken as mirrored about the tower side, like the catch pins (assumed). Corrected (2026-10-28): the camera looks along about 143 degrees, not 130. The two raceways, which sit 40 degrees apart in this photo, are mirrored about the tower side (a scale model of the ship seen from the tower side, user's photo), so the camera is at 180 - (17 + 56) / 2 = 143 degrees; every angle read from this photo moves by +13 degrees. Design estimate for the dark end and highlight at the edge of the pin. A 35 mm bevel and a collar of the same width, unresolved in the photo."
     },
     "aft_dome_panels": {
       "value": {
@@ -789,56 +795,56 @@
       "target": [
         0,
         0,
-        40.7
+        46.5
       ],
       "look": [
-        0.6,
+        0.8,
         -1,
-        0.1
+        -0.24
       ],
-      "radius": 9
+      "radius": 7.8
     },
     {
       "name": "ship aft and aft flaps",
       "target": [
         0,
         0,
-        3.700000000000003
+        7.5
       ],
       "look": [
-        0.3,
-        -1,
-        0
+        1,
+        -0.4,
+        0.16
       ],
-      "radius": 9
+      "radius": 9.0
     },
     {
       "name": "engines from below",
       "target": [
         0,
         0,
-        1.5
+        0.4
       ],
       "look": [
-        0.3,
-        -0.4,
-        -1
+        0.08,
+        -0.11,
+        1
       ],
-      "radius": 7
+      "radius": 4.9
     },
     {
       "name": "catch pins",
       "target": [
-        -4.5,
-        0,
+        -4.3,
+        3.2,
         37.3
       ],
       "look": [
+        0.58,
         -1,
-        -0.3,
-        0.1
+        -0.12
       ],
-      "radius": 6
+      "radius": 1.65
     },
     {
       "name": "leeward raceways and tile patches",
@@ -848,11 +854,11 @@
         24
       ],
       "look": [
-        -1,
+        1,
         0,
-        0.15
+        0.04
       ],
-      "radius": 14
+      "radius": 16.8
     },
     {
       "name": "aft hardware band",
@@ -862,11 +868,53 @@
         5
       ],
       "look": [
+        1,
+        0.5,
+        0.07
+      ],
+      "radius": 3.6
+    },
+    {
+      "name": "flap and hinge",
+      "target": [
+        0,
+        4.65,
+        13
+      ],
+      "look": [
         -1,
-        -0.6,
+        -0.25,
         0.1
       ],
-      "radius": 5
+      "radius": 2.25
+    },
+    {
+      "name": "vacuum bell and skirt",
+      "target": [
+        -2.9,
+        0,
+        1.2
+      ],
+      "look": [
+        -0.43,
+        -0.18,
+        1
+      ],
+      "radius": 1.95
+    },
+    {
+      "name": "shield boundary",
+      "target": [
+        0,
+        -4.5,
+        24
+      ],
+      "look": [
+        0.15,
+        1,
+        0.12
+      ],
+      "radius": 2.65
     }
   ],
   "budget": {

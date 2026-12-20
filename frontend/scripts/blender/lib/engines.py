@@ -318,7 +318,7 @@ def _tube_wall(obj, name, t, L, mat_name):
     from lib import tiling
     hexs, metallic, rough = _hex(mat_name)
     per = t.get("per_tile", 2)
-    zs = L - t["split_below_throat"] if "split_below_throat" in t else None
+    zs = L - t["split_below_throat"] if 0 < t.get("split_below_throat", 0) < L else None
     base, nrm = tiling.tube_wall(name, f"{name}_tube_wall", hexs, per,
                                  split=0.5 if zs is not None else 0.0, groove=t.get("groove", 0.5))
     obj.data.materials.clear()
@@ -489,11 +489,16 @@ def _texture(obj, p, name, mat_name):
     else:
         _box_uv(obj, rep)
 
-def _rocket(name, e, lod):
+def _rocket(name, e, lod, *, installed=False, shielded=False):
     nz, ch, ph = e["nozzle"], e["chamber"], e["powerhead"]
     mats = e.get("materials", {})
     seg, steps, n = LOD[lod]
     wall = nz.get("wall", 0.01)
+    # Viewed from the aft end the exit reads first. Spend the installed
+    # engine budget on its circumference instead of the hidden machinery.
+    bell_seg = seg
+    if installed:
+        bell_seg, steps = (20, 5) if lod == "low" else (32, 8)
     inner = nozzle_profile(nz, steps)
     L = nz["length"]
     rt = inner[-1][0]
@@ -508,9 +513,15 @@ def _rocket(name, e, lod):
         outer = [(max(_interp(outer, z), _interp(op, z)) if z0 <= z <= z1 else _interp(outer, z), z)
                  for z in zs_]
     ring = outer + [(r, z) for r, z in reversed(inner)]
-    objs = [parts.lathe(f"{name}_nozzle", ring, closed=True, segments=seg,
+    objs = [parts.lathe(f"{name}_nozzle", ring, closed=True, segments=bell_seg,
                         material=mats.get("nozzle", "dark_metal"))]
-    if lod == "full" and "tubes" in nz:
+    if installed:
+        # Keep the narrow radial end faces out of the smooth wall normals.
+        # Otherwise the lip rolls the last strip of the wall through 45°.
+        for face in objs[0].data.polygons:
+            if abs(face.normal.z) > 0.9999:
+                face.use_smooth = False
+    if (lod == "full" or installed) and "tubes" in nz:
         _tube_wall(objs[0], name, nz["tubes"], L, mats.get("nozzle", "dark_metal"))
     # Chamber: from the throat, a cosine blend out to the chamber's radius over the convergent
     # length, the cylinder, then the injector dome into the powerhead.
@@ -540,6 +551,9 @@ def _rocket(name, e, lod):
         prof += [(rc, top), (0, top)]
         objs.append(parts.lathe(f"{name}_chamber", [(0, L - wall)] + prof, segments=seg,
                                 material=mats.get("chamber", "dark_metal")))
+    if shielded:
+        # Nothing above this shoulder shows through the closed plate.
+        return objs
     rp, hp = ph.get("diameter", 0) / 2, ph.get("height", 0)
     if "profile" in ph:                                # traced: [[r, dz]] above the chamber's top
         pp = ph["profile"]
@@ -567,13 +581,13 @@ def _rocket(name, e, lod):
     if lod == "full" and "ribs" in nz:
         objs.append(_ribs(f"{name}_nozzle_ribs", nz["ribs"], outer, L, nz["ribs"].get(
             "material", mats.get("hoops", mats.get("nozzle", "dark_metal")))))
-    if lod == "full" and "hoops" in nz:
+    if (lod == "full" or installed) and "hoops" in nz:
         # One group of rings, or a list of groups (layers with their own spacing and fittings).
         groups = nz["hoops"] if isinstance(nz["hoops"], list) else [nz["hoops"]]
         for gi, g in enumerate(groups):
             tag = f"{name}_nozzle_hoop" + (f"{gi}" if len(groups) > 1 else "")
             objs += _hoops(tag, g, outer, L, g.get("material", mats.get("hoops", mats.get(
-                "nozzle", "dark_metal"))), seg)
+                "nozzle", "dark_metal"))), 2 * bell_seg if installed else seg)
     # Nozzle extension: everything so far stands on it, so z = 0 becomes its exit.
     ext = e.get("extension")
     if ext:
@@ -599,7 +613,14 @@ def _rocket(name, e, lod):
         if lod != "full" and not p.get("keep") or lod == "low" and p.get("keep") != "low":
             continue
         if few:
-            p = dict(p, segments=min(p.get("segments", 24), few))
+            sides = few
+            if installed and p["kind"] == "lathe" and p.get("closed") and p["at"][:2] == [0, 0]:
+                # A coarse hoop can cut through a thin nozzle between its
+                # vertices. Trade vertical facets for twice as many around it.
+                if len(p["profile"]) >= 12 and len(p["profile"]) % 2 == 0:
+                    p = dict(p, profile=p["profile"][::2])
+                    sides *= 2
+            p = dict(p, segments=min(p.get("segments", 24), sides))
             p.pop("flanges", None)
             if lod == "low":
                 p["bend_radius"] = 0.0                 # straight runs, no bends
@@ -740,3 +761,32 @@ def place(e, name, location=(0, 0, 0), direction=(0, 0, 1), roll_deg=0.0, lod="s
     for o in objs:
         o.matrix_world = m @ o.matrix_world
     return objs
+
+
+def cluster(engine, lod="simple", *, shielded=False):
+    """Return a placer for one family of identical installed rocket engines.
+
+    Build once in local coordinates and link mesh data in each copy. Each
+    installation keeps its own object names, pose and selection metadata.
+    Use within one parts.assembly block. A shielded cluster ends at the
+    chamber shoulder, for a closed heat shield at precisely that height.
+    """
+    proto = []
+
+    def install(name, location, roll_deg):
+        transform = parts.frame(location, (0, 0, 1), roll_deg)
+        if not proto:
+            objs = _rocket(name, _v(engine), lod, installed=True, shielded=shielded)
+            proto.extend((o, o.name[len(name):], o.matrix_world.copy()) for o in objs)
+        else:
+            objs = []
+            for src, suffix, _ in proto:
+                obj = src.copy()
+                obj.name = name + suffix
+                parts.collection().objects.link(obj)
+                objs.append(obj)
+        for obj, (_, _, local) in zip(objs, proto):
+            obj.matrix_world = transform @ local
+        return objs
+
+    return install
