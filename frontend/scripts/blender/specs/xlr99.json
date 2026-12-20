@@ -266,6 +266,12 @@
       "metallic": 0.0,
       "roughness": 0.9,
       "source": "photo_rear, white-balanced on the white rays round the throat (taken as white zirconia: x 1.0, 1.009, 1.111): the red sealant round the nozzle's lip (232-250, 620-700)"
+    },
+    "xlr_coupler": {
+      "hex": "#ada396",
+      "metallic": 0.82,
+      "roughness": 0.29,
+      "source": "photo_usaf, pale metal collars under the two equipment boxes. Finish estimated between the sampled xlr_plate and xlr_ring with the bright glints on the couplings."
     }
   },
   "budget": {
@@ -812,7 +818,7 @@
         "size": [
           0.1,
           0.12,
-          0.13
+          0.123
         ],
         "at": [
           0.296,
@@ -820,7 +826,7 @@
           1.03
         ],
         "material": "xlr_box",
-        "source": "photo_usaf, scaled by the exit ring (nasm_xlr99's 40 1/4 in = 790 px, so 1.294 mm/px; axis at y 534, exit plane at x 1540; +x up in the photo, z along the axis, -y towards the camera); estimated: the grey box with red connectors centred at x 765, y 305, about 100 x 80 px; depth estimated."
+        "source": "photo_usaf, scaled by the exit ring (nasm_xlr99's 40 1/4 in = 790 px, so 1.294 mm/px; axis at y 534, exit plane at x 1540; +x up in the photo, z along the axis, -y towards the camera); estimated: the grey box with red connectors centred at x 765, y 305, about 100 x 80 px; depth estimated. Allow 2 mm clearance between adjacent boxes to distinguish their covers."
       },
       {
         "kind": "box",
@@ -828,7 +834,7 @@
         "size": [
           0.1,
           0.12,
-          0.13
+          0.123
         ],
         "at": [
           0.296,
@@ -836,7 +842,7 @@
           0.905
         ],
         "material": "xlr_box",
-        "source": "photo_usaf, scaled by the exit ring (nasm_xlr99's 40 1/4 in = 790 px, so 1.294 mm/px; axis at y 534, exit plane at x 1540; +x up in the photo, z along the axis, -y towards the camera); estimated: the grey box with red connectors centred at x 875, y 305, about 100 x 80 px; depth estimated."
+        "source": "photo_usaf, scaled by the exit ring (nasm_xlr99's 40 1/4 in = 790 px, so 1.294 mm/px; axis at y 534, exit plane at x 1540; +x up in the photo, z along the axis, -y towards the camera); estimated: the grey box with red connectors centred at x 875, y 305, about 100 x 80 px; depth estimated. Allow 2 mm clearance between adjacent boxes to distinguish their covers."
       },
       {
         "kind": "box",
@@ -1032,7 +1038,17 @@
         ],
         "material": "xlr_truss",
         "keep": true,
-        "source": "jenkins_sp2007 p.200: \"The engine-mount truss attached to the fuselage at three fittings\"; photo_usaf, scaled by the exit ring (nasm_xlr99's 40 1/4 in = 790 px, so 1.294 mm/px; axis at y 534, exit plane at x 1540; +x up in the photo, z along the axis, -y towards the camera); estimated: the olive tubes (about 32 px, 4 cm) from the top fitting at x 1110, y 70 and the near lower one at x 1065, y 890 to the engine at x 680, y 345 and x 600, y 490. The far lower fitting isn't seen: mirrored, 0.35 m either side (estimated)."
+        "source": "jenkins_sp2007 p.200: \"The engine-mount truss attached to the fuselage at three fittings\"; photo_usaf, scaled by the exit ring (nasm_xlr99's 40 1/4 in = 790 px, so 1.294 mm/px; axis at y 534, exit plane at x 1540; +x up in the photo, z along the axis, -y towards the camera); estimated: the olive tubes (about 32 px, 4 cm) from the top fitting at x 1110, y 70 and the near lower one at x 1065, y 890 to the engine at x 680, y 345 and x 600, y 490. The far lower fitting isn't seen: mirrored, 0.35 m either side (estimated). Estimated shallow reinforcing lands at each terminal, placed outside the mount pin.",
+        "flanges": [
+          0.078,
+          0.916
+        ],
+        "flange_material": "xlr_ring",
+        "flange_segments": 14,
+        "flange_size": [
+          0.004,
+          0.009
+        ]
       },
       {
         "kind": "pipe",
@@ -1052,7 +1068,17 @@
         ],
         "material": "xlr_truss",
         "keep": true,
-        "source": "jenkins_sp2007 p.200: \"The engine-mount truss attached to the fuselage at three fittings\"; photo_usaf, scaled by the exit ring (nasm_xlr99's 40 1/4 in = 790 px, so 1.294 mm/px; axis at y 534, exit plane at x 1540; +x up in the photo, z along the axis, -y towards the camera); estimated: the olive tubes (about 32 px, 4 cm) from the top fitting at x 1110, y 70 and the near lower one at x 1065, y 890 to the engine at x 680, y 345 and x 600, y 490. The far lower fitting isn't seen: mirrored, 0.35 m either side (estimated)."
+        "source": "jenkins_sp2007 p.200: \"The engine-mount truss attached to the fuselage at three fittings\"; photo_usaf, scaled by the exit ring (nasm_xlr99's 40 1/4 in = 790 px, so 1.294 mm/px; axis at y 534, exit plane at x 1540; +x up in the photo, z along the axis, -y towards the camera); estimated: the olive tubes (about 32 px, 4 cm) from the top fitting at x 1110, y 70 and the near lower one at x 1065, y 890 to the engine at x 680, y 345 and x 600, y 490. The far lower fitting isn't seen: mirrored, 0.35 m either side (estimated). Estimated shallow reinforcing lands at each terminal, placed outside the mount pin.",
+        "flanges": [
+          0.047,
+          0.953
+        ],
+        "flange_material": "xlr_ring",
+        "flange_segments": 14,
+        "flange_size": [
+          0.004,
+          0.009
+        ]
       },
       {
         "kind": "pipe",
@@ -1072,7 +1098,17 @@
         ],
         "material": "xlr_truss",
         "keep": true,
-        "source": "jenkins_sp2007 p.200: \"The engine-mount truss attached to the fuselage at three fittings\"; photo_usaf, scaled by the exit ring (nasm_xlr99's 40 1/4 in = 790 px, so 1.294 mm/px; axis at y 534, exit plane at x 1540; +x up in the photo, z along the axis, -y towards the camera); estimated: the olive tubes (about 32 px, 4 cm) from the top fitting at x 1110, y 70 and the near lower one at x 1065, y 890 to the engine at x 680, y 345 and x 600, y 490. The far lower fitting isn't seen: mirrored, 0.35 m either side (estimated)."
+        "source": "jenkins_sp2007 p.200: \"The engine-mount truss attached to the fuselage at three fittings\"; photo_usaf, scaled by the exit ring (nasm_xlr99's 40 1/4 in = 790 px, so 1.294 mm/px; axis at y 534, exit plane at x 1540; +x up in the photo, z along the axis, -y towards the camera); estimated: the olive tubes (about 32 px, 4 cm) from the top fitting at x 1110, y 70 and the near lower one at x 1065, y 890 to the engine at x 680, y 345 and x 600, y 490. The far lower fitting isn't seen: mirrored, 0.35 m either side (estimated). Estimated shallow reinforcing lands at each terminal, placed outside the mount pin.",
+        "flanges": [
+          0.047,
+          0.953
+        ],
+        "flange_material": "xlr_ring",
+        "flange_segments": 14,
+        "flange_size": [
+          0.004,
+          0.009
+        ]
       },
       {
         "kind": "pipe",
@@ -1092,7 +1128,17 @@
         ],
         "material": "xlr_truss",
         "keep": true,
-        "source": "jenkins_sp2007 p.200: \"The engine-mount truss attached to the fuselage at three fittings\"; photo_usaf, scaled by the exit ring (nasm_xlr99's 40 1/4 in = 790 px, so 1.294 mm/px; axis at y 534, exit plane at x 1540; +x up in the photo, z along the axis, -y towards the camera); estimated: the olive tubes (about 32 px, 4 cm) from the top fitting at x 1110, y 70 and the near lower one at x 1065, y 890 to the engine at x 680, y 345 and x 600, y 490. The far lower fitting isn't seen: mirrored, 0.35 m either side (estimated)."
+        "source": "jenkins_sp2007 p.200: \"The engine-mount truss attached to the fuselage at three fittings\"; photo_usaf, scaled by the exit ring (nasm_xlr99's 40 1/4 in = 790 px, so 1.294 mm/px; axis at y 534, exit plane at x 1540; +x up in the photo, z along the axis, -y towards the camera); estimated: the olive tubes (about 32 px, 4 cm) from the top fitting at x 1110, y 70 and the near lower one at x 1065, y 890 to the engine at x 680, y 345 and x 600, y 490. The far lower fitting isn't seen: mirrored, 0.35 m either side (estimated). Estimated shallow reinforcing lands at each terminal, placed outside the mount pin.",
+        "flanges": [
+          0.066,
+          0.94
+        ],
+        "flange_material": "xlr_ring",
+        "flange_segments": 14,
+        "flange_size": [
+          0.004,
+          0.009
+        ]
       },
       {
         "kind": "pipe",
@@ -1112,13 +1158,21 @@
         ],
         "material": "xlr_truss",
         "keep": true,
-        "source": "jenkins_sp2007 p.200: \"The engine-mount truss attached to the fuselage at three fittings\"; photo_usaf, scaled by the exit ring (nasm_xlr99's 40 1/4 in = 790 px, so 1.294 mm/px; axis at y 534, exit plane at x 1540; +x up in the photo, z along the axis, -y towards the camera); estimated: the olive tubes (about 32 px, 4 cm) from the top fitting at x 1110, y 70 and the near lower one at x 1065, y 890 to the engine at x 680, y 345 and x 600, y 490. The far lower fitting isn't seen: mirrored, 0.35 m either side (estimated)."
+        "source": "jenkins_sp2007 p.200: \"The engine-mount truss attached to the fuselage at three fittings\"; photo_usaf, scaled by the exit ring (nasm_xlr99's 40 1/4 in = 790 px, so 1.294 mm/px; axis at y 534, exit plane at x 1540; +x up in the photo, z along the axis, -y towards the camera); estimated: the olive tubes (about 32 px, 4 cm) from the top fitting at x 1110, y 70 and the near lower one at x 1065, y 890 to the engine at x 680, y 345 and x 600, y 490. The far lower fitting isn't seen: mirrored, 0.35 m either side (estimated). Estimated shallow reinforcing lands at each terminal, placed outside the mount pin.",
+        "flanges": [
+          0.066,
+          0.94
+        ],
+        "flange_material": "xlr_ring",
+        "flange_segments": 14,
+        "flange_size": [
+          0.004,
+          0.009
+        ]
       },
       {
-        "kind": "pump",
+        "kind": "lathe",
         "name": "fitting_top",
-        "diameter": 0.08,
-        "length": 0.1,
         "at": [
           0.6,
           -0.05,
@@ -1130,13 +1184,78 @@
           0
         ],
         "material": "xlr_truss",
-        "source": "jenkins_sp2007 p.200: \"The engine-mount truss attached to the fuselage at three fittings\"; photo_usaf, scaled by the exit ring (nasm_xlr99's 40 1/4 in = 790 px, so 1.294 mm/px; axis at y 534, exit plane at x 1540; +x up in the photo, z along the axis, -y towards the camera); estimated: the olive tubes (about 32 px, 4 cm) from the top fitting at x 1110, y 70 and the near lower one at x 1065, y 890 to the engine at x 680, y 345 and x 600, y 490. The far lower fitting isn't seen: mirrored, 0.35 m either side (estimated)."
+        "source": "jenkins_sp2007 p.200: \"The engine-mount truss attached to the fuselage at three fittings\"; photo_usaf, scaled by the exit ring (nasm_xlr99's 40 1/4 in = 790 px, so 1.294 mm/px; axis at y 534, exit plane at x 1540; +x up in the photo, z along the axis, -y towards the camera); estimated: the olive tubes (about 32 px, 4 cm) from the top fitting at x 1110, y 70 and the near lower one at x 1065, y 890 to the engine at x 680, y 345 and x 600, y 490. The far lower fitting isn't seen: mirrored, 0.35 m either side (estimated). Integral pin ends and shoulders estimated from the protruding stud on the upper lug at x 1045–1175. Both lower pins are part of their omitted fittings on the installed engine.",
+        "segments": 18,
+        "profile": [
+          [
+            0,
+            -0.014
+          ],
+          [
+            0.014,
+            -0.014
+          ],
+          [
+            0.016,
+            -0.012
+          ],
+          [
+            0.016,
+            -0.005
+          ],
+          [
+            0.027,
+            -0.005
+          ],
+          [
+            0.027,
+            0
+          ],
+          [
+            0.035,
+            0
+          ],
+          [
+            0.04,
+            0.005
+          ],
+          [
+            0.04,
+            0.095
+          ],
+          [
+            0.035,
+            0.1
+          ],
+          [
+            0.028,
+            0.1
+          ],
+          [
+            0.028,
+            0.105
+          ],
+          [
+            0.016,
+            0.105
+          ],
+          [
+            0.016,
+            0.112
+          ],
+          [
+            0.014,
+            0.114
+          ],
+          [
+            0,
+            0.114
+          ]
+        ]
       },
       {
-        "kind": "pump",
+        "kind": "lathe",
         "name": "fitting_l",
-        "diameter": 0.08,
-        "length": 0.1,
         "at": [
           -0.461,
           0.3,
@@ -1148,13 +1267,78 @@
           0
         ],
         "material": "xlr_truss",
-        "source": "jenkins_sp2007 p.200: \"The engine-mount truss attached to the fuselage at three fittings\"; photo_usaf, scaled by the exit ring (nasm_xlr99's 40 1/4 in = 790 px, so 1.294 mm/px; axis at y 534, exit plane at x 1540; +x up in the photo, z along the axis, -y towards the camera); estimated: the olive tubes (about 32 px, 4 cm) from the top fitting at x 1110, y 70 and the near lower one at x 1065, y 890 to the engine at x 680, y 345 and x 600, y 490. The far lower fitting isn't seen: mirrored, 0.35 m either side (estimated)."
+        "source": "jenkins_sp2007 p.200: \"The engine-mount truss attached to the fuselage at three fittings\"; photo_usaf, scaled by the exit ring (nasm_xlr99's 40 1/4 in = 790 px, so 1.294 mm/px; axis at y 534, exit plane at x 1540; +x up in the photo, z along the axis, -y towards the camera); estimated: the olive tubes (about 32 px, 4 cm) from the top fitting at x 1110, y 70 and the near lower one at x 1065, y 890 to the engine at x 680, y 345 and x 600, y 490. The far lower fitting isn't seen: mirrored, 0.35 m either side (estimated). Integral pin ends and shoulders estimated from the protruding stud on the upper lug at x 1045–1175. Both lower pins are part of their omitted fittings on the installed engine.",
+        "segments": 18,
+        "profile": [
+          [
+            0,
+            -0.014
+          ],
+          [
+            0.014,
+            -0.014
+          ],
+          [
+            0.016,
+            -0.012
+          ],
+          [
+            0.016,
+            -0.005
+          ],
+          [
+            0.027,
+            -0.005
+          ],
+          [
+            0.027,
+            0
+          ],
+          [
+            0.035,
+            0
+          ],
+          [
+            0.04,
+            0.005
+          ],
+          [
+            0.04,
+            0.095
+          ],
+          [
+            0.035,
+            0.1
+          ],
+          [
+            0.028,
+            0.1
+          ],
+          [
+            0.028,
+            0.105
+          ],
+          [
+            0.016,
+            0.105
+          ],
+          [
+            0.016,
+            0.112
+          ],
+          [
+            0.014,
+            0.114
+          ],
+          [
+            0,
+            0.114
+          ]
+        ]
       },
       {
-        "kind": "pump",
+        "kind": "lathe",
         "name": "fitting_r",
-        "diameter": 0.08,
-        "length": 0.1,
         "at": [
           -0.461,
           -0.4,
@@ -1166,7 +1350,74 @@
           0
         ],
         "material": "xlr_truss",
-        "source": "jenkins_sp2007 p.200: \"The engine-mount truss attached to the fuselage at three fittings\"; photo_usaf, scaled by the exit ring (nasm_xlr99's 40 1/4 in = 790 px, so 1.294 mm/px; axis at y 534, exit plane at x 1540; +x up in the photo, z along the axis, -y towards the camera); estimated: the olive tubes (about 32 px, 4 cm) from the top fitting at x 1110, y 70 and the near lower one at x 1065, y 890 to the engine at x 680, y 345 and x 600, y 490. The far lower fitting isn't seen: mirrored, 0.35 m either side (estimated)."
+        "source": "jenkins_sp2007 p.200: \"The engine-mount truss attached to the fuselage at three fittings\"; photo_usaf, scaled by the exit ring (nasm_xlr99's 40 1/4 in = 790 px, so 1.294 mm/px; axis at y 534, exit plane at x 1540; +x up in the photo, z along the axis, -y towards the camera); estimated: the olive tubes (about 32 px, 4 cm) from the top fitting at x 1110, y 70 and the near lower one at x 1065, y 890 to the engine at x 680, y 345 and x 600, y 490. The far lower fitting isn't seen: mirrored, 0.35 m either side (estimated). Integral pin ends and shoulders estimated from the protruding stud on the upper lug at x 1045–1175. Both lower pins are part of their omitted fittings on the installed engine.",
+        "segments": 18,
+        "profile": [
+          [
+            0,
+            -0.014
+          ],
+          [
+            0.014,
+            -0.014
+          ],
+          [
+            0.016,
+            -0.012
+          ],
+          [
+            0.016,
+            -0.005
+          ],
+          [
+            0.027,
+            -0.005
+          ],
+          [
+            0.027,
+            0
+          ],
+          [
+            0.035,
+            0
+          ],
+          [
+            0.04,
+            0.005
+          ],
+          [
+            0.04,
+            0.095
+          ],
+          [
+            0.035,
+            0.1
+          ],
+          [
+            0.028,
+            0.1
+          ],
+          [
+            0.028,
+            0.105
+          ],
+          [
+            0.016,
+            0.105
+          ],
+          [
+            0.016,
+            0.112
+          ],
+          [
+            0.014,
+            0.114
+          ],
+          [
+            0,
+            0.114
+          ]
+        ]
       },
       {
         "kind": "pipe",
@@ -1762,7 +2013,19 @@
           0.865
         ],
         "material": "xlr_box",
-        "source": "photo_nasm, scaled by the exit ring (808 px tall = 1.0224 m, so 1.265 mm/px; axis at y 600, exit plane at x 150; +x up in the photo, z along the axis, camera on the +y side): x 790-905, y 200-270 (z 0.81-0.955, x 0.42-0.51), and photo_usaf: x 830-940, y 165-235 (z 0.78-0.92, x 0.39-0.48), seen from both sides so on the centre plane; averaged; its depth estimated"
+        "source": "photo_nasm, scaled by the exit ring (808 px tall = 1.0224 m, so 1.265 mm/px; axis at y 600, exit plane at x 150; +x up in the photo, z along the axis, camera on the +y side): x 790-905, y 200-270 (z 0.81-0.955, x 0.42-0.51), and photo_usaf: x 830-940, y 165-235 (z 0.78-0.92, x 0.39-0.48), seen from both sides so on the centre plane; averaged; its depth estimated",
+        "texture": {
+          "kind": "mottle",
+          "blob": [
+            0.021,
+            0.025
+          ],
+          "repeat": [
+            0.14,
+            0.14
+          ],
+          "spread": 0.065
+        }
       },
       {
         "kind": "pipe",
@@ -3361,6 +3624,986 @@
         "source": [
           "jenkins_sp2007 p.199: \"Regulating the amount of hydrogen peroxide that was decomposed to drive the turbopump provided the throttle control\"; estimated: the peroxide feed from the foil-wrapped block (photo_nasm) to the gas generator"
         ]
+      },
+      {
+        "kind": "box",
+        "name": "upper_cover_seal",
+        "at": [
+          0.296,
+          -0.311,
+          1.03
+        ],
+        "size": [
+          0.097,
+          0.003,
+          0.12
+        ],
+        "material": "xlr_dark",
+        "source": "photo_usaf, faces of the paired control boxes at x 750–955 and y 312–360. Estimated shadow seam below the plate."
+      },
+      {
+        "kind": "box",
+        "name": "upper_cover",
+        "at": [
+          0.296,
+          -0.315,
+          1.03
+        ],
+        "size": [
+          0.099,
+          0.006,
+          0.122
+        ],
+        "material": "xlr_metal",
+        "source": "photo_usaf, faces of the paired control boxes at x 750–955 and y 312–360. Slightly raised cover, thickness estimated from the visible lip."
+      },
+      {
+        "kind": "bolts",
+        "name": "upper_cover_screws",
+        "at": [
+          0.296,
+          -0.318,
+          1.03
+        ],
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "radius": 0.0565,
+        "start_deg": 45,
+        "count": 4,
+        "diameter": 0.007,
+        "length": 0.0025,
+        "material": "xlr_dark",
+        "source": "photo_usaf, faces of the paired control boxes at x 750–955 and y 312–360. Four small dark fasteners on each face. Diameter and spacing estimated."
+      },
+      {
+        "kind": "box",
+        "name": "control_tag",
+        "at": [
+          0.296,
+          -0.319,
+          1.03
+        ],
+        "size": [
+          0.046,
+          0.002,
+          0.065
+        ],
+        "material": "xlr_ring",
+        "source": "photo_usaf, faces of the paired control boxes at x 750–955 and y 312–360. The dark rectangular data plate. The characters are illegible so none are invented."
+      },
+      {
+        "kind": "box",
+        "name": "control_tag_inset",
+        "at": [
+          0.296,
+          -0.3205,
+          1.011
+        ],
+        "size": [
+          0.038,
+          0.001,
+          0.021
+        ],
+        "material": "xlr_duct",
+        "source": "photo_usaf, faces of the paired control boxes at x 750–955 and y 312–360. Pale inset at one end of the dark plate. Size estimated."
+      },
+      {
+        "kind": "lathe",
+        "name": "upper_socket_0",
+        "at": [
+          0.246,
+          -0.274,
+          1.0
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            0.014,
+            0
+          ],
+          [
+            0.014,
+            0.004
+          ],
+          [
+            0.012,
+            0.005
+          ],
+          [
+            0.012,
+            0.015
+          ],
+          [
+            0.011,
+            0.016
+          ],
+          [
+            0.011,
+            0.024
+          ],
+          [
+            0.01,
+            0.026
+          ],
+          [
+            0.006,
+            0.026
+          ],
+          [
+            0.006,
+            0.022
+          ],
+          [
+            0,
+            0.022
+          ]
+        ],
+        "segments": 14,
+        "smooth": true,
+        "material": "xlr_coupler",
+        "source": "photo_usaf, three connection points under each equipment box at x 775–935, y 365–410. Turned coupling with a recessed end. Diameter and inset estimated."
+      },
+      {
+        "kind": "lathe",
+        "name": "upper_socket_0_nut",
+        "at": [
+          0.241,
+          -0.274,
+          1.0
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            0.014,
+            0
+          ],
+          [
+            0.014,
+            0.006
+          ],
+          [
+            0,
+            0.006
+          ]
+        ],
+        "segments": 6,
+        "smooth": false,
+        "material": "xlr_metal",
+        "source": "photo_usaf, three connection points under each equipment box at x 775–935, y 365–410. Estimated hex nut."
+      },
+      {
+        "kind": "pipe",
+        "name": "upper_socket_0_lead",
+        "diameter": 0.006,
+        "points": [
+          [
+            0.224,
+            -0.274,
+            1.0
+          ],
+          [
+            0.188,
+            -0.274,
+            1.0
+          ],
+          [
+            0.145,
+            -0.255,
+            1.07
+          ],
+          [
+            0.128,
+            -0.21,
+            1.17
+          ],
+          [
+            0.15,
+            -0.094,
+            1.23
+          ]
+        ],
+        "segments": 8,
+        "bend_radius": 0.021,
+        "material": "xlr_metal",
+        "source": "photo_usaf, three connection points under each equipment box at x 775–935, y 365–410. Thin wire disappearing behind the bracket. The path to the body is estimated, no function implied."
+      },
+      {
+        "kind": "lathe",
+        "name": "upper_socket_1",
+        "at": [
+          0.246,
+          -0.274,
+          1.03
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            0.014,
+            0
+          ],
+          [
+            0.014,
+            0.004
+          ],
+          [
+            0.012,
+            0.005
+          ],
+          [
+            0.012,
+            0.015
+          ],
+          [
+            0.011,
+            0.016
+          ],
+          [
+            0.011,
+            0.024
+          ],
+          [
+            0.01,
+            0.026
+          ],
+          [
+            0.006,
+            0.026
+          ],
+          [
+            0.006,
+            0.022
+          ],
+          [
+            0,
+            0.022
+          ]
+        ],
+        "segments": 14,
+        "smooth": true,
+        "material": "xlr_coupler",
+        "source": "photo_usaf, three connection points under each equipment box at x 775–935, y 365–410. Turned coupling with a recessed end. Diameter and inset estimated."
+      },
+      {
+        "kind": "lathe",
+        "name": "upper_socket_1_nut",
+        "at": [
+          0.241,
+          -0.274,
+          1.03
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            0.014,
+            0
+          ],
+          [
+            0.014,
+            0.006
+          ],
+          [
+            0,
+            0.006
+          ]
+        ],
+        "segments": 6,
+        "smooth": false,
+        "material": "xlr_metal",
+        "source": "photo_usaf, three connection points under each equipment box at x 775–935, y 365–410. Estimated hex nut."
+      },
+      {
+        "kind": "lathe",
+        "name": "upper_socket_1_boot",
+        "at": [
+          0.225,
+          -0.274,
+          1.03
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            0.012,
+            0
+          ],
+          [
+            0.013,
+            0.004
+          ],
+          [
+            0.013,
+            0.021
+          ],
+          [
+            0.01,
+            0.026
+          ],
+          [
+            0.005,
+            0.029
+          ],
+          [
+            0,
+            0.029
+          ]
+        ],
+        "segments": 14,
+        "smooth": true,
+        "material": "xlr_red",
+        "source": "photo_usaf, three connection points under each equipment box at x 775–935, y 365–410. The central red boot projects below the other fittings. Length estimated."
+      },
+      {
+        "kind": "lathe",
+        "name": "upper_socket_2",
+        "at": [
+          0.246,
+          -0.274,
+          1.06
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            0.014,
+            0
+          ],
+          [
+            0.014,
+            0.004
+          ],
+          [
+            0.012,
+            0.005
+          ],
+          [
+            0.012,
+            0.015
+          ],
+          [
+            0.011,
+            0.016
+          ],
+          [
+            0.011,
+            0.024
+          ],
+          [
+            0.01,
+            0.026
+          ],
+          [
+            0.006,
+            0.026
+          ],
+          [
+            0.006,
+            0.022
+          ],
+          [
+            0,
+            0.022
+          ]
+        ],
+        "segments": 14,
+        "smooth": true,
+        "material": "xlr_coupler",
+        "source": "photo_usaf, three connection points under each equipment box at x 775–935, y 365–410. Turned coupling with a recessed end. Diameter and inset estimated."
+      },
+      {
+        "kind": "lathe",
+        "name": "upper_socket_2_nut",
+        "at": [
+          0.241,
+          -0.274,
+          1.06
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            0.014,
+            0
+          ],
+          [
+            0.014,
+            0.006
+          ],
+          [
+            0,
+            0.006
+          ]
+        ],
+        "segments": 6,
+        "smooth": false,
+        "material": "xlr_metal",
+        "source": "photo_usaf, three connection points under each equipment box at x 775–935, y 365–410. Estimated hex nut."
+      },
+      {
+        "kind": "box",
+        "name": "lower_cover_seal",
+        "at": [
+          0.296,
+          -0.311,
+          0.905
+        ],
+        "size": [
+          0.097,
+          0.003,
+          0.12
+        ],
+        "material": "xlr_dark",
+        "source": "photo_usaf, faces of the paired control boxes at x 750–955 and y 312–360. Estimated shadow seam below the plate."
+      },
+      {
+        "kind": "box",
+        "name": "lower_cover",
+        "at": [
+          0.296,
+          -0.315,
+          0.905
+        ],
+        "size": [
+          0.099,
+          0.006,
+          0.122
+        ],
+        "material": "xlr_box",
+        "source": "photo_usaf, faces of the paired control boxes at x 750–955 and y 312–360. Slightly raised cover, thickness estimated from the visible lip."
+      },
+      {
+        "kind": "bolts",
+        "name": "lower_cover_screws",
+        "at": [
+          0.296,
+          -0.318,
+          0.905
+        ],
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "radius": 0.0565,
+        "start_deg": 45,
+        "count": 4,
+        "diameter": 0.007,
+        "length": 0.0025,
+        "material": "xlr_dark",
+        "source": "photo_usaf, faces of the paired control boxes at x 750–955 and y 312–360. Four small dark fasteners on each face. Diameter and spacing estimated."
+      },
+      {
+        "kind": "lathe",
+        "name": "lower_socket_0",
+        "at": [
+          0.246,
+          -0.274,
+          0.875
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            0.014,
+            0
+          ],
+          [
+            0.014,
+            0.004
+          ],
+          [
+            0.012,
+            0.005
+          ],
+          [
+            0.012,
+            0.015
+          ],
+          [
+            0.011,
+            0.016
+          ],
+          [
+            0.011,
+            0.024
+          ],
+          [
+            0.01,
+            0.026
+          ],
+          [
+            0.006,
+            0.026
+          ],
+          [
+            0.006,
+            0.022
+          ],
+          [
+            0,
+            0.022
+          ]
+        ],
+        "segments": 14,
+        "smooth": true,
+        "material": "xlr_coupler",
+        "source": "photo_usaf, three connection points under each equipment box at x 775–935, y 365–410. Turned coupling with a recessed end. Diameter and inset estimated."
+      },
+      {
+        "kind": "lathe",
+        "name": "lower_socket_0_nut",
+        "at": [
+          0.241,
+          -0.274,
+          0.875
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            0.014,
+            0
+          ],
+          [
+            0.014,
+            0.006
+          ],
+          [
+            0,
+            0.006
+          ]
+        ],
+        "segments": 6,
+        "smooth": false,
+        "material": "xlr_metal",
+        "source": "photo_usaf, three connection points under each equipment box at x 775–935, y 365–410. Estimated hex nut."
+      },
+      {
+        "kind": "lathe",
+        "name": "lower_socket_1",
+        "at": [
+          0.246,
+          -0.274,
+          0.905
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            0.014,
+            0
+          ],
+          [
+            0.014,
+            0.004
+          ],
+          [
+            0.012,
+            0.005
+          ],
+          [
+            0.012,
+            0.015
+          ],
+          [
+            0.011,
+            0.016
+          ],
+          [
+            0.011,
+            0.024
+          ],
+          [
+            0.01,
+            0.026
+          ],
+          [
+            0.006,
+            0.026
+          ],
+          [
+            0.006,
+            0.022
+          ],
+          [
+            0,
+            0.022
+          ]
+        ],
+        "segments": 14,
+        "smooth": true,
+        "material": "xlr_coupler",
+        "source": "photo_usaf, three connection points under each equipment box at x 775–935, y 365–410. Turned coupling with a recessed end. Diameter and inset estimated."
+      },
+      {
+        "kind": "lathe",
+        "name": "lower_socket_1_nut",
+        "at": [
+          0.241,
+          -0.274,
+          0.905
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            0.014,
+            0
+          ],
+          [
+            0.014,
+            0.006
+          ],
+          [
+            0,
+            0.006
+          ]
+        ],
+        "segments": 6,
+        "smooth": false,
+        "material": "xlr_metal",
+        "source": "photo_usaf, three connection points under each equipment box at x 775–935, y 365–410. Estimated hex nut."
+      },
+      {
+        "kind": "lathe",
+        "name": "lower_socket_1_boot",
+        "at": [
+          0.225,
+          -0.274,
+          0.905
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            0.012,
+            0
+          ],
+          [
+            0.013,
+            0.004
+          ],
+          [
+            0.013,
+            0.021
+          ],
+          [
+            0.01,
+            0.026
+          ],
+          [
+            0.005,
+            0.029
+          ],
+          [
+            0,
+            0.029
+          ]
+        ],
+        "segments": 14,
+        "smooth": true,
+        "material": "xlr_red",
+        "source": "photo_usaf, three connection points under each equipment box at x 775–935, y 365–410. The central red boot projects below the other fittings. Length estimated."
+      },
+      {
+        "kind": "lathe",
+        "name": "lower_socket_2",
+        "at": [
+          0.246,
+          -0.274,
+          0.935
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            0.014,
+            0
+          ],
+          [
+            0.014,
+            0.004
+          ],
+          [
+            0.012,
+            0.005
+          ],
+          [
+            0.012,
+            0.015
+          ],
+          [
+            0.011,
+            0.016
+          ],
+          [
+            0.011,
+            0.024
+          ],
+          [
+            0.01,
+            0.026
+          ],
+          [
+            0.006,
+            0.026
+          ],
+          [
+            0.006,
+            0.022
+          ],
+          [
+            0,
+            0.022
+          ]
+        ],
+        "segments": 14,
+        "smooth": true,
+        "material": "xlr_coupler",
+        "source": "photo_usaf, three connection points under each equipment box at x 775–935, y 365–410. Turned coupling with a recessed end. Diameter and inset estimated."
+      },
+      {
+        "kind": "lathe",
+        "name": "lower_socket_2_nut",
+        "at": [
+          0.241,
+          -0.274,
+          0.935
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            0.014,
+            0
+          ],
+          [
+            0.014,
+            0.006
+          ],
+          [
+            0,
+            0.006
+          ]
+        ],
+        "segments": 6,
+        "smooth": false,
+        "material": "xlr_metal",
+        "source": "photo_usaf, three connection points under each equipment box at x 775–935, y 365–410. Estimated hex nut."
+      },
+      {
+        "kind": "pipe",
+        "name": "lower_socket_2_lead",
+        "diameter": 0.006,
+        "points": [
+          [
+            0.224,
+            -0.274,
+            0.935
+          ],
+          [
+            0.174,
+            -0.274,
+            0.935
+          ],
+          [
+            0.114,
+            -0.24,
+            0.875
+          ],
+          [
+            0.061,
+            -0.194,
+            0.846
+          ],
+          [
+            0.047,
+            -0.08,
+            0.86
+          ]
+        ],
+        "segments": 8,
+        "bend_radius": 0.021,
+        "material": "xlr_metal",
+        "source": "photo_usaf, three connection points under each equipment box at x 775–935, y 365–410. Thin wire disappearing behind the bracket. The path to the body is estimated, no function implied."
+      },
+      {
+        "kind": "box",
+        "name": "top_box_plate_0",
+        "size": [
+          0.088,
+          0.005,
+          0.142
+        ],
+        "at": [
+          0.447,
+          -0.067,
+          0.865
+        ],
+        "material": "xlr_metal",
+        "source": "photo_usaf, smaller grey housing x 830–940 above the two control boxes. Raised end plates and their fastener spacing are estimated."
+      },
+      {
+        "kind": "bolts",
+        "name": "top_box_studs_0",
+        "at": [
+          0.447,
+          -0.0695,
+          0.865
+        ],
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "radius": 0.047,
+        "start_deg": 45,
+        "count": 4,
+        "diameter": 0.008,
+        "length": 0.003,
+        "material": "xlr_ring",
+        "source": "photo_usaf, smaller grey housing x 830–940 above the two control boxes. Raised end plates and their fastener spacing are estimated."
+      },
+      {
+        "kind": "box",
+        "name": "top_box_plate_1",
+        "size": [
+          0.088,
+          0.005,
+          0.142
+        ],
+        "at": [
+          0.447,
+          0.067,
+          0.865
+        ],
+        "material": "xlr_metal",
+        "source": "photo_usaf, smaller grey housing x 830–940 above the two control boxes. Raised end plates and their fastener spacing are estimated."
+      },
+      {
+        "kind": "bolts",
+        "name": "top_box_studs_1",
+        "at": [
+          0.447,
+          0.0695,
+          0.865
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "radius": 0.047,
+        "start_deg": 45,
+        "count": 4,
+        "diameter": 0.008,
+        "length": 0.003,
+        "material": "xlr_ring",
+        "source": "photo_usaf, smaller grey housing x 830–940 above the two control boxes. Raised end plates and their fastener spacing are estimated."
       }
     ],
     "materials": {
@@ -3377,14 +4620,14 @@
       "target": [
         0,
         0,
-        0.1
+        0.07
       ],
       "look": [
-        0.2,
-        1,
-        -0.6
+        0.12,
+        0.18,
+        1
       ],
-      "radius": 0.7
+      "radius": 0.57
     },
     {
       "name": "powerhead",
@@ -3403,16 +4646,16 @@
     {
       "name": "truss",
       "target": [
-        0.1,
+        0.49,
         0,
-        0.9
+        0.625
       ],
       "look": [
-        -0.5,
+        -0.54,
         1,
-        0.1
+        0.12
       ],
-      "radius": 0.9
+      "radius": 0.31
     },
     {
       "name": "far side",
@@ -3431,16 +4674,30 @@
     {
       "name": "duct side",
       "target": [
-        0.1,
-        0.2,
-        1.0
+        0,
+        0.18,
+        1.35
       ],
       "look": [
-        0,
-        1,
-        0.05
+        0.46,
+        -1,
+        0.15
       ],
-      "radius": 1.2
+      "radius": 0.58
+    },
+    {
+      "name": "control box connectors",
+      "target": [
+        0.255,
+        -0.252,
+        0.97
+      ],
+      "look": [
+        0.87,
+        1,
+        -0.24
+      ],
+      "radius": 0.205
     }
   ]
 }
