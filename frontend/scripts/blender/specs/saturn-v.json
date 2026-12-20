@@ -1,7 +1,17 @@
 {
   "title": "Apollo 11 · Saturn V (SA-506)",
   "logos": ["nasa", "rocketdyne"],
-  "viewer": {"explore": false},
+  "viewer": {
+    "focus": [
+      {"part":"sic","label":"S-IC · first stage"},
+      {"part":"sii_interstage","label":"S-IC / S-II interstage"},
+      {"part":"sii","label":"S-II · second stage"},
+      {"part":"sivb","label":"S-IVB · third stage and instrument unit"},
+      {"part":"sla","label":"Spacecraft–lunar module adapter"},
+      {"part":"csm","label":"Command and service modules"},
+      {"part":"les","label":"Launch escape system"}
+    ]
+  },
   "engines": ["f1"],
   "note": "The complete Apollo 11 stack at Pad 39A, with dry paint visible before propellant loading. Dimensions are in metres. The Blender +Z axis (GLB +Y) runs through the center engine, from its nozzle lip to the escape tower. +X faces Position I and +Y faces Position II (the umbilical tower).",
   "sources": [

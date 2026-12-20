@@ -140,6 +140,14 @@ function useParts(scene: THREE.Object3D, probe: string) {
       offsets.clear();
       offsets.set("Ascent stage", new THREE.Vector3(0, 3.8, 0));
     }
+    if (probe === "saturn-v") {
+      // Exploded display spacing in metres along the thrust axis. Clear both
+      // sets of J-2 bells. Keep the Apollo stack on S-IVB and the taper on S-II.
+      offsets.clear();
+      offsets.set("sii_interstage", new THREE.Vector3(0, 4, 0));
+      offsets.set("sii", new THREE.Vector3(0, 15, 0));
+      for (const group of ["sivb", "sla", "csm", "les"]) offsets.set(group, new THREE.Vector3(0, 27, 0));
+    }
     // Units, and each unit's offset in its parent's frame, less what it inherits from an
     // ancestor unit that moves too.
     const units: Unit[] = [];
@@ -678,7 +686,7 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
   const [detached, setDetached] = useState(false);
   const huygens = probe === "cassini" && shot === "Huygens";
   const opening = presentation(probe);
-  const eagle = probe === "eagle";
+  const staged = probe === "eagle" || probe === "saturn-v";
   const [exploded, setExploded] = useState(false);
   const [inside, setInside] = useState(initialInside);
   const [innerFocus, setInnerFocus] = useState<string | null>(null);
@@ -789,7 +797,7 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
               }
               setExploded(!exploded);
             }}>
-            {eagle ? (exploded ? "Join stages" : "Separate stages") : (exploded ? "Assemble" : "Explode")}
+            {staged ? (exploded ? "Join stages" : "Separate stages") : (exploded ? "Assemble" : "Explode")}
           </button>
         )}
         {internalUrl && (

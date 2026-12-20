@@ -529,7 +529,7 @@
   }
  },
  "saturn-v": {
-  "approved": "2026-12-20 00:37",
+  "approved": "2026-12-20 01:06",
   "inputs": {
    "blender.json": "7bbc071b6e396ec4",
    "build.py": "0a12b6dc0f17d4e0",
@@ -559,7 +559,7 @@
    "refs/saturn-v/KSC-69P-397.jpg": "9a0bddd7be3a064d",
    "refs/saturn-v/S69-39961.jpg": "5c29e1d36f6e2ef1",
    "specs/f1.json": "f538314f7d6f8184",
-   "specs/saturn-v.json": "5ec0f1184783f2bd"
+   "specs/saturn-v.json": "ac885290fd9a4486"
   }
  },
  "starship": {
