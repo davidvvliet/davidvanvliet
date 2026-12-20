@@ -1,7 +1,8 @@
-# SpaceX Raptor 3 Vacuum, Starship V3's vacuum engine: built by lib/engines.py from the spec's
-# "engine" block (every number sourced there).
-from lib import engines
+# The vacuum variant uses the SN1 upper assembly as an explicit estimate.
+from lib import includes, parts
+from probes.raptor3 import detailed_engine
+
 
 def build(spec):
-    with engines.parts.assembly("raptor3vac", core=True):
-        engines.build(spec["engine"], "raptor3vac", lod="full")
+    with parts.assembly("raptor3vac", core=True):
+        detailed_engine(spec["engine"], includes.spec(spec, "raptor3"), "raptor3vac")

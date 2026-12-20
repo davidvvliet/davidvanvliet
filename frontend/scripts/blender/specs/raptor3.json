@@ -1403,30 +1403,30 @@
     {
       "name": "powerhead",
       "target": [
-        0.15,
-        -0.05,
-        2.3
+        0.185,
+        0,
+        2.396
       ],
       "look": [
         -0.15,
         1,
         -0.35
       ],
-      "radius": 0.55
+      "radius": 0.65
     },
     {
       "name": "pump and S-pipe",
       "target": [
-        0.45,
-        0.0,
-        2.0
+        0.386,
+        0.024,
+        1.97
       ],
       "look": [
         -1,
-        0.25,
-        -0.2
+        -0.1,
+        -0.13
       ],
-      "radius": 0.6
+      "radius": 0.63
     },
     {
       "name": "rings and neck",
@@ -1478,11 +1478,11 @@
         0.1
       ],
       "look": [
-        -0.3,
-        1,
-        0.6
+        -0.18,
+        0.23,
+        1
       ],
-      "radius": 0.9
+      "radius": 0.77
     }
   ],
   "decals": [
@@ -1535,5 +1535,1399 @@
     "raptor3_serial": {
       "on": "raptor3_nozzle"
     }
+  },
+  "inspection": {
+    "source": [
+      "photo_cmp, estimated at 1.696 mm/px from the 767 px comparison nozzle. All positions below in metres in the same SN1 frame as engine.parts. Thin seams, edge radii, fasteners and finish settings are visual approximations.",
+      "photo_sn1, fitted using 10 landmarks including the 1.321 m bell, gimbal axis and serial. Estimated projected scale 350 px/m. The casting depths, valve plumbing behind the outlet, and the unseen side of the pump are inferred."
+    ],
+    "note": "Full detail only. The installed versions share the envelope and simplify the castings and fittings.",
+    "powerhead": [
+      [
+        0.284,
+        0
+      ],
+      [
+        0.3,
+        0.004
+      ],
+      [
+        0.309,
+        0.011
+      ],
+      [
+        0.31,
+        0.019
+      ],
+      [
+        0.31,
+        0.03
+      ],
+      [
+        0.305,
+        0.033
+      ],
+      [
+        0.305,
+        0.068
+      ],
+      [
+        0.31,
+        0.071
+      ],
+      [
+        0.31,
+        0.079
+      ],
+      [
+        0.305,
+        0.083
+      ],
+      [
+        0.305,
+        0.113
+      ],
+      [
+        0.31,
+        0.116
+      ],
+      [
+        0.31,
+        0.126
+      ],
+      [
+        0.306,
+        0.132
+      ],
+      [
+        0.27,
+        0.138
+      ],
+      [
+        0.27,
+        0.154
+      ],
+      [
+        0.266,
+        0.162
+      ],
+      [
+        0.237,
+        0.162
+      ],
+      [
+        0.237,
+        0.225
+      ],
+      [
+        0.165,
+        0.225
+      ],
+      [
+        0.165,
+        0.29
+      ],
+      [
+        0.191,
+        0.307
+      ],
+      [
+        0.196,
+        0.318
+      ],
+      [
+        0.196,
+        0.62
+      ],
+      [
+        0.192,
+        0.637
+      ],
+      [
+        0.192,
+        0.69
+      ],
+      [
+        0.216,
+        0.69
+      ]
+    ],
+    "powerhead_note": "Three lips on the dark casting at comparison y 924, 955, 983. The port drum spans x 2840–3085. Narrow lips on the stepped flange are estimated.",
+    "volute": {
+      "inner_diameter": 0.15,
+      "tube_diameter": 0.144,
+      "end_diameter": 0.055,
+      "z": 0,
+      "source": "photo_sn1, casting wrapping below the turbopump cap at x 1030–1150, y 343–396. The thick outlet is about 50 px across. Its taper and hidden end are estimated."
+    },
+    "bevel": 0.006,
+    "turning": [
+      "top_flange",
+      "gimbal_cap",
+      "turbopump",
+      "turbopump_housing",
+      "valve"
+    ],
+    "profiles": {
+      "gimbal_cap": [
+        [
+          0,
+          0
+        ],
+        [
+          0.116,
+          0
+        ],
+        [
+          0.127,
+          0.013
+        ],
+        [
+          0.133,
+          0.048
+        ],
+        [
+          0.136,
+          0.061
+        ],
+        [
+          0.136,
+          0.095
+        ],
+        [
+          0.132,
+          0.1
+        ],
+        [
+          0.122,
+          0.101
+        ],
+        [
+          0.122,
+          0.166
+        ],
+        [
+          0.119,
+          0.174
+        ],
+        [
+          0.115,
+          0.179
+        ],
+        [
+          0.11,
+          0.18
+        ],
+        [
+          0.11,
+          0.23
+        ],
+        [
+          0.106,
+          0.237
+        ],
+        [
+          0.106,
+          0.294
+        ],
+        [
+          0.109,
+          0.297
+        ],
+        [
+          0.109,
+          0.303
+        ],
+        [
+          0.104,
+          0.305
+        ],
+        [
+          0,
+          0.305
+        ]
+      ],
+      "top_flange": [
+        [
+          0,
+          0
+        ],
+        [
+          0.205,
+          0
+        ],
+        [
+          0.216,
+          0.005
+        ],
+        [
+          0.216,
+          0.028
+        ],
+        [
+          0.213,
+          0.032
+        ],
+        [
+          0.192,
+          0.033
+        ],
+        [
+          0.188,
+          0.04
+        ],
+        [
+          0.178,
+          0.045
+        ],
+        [
+          0,
+          0.045
+        ]
+      ],
+      "turbopump_housing": [
+        [
+          0,
+          0
+        ],
+        [
+          0.15,
+          0
+        ],
+        [
+          0.18,
+          0.006
+        ],
+        [
+          0.188,
+          0.014
+        ],
+        [
+          0.215,
+          0.016
+        ],
+        [
+          0.22,
+          0.02
+        ],
+        [
+          0.22,
+          0.03
+        ],
+        [
+          0.216,
+          0.035
+        ],
+        [
+          0.216,
+          0.068
+        ],
+        [
+          0.22,
+          0.071
+        ],
+        [
+          0.22,
+          0.079
+        ],
+        [
+          0.216,
+          0.083
+        ],
+        [
+          0.216,
+          0.113
+        ],
+        [
+          0.22,
+          0.116
+        ],
+        [
+          0.22,
+          0.126
+        ],
+        [
+          0.214,
+          0.13
+        ],
+        [
+          0.152,
+          0.14
+        ],
+        [
+          0.114,
+          0.144
+        ],
+        [
+          0.114,
+          0.16
+        ],
+        [
+          0,
+          0.16
+        ]
+      ],
+      "turbopump": [
+        [
+          0,
+          0
+        ],
+        [
+          0.109,
+          0
+        ],
+        [
+          0.115,
+          0.008
+        ],
+        [
+          0.115,
+          0.027
+        ],
+        [
+          0.099,
+          0.032
+        ],
+        [
+          0.105,
+          0.156
+        ],
+        [
+          0.119,
+          0.185
+        ],
+        [
+          0.15,
+          0.199
+        ],
+        [
+          0.167,
+          0.211
+        ],
+        [
+          0.173,
+          0.225
+        ],
+        [
+          0.173,
+          0.242
+        ],
+        [
+          0.165,
+          0.251
+        ],
+        [
+          0.133,
+          0.259
+        ],
+        [
+          0.091,
+          0.267
+        ],
+        [
+          0.088,
+          0.296
+        ],
+        [
+          0.084,
+          0.3
+        ],
+        [
+          0,
+          0.3
+        ]
+      ],
+      "ribbed_duct": [
+        [
+          0,
+          0
+        ],
+        [
+          0.079,
+          0
+        ],
+        [
+          0.093,
+          0.017
+        ],
+        [
+          0.1,
+          0.055
+        ],
+        [
+          0.101,
+          0.107
+        ],
+        [
+          0.102,
+          0.169
+        ],
+        [
+          0.098,
+          0.192
+        ],
+        [
+          0.099,
+          0.206
+        ],
+        [
+          0.105,
+          0.219
+        ],
+        [
+          0.12,
+          0.231
+        ],
+        [
+          0.122,
+          0.251
+        ],
+        [
+          0.121,
+          0.277
+        ],
+        [
+          0.109,
+          0.288
+        ],
+        [
+          0.103,
+          0.304
+        ],
+        [
+          0.102,
+          0.36
+        ],
+        [
+          0.108,
+          0.384
+        ],
+        [
+          0.118,
+          0.392
+        ],
+        [
+          0.123,
+          0.413
+        ],
+        [
+          0.121,
+          0.439
+        ],
+        [
+          0.115,
+          0.448
+        ],
+        [
+          0.114,
+          0.462
+        ],
+        [
+          0.127,
+          0.48
+        ],
+        [
+          0.135,
+          0.497
+        ],
+        [
+          0.138,
+          0.503
+        ],
+        [
+          0.14,
+          0.527
+        ],
+        [
+          0.163,
+          0.532
+        ],
+        [
+          0.165,
+          0.54
+        ],
+        [
+          0,
+          0.54
+        ]
+      ],
+      "valve": [
+        [
+          0,
+          0
+        ],
+        [
+          0.047,
+          0
+        ],
+        [
+          0.048,
+          0.038
+        ],
+        [
+          0.058,
+          0.04
+        ],
+        [
+          0.06,
+          0.044
+        ],
+        [
+          0.06,
+          0.056
+        ],
+        [
+          0.056,
+          0.059
+        ],
+        [
+          0.036,
+          0.059
+        ],
+        [
+          0.032,
+          0.056
+        ],
+        [
+          0.026,
+          0.057
+        ],
+        [
+          0.022,
+          0.06
+        ],
+        [
+          0,
+          0.06
+        ]
+      ]
+    },
+    "profile_note": "Comparison view x 2890–3040, y 395–575 for the stepped gimbal. The adjoining pump casing shares the disc ledges at y 924, 955 and 983. SN1 outlet plate x 1025–1140 at y 408. The double-waisted duct has raised rolls at y 493 and 549 and a smooth U-bend below the second roll. Small-radius transitions estimated.",
+    "paths": {
+      "s_pipe": [
+        [
+          0.595,
+          0.24,
+          2.17
+        ],
+        [
+          0.595,
+          0.067,
+          2.17
+        ],
+        [
+          0.567,
+          -0.201,
+          2.17
+        ],
+        [
+          0.548,
+          -0.341,
+          2.062
+        ],
+        [
+          0.495,
+          -0.365,
+          1.981
+        ],
+        [
+          0.314,
+          -0.359,
+          1.62
+        ],
+        [
+          0.249,
+          -0.34,
+          1.509
+        ],
+        [
+          0.197,
+          -0.307,
+          1.475
+        ],
+        [
+          0.093,
+          -0.194,
+          1.473
+        ]
+      ],
+      "sense_line": [
+        [
+          0.154,
+          -0.08,
+          2.49
+        ],
+        [
+          0.258,
+          -0.08,
+          2.49
+        ],
+        [
+          0.306,
+          -0.08,
+          2.442
+        ],
+        [
+          0.306,
+          -0.08,
+          2.242
+        ],
+        [
+          0.286,
+          -0.115,
+          2.232
+        ],
+        [
+          0.266,
+          -0.142,
+          2.227
+        ]
+      ],
+      "drain_right": [
+        [
+          0.483,
+          0.197,
+          1.56
+        ],
+        [
+          0.424,
+          0.033,
+          1.458
+        ],
+        [
+          0.361,
+          -0.011,
+          1.381
+        ],
+        [
+          0.361,
+          -0.011,
+          1.203
+        ]
+      ]
+    },
+    "path_note": "SN1 outlet and near-vertical run at x 855–865, y 420–585. Comparison x 3170–3290, y 657–797 for the bright return ending at the valve. The thin drain continues to the elbow in SN1 at x 1010–1050, y 580–720. End seating and bends estimated.",
+    "coat": {
+      "kind": "mottle",
+      "spread": 0.27,
+      "blob": [
+        0.06,
+        0.04
+      ],
+      "repeat": [
+        0.41,
+        0.36
+      ]
+    },
+    "finish_parts": [
+      "turbopump",
+      "turbopump_housing",
+      "ribbed_duct",
+      "valve_block",
+      "valve_block_lower",
+      "s_pipe"
+    ],
+    "pipe_parts": [
+      "ribbed_duct_elbow",
+      "s_pipe",
+      "sense_line",
+      "drain_left",
+      "drain_right",
+      "valve_line"
+    ],
+    "port_profile": [
+      [
+        0,
+        -0.012
+      ],
+      [
+        0.036,
+        -0.012
+      ],
+      [
+        0.037,
+        0.009
+      ],
+      [
+        0.043,
+        0.016
+      ],
+      [
+        0.048,
+        0.018
+      ],
+      [
+        0.048,
+        0.046
+      ],
+      [
+        0.045,
+        0.05
+      ],
+      [
+        0.024,
+        0.05
+      ],
+      [
+        0.022,
+        0.056
+      ],
+      [
+        0.018,
+        0.058
+      ],
+      [
+        0,
+        0.058
+      ]
+    ],
+    "port_note": "Comparison y 640–700 for the front-facing circular ports and central plug. The boss reaches into the rounded casing to seat the bolt circle. Based on the existing port diameters, with depth estimated.",
+    "parts": [
+      {
+        "kind": "lathe",
+        "name": "injector_collar",
+        "at": [
+          0,
+          0,
+          2.056
+        ],
+        "profile": [
+          [
+            0.222,
+            0
+          ],
+          [
+            0.276,
+            0
+          ],
+          [
+            0.276,
+            0.01
+          ],
+          [
+            0.265,
+            0.014
+          ],
+          [
+            0.22,
+            0.014
+          ]
+        ],
+        "material": "raptor_steel",
+        "segments": 32
+      },
+      {
+        "kind": "lathe",
+        "name": "injector_lip",
+        "at": [
+          0,
+          0,
+          2.531
+        ],
+        "profile": [
+          [
+            0.168,
+            0
+          ],
+          [
+            0.195,
+            0
+          ],
+          [
+            0.2,
+            0.004
+          ],
+          [
+            0.2,
+            0.047
+          ],
+          [
+            0.194,
+            0.059
+          ],
+          [
+            0.168,
+            0.059
+          ]
+        ],
+        "material": "raptor_steel",
+        "segments": 32
+      },
+      {
+        "kind": "lathe",
+        "name": "gimbal_upper_band",
+        "at": [
+          0,
+          0,
+          2.865
+        ],
+        "profile": [
+          [
+            0.107,
+            0
+          ],
+          [
+            0.113,
+            0.008
+          ],
+          [
+            0.113,
+            0.062
+          ],
+          [
+            0.109,
+            0.066
+          ],
+          [
+            0.104,
+            0.066
+          ]
+        ],
+        "material": "raptor_dark",
+        "segments": 32
+      },
+      {
+        "kind": "lathe",
+        "name": "gimbal_lower_band",
+        "at": [
+          0,
+          0,
+          2.696
+        ],
+        "profile": [
+          [
+            0.127,
+            0
+          ],
+          [
+            0.139,
+            0.002
+          ],
+          [
+            0.139,
+            0.033
+          ],
+          [
+            0.135,
+            0.036
+          ],
+          [
+            0.123,
+            0.036
+          ]
+        ],
+        "material": "raptor_dark",
+        "segments": 32
+      },
+      {
+        "kind": "lathe",
+        "name": "pump_cap_rim",
+        "at": [
+          0.45,
+          0.24,
+          2.06
+        ],
+        "profile": [
+          [
+            0.151,
+            0.233
+          ],
+          [
+            0.174,
+            0.233
+          ],
+          [
+            0.175,
+            0.245
+          ],
+          [
+            0.159,
+            0.257
+          ],
+          [
+            0.113,
+            0.264
+          ],
+          [
+            0.092,
+            0.268
+          ],
+          [
+            0.076,
+            0.267
+          ]
+        ],
+        "material": "raptor_steel",
+        "segments": 32
+      },
+      {
+        "kind": "lathe",
+        "name": "pump_inlet",
+        "at": [
+          0.45,
+          0.24,
+          2.317
+        ],
+        "profile": [
+          [
+            0.063,
+            0
+          ],
+          [
+            0.102,
+            0
+          ],
+          [
+            0.102,
+            0.016
+          ],
+          [
+            0.097,
+            0.022
+          ],
+          [
+            0.084,
+            0.022
+          ],
+          [
+            0.084,
+            0.036
+          ],
+          [
+            0.079,
+            0.042
+          ],
+          [
+            0.068,
+            0.042
+          ],
+          [
+            0.068,
+            0.015
+          ],
+          [
+            0,
+            0.015
+          ]
+        ],
+        "material": "raptor_steel",
+        "segments": 32
+      },
+      {
+        "kind": "lathe",
+        "name": "pump_collar",
+        "at": [
+          0.45,
+          0.24,
+          2.035
+        ],
+        "profile": [
+          [
+            0.11,
+            0
+          ],
+          [
+            0.132,
+            0
+          ],
+          [
+            0.132,
+            0.008
+          ],
+          [
+            0.122,
+            0.013
+          ],
+          [
+            0.114,
+            0.013
+          ]
+        ],
+        "material": "raptor_steel",
+        "segments": 32
+      },
+      {
+        "kind": "lathe",
+        "name": "duct_drain",
+        "at": [
+          0.549,
+          0.22,
+          1.423
+        ],
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            0.031,
+            0
+          ],
+          [
+            0.031,
+            0.026
+          ],
+          [
+            0.027,
+            0.03
+          ],
+          [
+            0,
+            0.03
+          ]
+        ],
+        "material": "raptor_dark",
+        "segments": 32,
+        "axis": [
+          1,
+          0,
+          -0.28
+        ]
+      },
+      {
+        "kind": "lathe",
+        "name": "duct_seam",
+        "at": [
+          0.48,
+          0.22,
+          1.552
+        ],
+        "profile": [
+          [
+            0.098,
+            0
+          ],
+          [
+            0.105,
+            0
+          ],
+          [
+            0.106,
+            0.007
+          ],
+          [
+            0.098,
+            0.011
+          ]
+        ],
+        "material": "raptor_dark",
+        "segments": 32
+      },
+      {
+        "kind": "lathe",
+        "name": "pump_outlet",
+        "at": [
+          0.595,
+          0.242,
+          2.17
+        ],
+        "profile": [
+          [
+            0,
+            0
+          ],
+          [
+            0.066,
+            0
+          ],
+          [
+            0.071,
+            0.034
+          ],
+          [
+            0.068,
+            0.088
+          ],
+          [
+            0.064,
+            0.105
+          ],
+          [
+            0,
+            0.105
+          ]
+        ],
+        "material": "raptor_dark",
+        "segments": 32,
+        "axis": [
+          0,
+          -1,
+          0
+        ]
+      },
+      {
+        "kind": "lathe",
+        "name": "outlet_union",
+        "at": [
+          0.595,
+          0.178,
+          2.17
+        ],
+        "profile": [
+          [
+            0.055,
+            0
+          ],
+          [
+            0.08,
+            0
+          ],
+          [
+            0.084,
+            0.006
+          ],
+          [
+            0.084,
+            0.04
+          ],
+          [
+            0.087,
+            0.045
+          ],
+          [
+            0.087,
+            0.053
+          ],
+          [
+            0.068,
+            0.055
+          ],
+          [
+            0.068,
+            0.08
+          ],
+          [
+            0.061,
+            0.094
+          ],
+          [
+            0.047,
+            0.094
+          ]
+        ],
+        "material": "raptor_steel",
+        "segments": 32,
+        "axis": [
+          0,
+          -1,
+          0
+        ]
+      },
+      {
+        "kind": "lathe",
+        "name": "outlet_band",
+        "at": [
+          0.595,
+          0.162,
+          2.17
+        ],
+        "profile": [
+          [
+            0.079,
+            0
+          ],
+          [
+            0.085,
+            0
+          ],
+          [
+            0.085,
+            0.005
+          ],
+          [
+            0.079,
+            0.005
+          ]
+        ],
+        "material": "raptor_dark",
+        "segments": 32,
+        "axis": [
+          0,
+          -1,
+          0
+        ]
+      },
+      {
+        "kind": "bolts",
+        "name": "disc_washers",
+        "count": 24,
+        "diameter": 0.047,
+        "length": 0.009,
+        "radius": 0.265,
+        "at": [
+          0,
+          0,
+          2.065
+        ],
+        "material": "raptor_steel",
+        "sides": 10
+      },
+      {
+        "kind": "bolts",
+        "name": "gimbal_nuts",
+        "count": 20,
+        "diameter": 0.025,
+        "length": 0.014,
+        "radius": 0.19,
+        "at": [
+          0,
+          0,
+          2.621
+        ],
+        "material": "raptor_dark",
+        "sides": 6
+      },
+      {
+        "kind": "bolts",
+        "name": "gimbal_washers",
+        "count": 20,
+        "diameter": 0.03,
+        "length": 0.006,
+        "radius": 0.19,
+        "at": [
+          0,
+          0,
+          2.62
+        ],
+        "material": "raptor_steel",
+        "sides": 10
+      },
+      {
+        "kind": "bolts",
+        "name": "pump_fasteners",
+        "count": 16,
+        "diameter": 0.015,
+        "length": 0.016,
+        "radius": 0.133,
+        "at": [
+          0.45,
+          0.24,
+          2.033
+        ],
+        "material": "raptor_steel"
+      },
+      {
+        "kind": "pipe",
+        "name": "valve_return",
+        "points": [
+          [
+            0.16,
+            -0.16,
+            2.133
+          ],
+          [
+            0.164,
+            -0.163,
+            1.936
+          ],
+          [
+            0.23,
+            -0.173,
+            1.852
+          ],
+          [
+            0.401,
+            0.138,
+            1.757
+          ],
+          [
+            0.458,
+            0.2,
+            1.69
+          ]
+        ],
+        "segments": 10,
+        "bend_radius": 0.055,
+        "diameter": 0.022,
+        "flanges": [
+          0.03,
+          0.965
+        ],
+        "flange_size": [
+          0.004,
+          0.006
+        ],
+        "material": "raptor_dark"
+      },
+      {
+        "kind": "pipe",
+        "name": "chamber_return",
+        "points": [
+          [
+            0.115,
+            0.139,
+            1.945
+          ],
+          [
+            0.153,
+            0.129,
+            1.762
+          ],
+          [
+            0.172,
+            0.116,
+            1.548
+          ],
+          [
+            0.163,
+            -0.12,
+            1.503
+          ]
+        ],
+        "segments": 10,
+        "bend_radius": 0.05,
+        "diameter": 0.017,
+        "material": "raptor_dark"
+      }
+    ],
+    "additional_note": "SN1 for the two narrow returns behind the S-pipe, x 935–1050, y 410–625. Their hidden endpoints are estimated. Collar bands follow the visible dark and bright steps at y 151–250. The pump rim, outlet flange and fasteners follow the casting at x 998–1155, y 298–435. Washer and nut heights are visual approximations based on the existing bolt pattern. The blue shipping closures are omitted.",
+    "joint_details": {
+      "sense_line": {
+        "flanges": [
+          0.05,
+          0.53,
+          0.9
+        ],
+        "flange_size": [
+          0.008,
+          0.012
+        ]
+      },
+      "s_pipe": {
+        "bend_radius": 0.132,
+        "flanges": [
+          0.11
+        ],
+        "flange_size": [
+          0.016,
+          0.006
+        ]
+      },
+      "volute_outlet_bolts": {
+        "at": [
+          0.595,
+          0.127,
+          2.17
+        ],
+        "axis": [
+          0,
+          -1,
+          0
+        ],
+        "length": 0.015,
+        "radius": 0.076
+      },
+      "valve_line": {
+        "flanges": [
+          0.18,
+          0.83
+        ],
+        "flange_size": [
+          0.005,
+          0.007
+        ]
+      }
+    },
+    "joint_note": "The bright clamp at the pump outlet, the unions at the ends of the thinner tubes and their widths are approximated from comparison x 3020–3400, y 635–880."
   }
 }

@@ -1422,16 +1422,16 @@
     {
       "name": "powerhead",
       "target": [
-        0.15,
-        -0.05,
-        4.101
+        0.185,
+        0,
+        4.197
       ],
       "look": [
         -0.15,
         1,
         -0.35
       ],
-      "radius": 0.6
+      "radius": 0.65
     },
     {
       "name": "bell",
@@ -1460,6 +1460,54 @@
         0.6
       ],
       "radius": 1.6
+    },
+    {
+      "name": "pump outlet",
+      "target": [
+        0.47,
+        0.07,
+        3.92
+      ],
+      "look": [
+        -1,
+        -0.1,
+        -0.13
+      ],
+      "radius": 0.47
+    },
+    {
+      "name": "top flange",
+      "target": [
+        0,
+        0,
+        4.42
+      ],
+      "look": [
+        0.35,
+        0.7,
+        -0.42
+      ],
+      "radius": 0.34
+    },
+    {
+      "name": "bore",
+      "target": [
+        0,
+        0,
+        0.4
+      ],
+      "look": [
+        0.12,
+        0.17,
+        1
+      ],
+      "radius": 1.35
     }
-  ]
+  ],
+  "includes": [
+    "raptor3"
+  ],
+  "inspection": {
+    "source": "raptor3_spec, use the full SN1 upper assembly above the longer, estimated vacuum bell. Translate the detail by the difference in nozzle lengths, as for the reduced installation. Vacuum-specific changes above the throat remain unverified."
+  }
 }
