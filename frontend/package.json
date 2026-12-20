@@ -11,6 +11,7 @@
     "model:dev": "python3 scripts/blender/run.py dev",
     "model:all": "python3 scripts/blender/run.py all",
     "model:new": "python3 scripts/blender/run.py new",
+    "model:preview": "python3 scripts/blender/run.py preview",
     "model:approve": "python3 scripts/blender/run.py approve",
     "model:ref": "python3 scripts/blender/run.py ref",
     "model:explode": "python3 scripts/blender/run.py explode",
@@ -37,6 +38,7 @@
     "zustand": "^5.0.11"
   },
   "devDependencies": {
+    "@gltf-transform/cli": "4.1.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

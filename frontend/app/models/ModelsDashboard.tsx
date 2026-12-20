@@ -15,6 +15,8 @@ type Build = {
   sheet?: string; glb?: string; glb_internal?: string; grid_m?: Record<string, number>; size_m?: number[];
   history?: string[]; baseline?: { diff: number; changed: boolean } | null; approved?: number;
   closeups?: string[];
+  details?: { reviewed: boolean; changed: string[] };
+  preview?: { at: number; bytes: number };
 };
 type Probe = {
   name: string; title: string; fixture: boolean; note: string | null;
@@ -873,8 +875,11 @@ export default function ModelsDashboard() {
     : shown === "close-ups" ? file(wt, `out/${probe.name}/closeups.png`, b?.started)
     : b?.sheet ? file(wt, `out/${probe.name}/sheet.png`, b.started) : null;
   const board = probe?.kind === "circuit";
-  const glbUrl = probe && b?.glb ? file(wt, board ? `circuit/${probe.name}/${b.glb}` : `out/${probe.name}/${probe.name}.glb`, b.started) : null;
-  const internalUrl = probe && !board && b?.glb_internal ? file(wt, `out/${probe.name}/internal.glb`, b.started) : undefined;
+  const [packed, setPacked] = useState(true);
+  const preview = packed && b?.preview && !board ? b.preview : null;
+  const glbUrl = probe && b?.glb ? file(wt, board ? `circuit/${probe.name}/${b.glb}` :
+    `out/${probe.name}/${preview ? "preview/" : ""}${probe.name}.glb`, preview?.at ?? b.started) : null;
+  const internalUrl = probe && !board && b?.glb_internal ? file(wt, `out/${probe.name}/${preview ? `preview/internal/${probe.name}.glb` : "internal.glb"}`, preview?.at ?? b.started) : undefined;
   const [focus, setFocus] = useState<string | null>(null); // a board's block, picked in its list or on the board
   useEffect(() => setFocus(null), [probe?.name]);
 
@@ -945,6 +950,12 @@ export default function ModelsDashboard() {
               ))}
             </span>
           ) : <span className={styles.dim} title={src.branch ? `branch ${src.branch}` : undefined}>from {src.label}{src.working ? " (changing)" : ""}</span>)}
+          {b?.preview && !board && (
+            <span className={styles.trees}>
+              <button aria-pressed={!packed} className={!packed ? styles.active : ""} onClick={() => setPacked(false)}>Raw</button>
+              <button aria-pressed={packed} className={packed ? styles.active : ""} onClick={() => setPacked(true)}>Web · {Math.round(b.preview.bytes / 1000)} KB</button>
+            </span>
+          )}
           {probe && !probe.fixture && !board && <Published p={probe.published} />}
           {anyRunning && !running && (
             <span className={styles.dim}>building {status?.current?.probe} in {status?.current?.label}</span>
@@ -984,6 +995,9 @@ export default function ModelsDashboard() {
                       <td>{c.ok ? "✓" : "✗"}</td><td>{c.name}</td><td>{fmt(c.measured, c.unit)}</td><td className={styles.dim}>{fmt(c.expected, c.unit)}</td>
                     </tr>
                   ))}
+                  {!board && b.baseline === null && <tr className={styles.stepNow}><td>?</td><td>baseline</td><td colSpan={2}>unreviewed</td></tr>}
+                  {b.details && !b.details.reviewed && <tr className={styles.stepNow}><td>?</td><td>close-ups</td><td colSpan={2}>unreviewed</td></tr>}
+                  {!!b.details?.changed.length && <tr className={styles.bad}><td>✗</td><td>close-ups</td><td colSpan={2}>{b.details.changed.join(", ")}</td></tr>}
                   {b.baseline?.changed && <tr className={styles.bad}><td>✗</td><td>baseline</td><td colSpan={2}>changed</td></tr>}
                 </tbody>
               </table>

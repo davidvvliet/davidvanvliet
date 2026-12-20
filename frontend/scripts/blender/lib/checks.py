@@ -19,7 +19,7 @@
 #
 # Also: `ground` (parts that stand on z = ground: contacts touch it, nothing goes through,
 # nothing else touches) and `joints` (posed angles inside their sourced limits).
-import fnmatch, json, os, struct
+import fnmatch, json, math, os, struct
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
@@ -123,6 +123,39 @@ def joints(spec, all_objs):
         lo, hi = j.get("min", -360), j.get("max", 360)
         if not lo - 1e-6 <= a <= hi + 1e-6:
             problems.append(f"{name} at {a:.1f}° outside {lo}..{hi}°")
+        target = j.get("move_to", a)
+        if not lo <= target <= hi:
+            problems.append(f"{name} move_to {target} outside {lo}..{hi}")
+        if abs(Vector(o["joint_axis"]).length - 1) > 1e-5:
+            problems.append(f"{name} has no unit rotation axis")
+    if not problems:
+        # Exercise the same nested transforms that carry the exported meshes.
+        # Restore the original pose before any render or measurement.
+        from mathutils import Matrix
+        joints = spec.get("joints", {})
+        bpy.context.view_layer.update()
+        original = {name: by_name[name].matrix_basis.copy() for name in joints}
+        rest = {o: o.matrix_world.copy() for o in all_objs}
+        try:
+            for t in (0, .5, 1):
+                for name, j in joints.items():
+                    obj = by_name[name]
+                    deg = j.get("min", -360) * (1 - t) + j.get("max", 360) * t
+                    # Like the viewer, rotate relative to the assembled pose.
+                    # The Polaroid flips its whole body after parenting the dial.
+                    angle = math.radians(deg - obj["angle_deg"])
+                    obj.matrix_basis = original[name] @ Matrix.Rotation(angle, 4, Vector(obj["joint_axis"]))
+                bpy.context.view_layer.update()
+                for o in all_objs:
+                    if not all(math.isfinite(x) for row in o.matrix_world for x in row):
+                        problems.append(f"{o.name} has an invalid transform at {t:g}")
+        finally:
+            for name, basis in original.items():
+                by_name[name].matrix_basis = basis
+            bpy.context.view_layer.update()
+        for o, mat in rest.items():
+            if any(abs(a - b) > 1e-5 for r, s in zip(o.matrix_world, mat) for a, b in zip(r, s)):
+                problems.append(f"{o.name} failed to return to rest")
     return problems
 
 def triangles(objs):
@@ -270,8 +303,8 @@ def run(spec, objs):
                         f"{', '.join(spec['ground']['contacts'])} on z = {spec['ground'].get('z', 0)}, nothing else down there"})
     if "joints" in spec:
         j = joints(spec, all_objs)
-        results.append({"name": "joints", "ok": not j, "measured": len(spec["joints"]) - len(j), "unit": "joints",
-                        "expected": len(spec["joints"]), "detail": "; ".join(j) or "every posed joint inside its limits"})
+        results.append({"name": "joints", "ok": not j, "measured": max(0, len(spec["joints"]) - len(j)), "unit": "joints",
+                        "expected": len(spec["joints"]), "detail": "; ".join(j) or "limits, midpoint and return to rest"})
     budget = spec.get("budget", {})
     inner = [o for o in objs if o.get("internal")]
     tris = triangles([o for o in objs if not o.get("internal")])

@@ -18,8 +18,8 @@ import bpy
 
 def _lib():
     # Reload so the live session picks up edits to the library without a restart.
-    from lib import materials, parts, rig, checks, textures, sources, bake, published, livery
-    for m in (sources, materials, textures, parts, rig, checks, bake, published, livery):
+    from lib import materials, parts, rig, checks, textures, sources, bake, published, livery, tiling, engines, includes
+    for m in (sources, materials, textures, parts, rig, checks, bake, published, livery, tiling, engines, includes):
         importlib.reload(m)
     return parts, rig, checks
 
@@ -68,13 +68,16 @@ def build(probe, export=True):
     os.makedirs(out_dir, exist_ok=True)
     started = time.time()
     entry = {"started": started}
+    # Invalidate the previous export before entering Blender operators. Even a
+    # crashed process must not leave a publishable entry for overwritten files.
+    status["probes"][probe] = _carry(status, probe, entry, failed=True)
+    _step(status, probe, "spec")
     try:
         parts, rig, checks = _lib()
         # What this build reads, taken before it starts: approve refuses the build when the repo
         # has changed since (see lib/published.py).
         from lib import published
         entry["inputs"] = published.inputs(probe)
-        _step(status, probe, "spec")
         with open(os.path.join(SPECS, f"{probe}.json")) as f:
             spec = json.load(f)
         entry["title"] = spec.get("title", probe)
@@ -124,7 +127,9 @@ def build(probe, export=True):
 
         _step(status, probe, "render")
         entry.update(rig.contact_sheet(objs, out_dir, spec.get("sheet_frame")))
-        entry["closeups"] = rig.closeups(objs, out_dir, spec.get("closeups"))
+        entry["closeups"] = rig.closeups(objs, out_dir, spec.get("closeups"), include_interior=True)
+        detail_file = os.path.join(BASELINES, "details", f"{probe}.json")
+        entry["details"] = rig.detail_baseline(out_dir, entry["closeups"], detail_file)
         stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
         hist = os.path.join(out_dir, "history")
         os.makedirs(hist, exist_ok=True)
@@ -134,6 +139,9 @@ def build(probe, export=True):
         entry["history"] = sorted(os.listdir(hist))
         diff = rig.compare(entry["sheet"], os.path.join(BASELINES, f"{probe}.png"))
         entry["baseline"] = None if diff is None else {"diff": round(diff, 5), "changed": diff > BASELINE_TOLERANCE}
+
+        if entry["details"]["changed"]:
+            print("Changed close-ups:", ", ".join(entry["details"]["changed"]))
 
         if export:
             _step(status, probe, "export")
@@ -179,6 +187,8 @@ def build(probe, export=True):
             results.append({"name": "materials", "ok": not mat, "measured": "ok" if not mat else "off",
                             "expected": "sourced, exported", "unit": "",
                             "detail": "; ".join(mat) or "spec materials sourced; colour, metal, roughness exported as built"})
+            entry["exports"] = {key: published.fingerprint(entry[key])
+                                for key in ("glb", "glb_internal", "sheet") if key in entry}
             bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out_dir, f"{probe}.blend"), copy=True)
 
         entry["checks"] = results
@@ -189,6 +199,7 @@ def build(probe, export=True):
         _step(status, probe, "done", "done" if not failed else "failed",
               "all checks pass" if not failed else "failing: " + ", ".join(failed))
     except Exception as e:
+        entry.pop("exports", None)
         entry.update(ok=False, error="".join(traceback.format_exception(e)))
         status.setdefault("probes", {})[probe] = _carry(status, probe, entry, failed=True)
         _step(status, probe, "error", "failed", f"{type(e).__name__}: {e}")

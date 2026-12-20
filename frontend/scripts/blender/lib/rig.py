@@ -1,7 +1,7 @@
 # Review rig: lights, four cameras and the contact sheet (2x2: front, three-quarter /
 # side, top). The orthographic views get a metric grid drawn behind the model, so
 # proportions can be read straight off the sheet.
-import math, os
+import base64, json, math, os
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
@@ -198,7 +198,7 @@ def compare(a_path, b_path):
 
 CLOSEUP_PX = 512
 
-def closeups(objs, out_dir, views=None):
+def closeups(objs, out_dir, views=None, include_interior=False):
     """Perspective close-ups for checking joints and small parts at a readable size.
     `views`: [{"name", "target": [x, y, z], "look": [x, y, z], "radius": m}] from the spec;
     without them, one view of the craft's core (every part but the long booms and rods)."""
@@ -210,6 +210,11 @@ def closeups(objs, out_dir, views=None):
         clo, chi = bounds(core)
         views = [{"name": "core", "target": list((clo + chi) / 2), "look": [-1, 1, -0.6],
                   "radius": max((chi - clo).length / 2, 0.05)}]
+    inside = [o for o in objs if o.get("internal")]
+    if include_interior and inside:
+        lo, hi = bounds(inside)
+        views = [*views, {"name": "interior", "target": list((lo + hi) / 2),
+                          "radius": (hi - lo).length / 2, "look": [-1, 1, -0.6], "internal": True}]
     os.makedirs(os.path.join(out_dir, "closeups"), exist_ok=True)
     keep = (scene.render.resolution_x, scene.render.resolution_y, scene.render.film_transparent)
     scene.render.resolution_x = scene.render.resolution_y = CLOSEUP_PX
@@ -221,6 +226,11 @@ def closeups(objs, out_dir, views=None):
         o.hide_render = True
     try:
         for v in views:
+            if v.get("internal"):
+                for o in objs:
+                    if not o.get("internal") and not o.hide_render:
+                        hidden.append(o)
+                        o.hide_render = True
             look = Vector(v["look"]).normalized()
             cam = bpy.data.cameras.new(f"Close_{v['name']}")
             obj = bpy.data.objects.new(f"Close_{v['name']}", cam)
@@ -237,6 +247,11 @@ def closeups(objs, out_dir, views=None):
             scene.render.filepath = os.path.join(out_dir, "closeups", f"{v['name']}.png")
             bpy.ops.render.render(write_still=True)
             names.append(v["name"])
+            if v.get("internal"):
+                for o in hidden[:]:
+                    if o in objs:
+                        o.hide_render = False
+                        hidden.remove(o)
     finally:
         for o in hidden:
             o.hide_render = False
@@ -251,3 +266,26 @@ def closeups(objs, out_dir, views=None):
     rows = [np.concatenate(tiles[i:i + cols], axis=1) for i in range(0, len(tiles), cols)]
     save_png(np.concatenate(rows[::-1], axis=0), os.path.join(out_dir, "closeups.png"))
     return names
+
+def detail_baseline(out_dir, names, path):
+    """Small RGB tiles preserve local changes lost in a mean over four wide shots."""
+    tiles = {}
+    for name in names:
+        pixels = _load(os.path.join(out_dir, "closeups", name + ".png"))[:, :, :3]
+        rgb = pixels.reshape(32, CLOSEUP_PX // 32, 32, CLOSEUP_PX // 32, 3).mean(axis=(1, 3))
+        tiles[name] = base64.b64encode(np.rint(rgb * 255).astype(np.uint8)).decode("ascii")
+    with open(os.path.join(out_dir, "details.json"), "w") as f:
+        json.dump(tiles, f, indent=1, sort_keys=True)
+        f.write("\n")
+    if not os.path.isfile(path):
+        return {"reviewed": False, "changed": []}
+    with open(path) as f:
+        saved = json.load(f)
+    changed = set(saved) ^ set(tiles)
+    def decode(s):
+        return np.frombuffer(base64.b64decode(s), dtype=np.uint8).astype(float)
+    for name in set(saved) & set(tiles):
+        delta = np.abs(decode(saved[name]) - decode(tiles[name]))
+        if delta.mean() > 2.55 or delta.max() > 50:
+            changed.add(name)
+    return {"reviewed": True, "changed": sorted(changed)}

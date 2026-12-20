@@ -6,6 +6,7 @@
 #          [--headless] [--no-export]
 #   run.py all [--headless]         rebuild every probe; fails on a failing check or a
 #                                   sheet that changed against its approved baseline
+#   run.py preview <probe>         package and validate in out/<probe>/preview, without publishing
 #   run.py approve <probe> [--force] copy the last build to public/models, compressed (with a thumbnail) and make its
 #                                   sheet the baseline
 #   run.py new <probe> ["Title"]    start a probe from the templates
@@ -38,7 +39,9 @@
 #   run.py status                   print the last build of every probe, and whether its
 #                                   published version is behind the repo
 #   run.py watch                    show each new contact sheet in iTerm2 (imgcat)
-import glob, json, math, os, re, shutil, socket, subprocess, sys, time
+import glob, json, math, os, re, shutil, socket, subprocess, sys, time, tempfile
+from pathlib import Path
+import packing
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FRONTEND = os.path.dirname(os.path.dirname(HERE))
@@ -153,6 +156,13 @@ def print_entry(probe, entry):
     b = entry.get("baseline")
     if b is not None:
         print(f"  {'✗ changed' if b['changed'] else '✓ unchanged'} against baseline (diff {b['diff']})")
+    else:
+        print("  ? no approved sheet yet")
+    details = entry.get("details") or {}
+    if details.get("changed"):
+        print("  ✗ changed close-ups: " + ", ".join(details["changed"]))
+    elif not details.get("reviewed"):
+        print("  ? no approved close-ups yet")
     if entry.get("sheet"):
         print(f"  sheet: {entry['sheet']}")
 
@@ -189,7 +199,8 @@ def cmd_all(args):
     bad = []
     for p in probes():
         entry = build(p, headless="--headless" in args)
-        if not entry.get("ok") or (entry.get("baseline") or {}).get("changed"):
+        if (not entry.get("ok") or entry.get("baseline") is None or entry["baseline"]["changed"]
+                or (entry.get("details") or {}).get("changed")):
             bad.append(p)
     print(f"\n{len(probes()) - len(bad)}/{len(probes())} probes pass" + (f"; check: {', '.join(bad)}" if bad else ""))
     sys.exit(1 if bad else 0)
@@ -197,37 +208,70 @@ def cmd_all(args):
 # The published copy of a build, its geometry compressed with meshopt (about 2-4x smaller; the
 # site's loader decodes it). Rounded to 16 bits per axis per mesh (at most 0.5 mm on Super Heavy's
 # 65 m hull), normals to 12 bits, texture coordinates to 14. Parts stay separate (explode, focus).
-COMPRESS = ["npx", "--yes", "@gltf-transform/cli@4.1.1", "meshopt",
+CLI = os.path.join(FRONTEND, "node_modules", "@gltf-transform", "cli", "bin", "cli.js")
+COMPRESS = ["meshopt",
             "--quantize-position", "16", "--quantize-normal", "12", "--quantize-texcoord", "14"]
 
 # The /models grid's copy (public/models/grid/): parts sharing a material joined into one mesh
 # (a few draw calls instead of hundreds), a quarter of the vertices where the shape allows,
 # textures at most 512 px in WebP. A card only spins it, so explode and focus aren't needed.
-GRID = ["npx", "--yes", "@gltf-transform/cli@4.1.1", "optimize", "--compress", "meshopt",
+GRID = ["optimize", "--compress", "meshopt",
         "--simplify-ratio", "0.25", "--simplify-error", "0.002", "--texture-size", "512",
         "--texture-compress", "webp", "--instance", "false"]
 
 def compress(src, dst, command=COMPRESS):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
-    proc = subprocess.run([*command[:4], src, dst, *command[4:]], capture_output=True, text=True)
+    if not os.path.isfile(CLI):
+        die("Install the pinned model packer with npm ci from frontend/ first.")
+    proc = subprocess.run(["node", CLI, command[0], src, dst, *command[1:]], capture_output=True, text=True)
     if proc.returncode or not os.path.exists(dst):
         die(f"Compressing {src} failed:\n{proc.stdout[-2000:]}{proc.stderr[-2000:]}")
 
-def cmd_approve(args):
+def prepare(probe, entry, spec, stage):
+    name = f"{probe}.glb"
+    outputs = {name: (entry["glb"], COMPRESS),
+               f"grid/{name}": (entry["glb"] if spec.get("listed", True) else None, GRID),
+               f"internal/{name}": (entry.get("glb_internal"), COMPRESS)}
+    for rel, (src, command) in outputs.items():
+        if src:
+            dst = os.path.join(stage, rel)
+            compress(src, dst, command)
+            stats = packing.validate(src, dst, grid=command is GRID)
+            print(f"  {rel}: {stats}")
+    # The /models grid shows this image until the live model has loaded. Rendered from the
+    # build: Blender may not read the compressed copy.
+    check_version()
+    proc = subprocess.run([BLENDER, "--background", "--factory-startup", "--python-exit-code", "1",
+                           "--python", os.path.join(HERE, "thumbnail.py"), "--",
+                           entry["glb"], os.path.join(stage, f"{probe}.webp"),
+                           *([(spec.get("viewer") or {})["pivot"]] if (spec.get("viewer") or {}).get("pivot") else [])],
+                          capture_output=True, text=True)
+    if "THUMB_OK" not in proc.stdout:
+        die(proc.stdout[-4000:] + proc.stderr[-4000:])
+    # The point the card turns about (viewer.pivot), measured on the build: the grid copy
+    # joins parts, so the card can't find the part there.
+    pivot_file = os.path.join(stage, f"{probe}.pivot.json")
+    pv = [line.split()[1:] for line in proc.stdout.splitlines() if line.startswith("PIVOT ")]
+    if pv:
+        with open(pivot_file, "w") as f:
+            json.dump({"part": spec["viewer"]["pivot"], "centre": [float(x) for x in pv[0]]}, f)
+            f.write("\n")
+    return [*outputs, f"{probe}.webp", f"{probe}.pivot.json"]
+
+def package(args, preview=False):
     names = [a for a in args if not a.startswith("--")]
     if len(names) != 1:
         die("usage: run.py approve <probe> [--force]")
     probe = names[0]
     status = read_status()
     entry = status.get("probes", {}).get(probe)
-    if not entry or not entry.get("glb") or not os.path.exists(entry["glb"]):
+    from lib import published
+    if not packing.checked_exports(entry, published.fingerprint):
         die(f"No exported build of '{probe}' yet (run: run.py build {probe})")
     if not entry.get("ok") and "--force" not in args:
         die(f"The last build of '{probe}' has failing checks; fix them or pass --force.")
     # Publish only what the repo builds now: another session (or an edit since) may have changed
     # the probe's files or lib/ after the last build.
-    sys.path.insert(0, HERE)
-    from lib import published
     changed = published.since_build(probe, entry.get("inputs"))
     if changed is None:
         die(f"The last build of '{probe}' predates input tracking; rebuild it (run.py build {probe}), then approve.")
@@ -240,48 +284,40 @@ def cmd_approve(args):
     dirty = subprocess.run(["git", "status", "--porcelain", "--", *shared], cwd=HERE,
                            capture_output=True, text=True).stdout.split("\n")
     dirty = [line[3:] for line in dirty if line.strip()]
-    if dirty and "--force" not in args:
+    if dirty and not preview and "--force" not in args:
         die(f"Shared harness code has uncommitted changes: {', '.join(dirty)}.\n"
             "Commit them first (or ask the session editing them), rebuild, then approve.")
     spec = json.load(open(os.path.join(HERE, "specs", f"{probe}.json")))
-    if not spec.get("fixture"):  # fixtures only guard lib/; they never ship
-        os.makedirs(PUBLIC_MODELS, exist_ok=True)
-        compress(entry["glb"], os.path.join(PUBLIC_MODELS, f"{probe}.glb"))
-        # In a subfolder too, so the grid doesn't list it as a model of its own. Not for a model
-        # left off the grid ("listed": false).
-        grid = os.path.join(PUBLIC_MODELS, "grid", f"{probe}.glb")
-        if spec.get("listed") is not False:
-            compress(entry["glb"], grid, GRID)
-        elif os.path.exists(grid):
-            os.remove(grid)
-        # Inside parts: public/models/internal/<probe>.glb (a subfolder, so the /models grid,
-        # which lists every .glb in public/models, doesn't take it for a model of its own).
-        inner = os.path.join(PUBLIC_MODELS, "internal", f"{probe}.glb")
-        if entry.get("glb_internal") and os.path.exists(entry["glb_internal"]):
-            os.makedirs(os.path.dirname(inner), exist_ok=True)
-            compress(entry["glb_internal"], inner)
-        elif os.path.exists(inner):
-            os.remove(inner)
-        # The /models grid shows this image until the live model has loaded. Rendered from the
-        # build: Blender may not read the compressed copy.
-        check_version()
-        proc = subprocess.run([BLENDER, "--background", "--factory-startup", "--python-exit-code", "1",
-                               "--python", os.path.join(HERE, "thumbnail.py"), "--",
-                               entry["glb"], os.path.join(PUBLIC_MODELS, f"{probe}.webp"),
-                               *([(spec.get("viewer") or {})["pivot"]] if (spec.get("viewer") or {}).get("pivot") else [])],
-                              capture_output=True, text=True)
-        if "THUMB_OK" not in proc.stdout:
-            die(proc.stdout[-4000:] + proc.stderr[-4000:])
-        # The point the card turns about (viewer.pivot), measured on the build: the grid copy
-        # joins parts, so the card can't find the part there.
-        pivot_file = os.path.join(PUBLIC_MODELS, f"{probe}.pivot.json")
-        pv = [line.split()[1:] for line in proc.stdout.splitlines() if line.startswith("PIVOT ")]
-        if pv:
-            with open(pivot_file, "w") as f:
-                json.dump({"part": spec["viewer"]["pivot"], "centre": [float(x) for x in pv[0]]}, f)
-                f.write("\n")
-        elif os.path.exists(pivot_file):
-            os.remove(pivot_file)
+    if preview and spec.get("fixture"):
+        die("Fixtures have no web preview.")
+    if not spec.get("fixture"):
+        # Nothing in public/ is touched until every file has packed and passed
+        # metadata checks and Blender has rendered the thumbnail.
+        with tempfile.TemporaryDirectory(dir=os.path.join(OUT, probe)) as stage:
+            products = prepare(probe, entry, spec, stage)
+            if published.since_build(probe, entry["inputs"]) or not packing.checked_exports(entry, published.fingerprint):
+                die(f"{probe}: build changed during packing. Rebuild and retry.")
+            if read_status()["probes"][probe]["started"] != entry["started"]:
+                die(f"{probe}: superseded during packing. Review the new build before publishing.")
+            preview_dir = Path(OUT, probe, "preview")
+            if preview_dir.exists():
+                shutil.rmtree(preview_dir)
+            Path(stage).rename(preview_dir)
+        entry["preview"] = {"at": time.time(), "bytes": (preview_dir / f"{probe}.glb").stat().st_size}
+        if preview:
+            save_entry(probe, entry)
+            print(f"Preview: {preview_dir}")
+            return
+        for rel in products:
+            src, dst = preview_dir / rel, Path(PUBLIC_MODELS, rel)
+            if src.is_file():
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                temp = dst.with_suffix(dst.suffix + ".tmp")
+                shutil.copyfile(src, temp)
+                os.replace(temp, dst)
+            elif dst.exists():
+                dst.unlink()
+
         # The site's credits list what shapes a published model (its sources' "credit" lines).
         sys.path.insert(0, HERE)
         from lib import sources
@@ -291,14 +327,32 @@ def cmd_approve(args):
             json.dump(dict(sorted(credits.items())), f, indent=2, ensure_ascii=False)
             f.write("\n")
         published.record(probe, entry["inputs"])  # what this published model was built from
+    detail_dir = Path(HERE, "baselines", "details")
+    detail_dir.mkdir(exist_ok=True)
+    shutil.copy(Path(OUT, probe, "details.json"), detail_dir / f"{probe}.json")
+    entry["details"] = {"reviewed": True, "changed": []}
     shutil.copy(entry["sheet"], os.path.join(HERE, "baselines", f"{probe}.png"))
     entry["approved"] = time.time()
     entry["baseline"] = {"diff": 0.0, "changed": False}
-    tmp = STATUS + ".tmp"
-    json.dump(status, open(tmp, "w"), indent=1)
-    os.replace(tmp, STATUS)
+    save_entry(probe, entry)
     print(f"Approved {probe}: " + ("baseline updated (fixture, not published)." if spec.get("fixture")
           else f"public/models/{probe}.glb and .webp, baselines/{probe}.png and the site's model credits updated."))
+
+def save_entry(probe, entry):
+    status = read_status()
+    if status["probes"][probe]["started"] != entry["started"]:
+        die("Build changed. Leaving the new status intact.")
+    status["probes"][probe] = entry
+    status["updated"] = time.time()
+    with tempfile.NamedTemporaryFile(mode="w", dir=OUT, delete=False) as f:
+        json.dump(status, f, indent=1)
+    os.replace(f.name, STATUS)
+
+def cmd_approve(args):
+    package(args)
+
+def cmd_preview(args):
+    package(args, preview=True)
 
 def cmd_new(args):
     if not args or not re.fullmatch(r"[a-z0-9_]+", args[0]):
@@ -526,9 +580,10 @@ def cmd_photo(args):
 def cmd_dev(args):
     names = [a for a in args if not a.startswith("--")]
     headless = "--headless" in args
-    watched = lambda: {p: os.path.getmtime(p) for d in ("probes", "specs", "lib")
-                       for p in glob.glob(os.path.join(HERE, d, "*.py" if d != "specs" else "*.json"))}
+    from lib import published
     target = names[0] if names else None
+    def watched():
+        return {p: published.snapshot(p) for p in ([target] if target else probes())}
     if target and target not in probes():
         die(f"No spec for '{target}'. Known: {', '.join(probes())}")
     sys.stdout.reconfigure(line_buffering=True)
@@ -543,21 +598,21 @@ def cmd_dev(args):
     while True:
         time.sleep(0.3)
         now = watched()
-        changed = [p for p, t in now.items() if seen.get(p) != t]
-        seen = now
-        if not changed:
+        if now == seen:
             continue
-        time.sleep(0.2)  # let an editor finish writing
-        seen = watched()
-        own = {os.path.splitext(os.path.basename(p))[0] for p in changed if not p.startswith(os.path.join(HERE, "lib"))}
-        if target:
-            todo = [target]  # lib/ changes and the target's own files both rebuild it
-        elif own:
-            todo = sorted(own & set(probes()))
-        else:  # lib/ changed: rebuild whatever was built last
-            last = (read_status().get("current") or {}).get("probe")
-            todo = [last] if last in probes() else []
-        print(f"\n{time.strftime('%H:%M:%S')}  changed: {', '.join(os.path.relpath(p, HERE) for p in changed)}")
+        time.sleep(0.2)  # coalesce a save and its accompanying file renames
+        now = watched()
+        todo = [p for p in now if seen.get(p) != now[p]]
+        # A shared edit touches every model. In live mode only rebuild the
+        # active model plus models with their own changed dependencies.
+        last = (read_status().get("current") or {}).get("probe")
+        if not target:
+            todo = [p for p in todo if p == last or any(
+                k.startswith(("probes/", "specs/", "refs/")) and seen.get(p, {}).get(k) != now[p].get(k)
+                for k in set(seen.get(p, {})) | set(now[p]))]
+        seen = now
+        if todo:
+            print(f"\n{time.strftime('%H:%M:%S')}  rebuilding {', '.join(todo)}")
         for probe in todo:
             try:
                 build(probe, headless=headless)
@@ -607,7 +662,7 @@ def cmd_watch(args):
                 print_entry(p, entry)
         time.sleep(0.5)
 
-COMMANDS = {"blender": cmd_blender, "build": cmd_build, "all": cmd_all, "approve": cmd_approve,
+COMMANDS = {"blender": cmd_blender, "build": cmd_build, "all": cmd_all, "approve": cmd_approve, "preview": cmd_preview,
             "new": cmd_new, "ref": cmd_ref, "explode": cmd_explode, "bake": cmd_bake, "pieces": cmd_pieces, "cut": cmd_cut, "idview": cmd_idview,
             "compare": cmd_compare, "photo": cmd_photo, "dev": cmd_dev, "send": cmd_send, "status": cmd_status, "watch": cmd_watch}
 

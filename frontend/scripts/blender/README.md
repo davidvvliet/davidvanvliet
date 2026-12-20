@@ -2,7 +2,7 @@
 
 Builds spacecraft models from Python scripts, checks them against sourced dimensions,
 renders a contact sheet and exports `.glb` files for the site. Runs on Blender's bundled
-Python; the command line needs only the system `python3`.
+Python. Building needs system `python3`. For web previews and approval, install the locked packer with `npm ci` from `frontend/`.
 
 ## Layout
 - `lib/parts.py`: shared parts, in metres, used as `parts.<name>`; it gathers four files, and a new part goes in the one it belongs to:
@@ -41,7 +41,8 @@ Python; the command line needs only the system `python3`.
 - `npm run blender`: open Blender with the live server (127.0.0.1 only)
 - `npm run model <probe>`: build in the live session if one is open, else headless (`-- --headless` to force)
 - `npm run model:dev [probe]`: rebuild on every save of a probe script, spec or `lib/` file (a `lib/` change rebuilds the given probe, or the last one built)
-- `npm run model:all`: rebuild every probe; fails on a failing check or a sheet that changed against its baseline
+- `npm run model:all`: rebuild every probe; fails on a failing check, missing or changed sheet baseline, or changed approved detail crop
+- `npm run model:preview <probe>` packages the full GLB, optional interior, card and thumbnail in `out/<probe>/preview/`. Inspect Web and Raw in the dashboard. The web check compares part metadata and animation targets after compression. Public files and approval records stay untouched.
 - `npm run model:approve <probe>`: copy the last passing build to `public/models/` (with a thumbnail for the `/models` grid) and make its sheet the baseline. It records what the build read in `published.json`, so `run.py status` and the dashboard header can say when the live version is behind the repo (see `lib/published.py`). It refuses a build when anything that build read has changed since: rebuild, then approve
 - `npm run model:new <probe> "Title"`: start a probe from the templates
 - `npm run model:ref <probe> <model.glb>`: measure a reference model (sheet, and close-ups through the spec's views, in `refs/<probe>/`; largest pieces in `out/<probe>/ref/parts.json`)
@@ -453,3 +454,11 @@ shield, descent module and back cover), each of which can be focused. The script
 what the carrier does to every part (Cassini's foil pass). The list makes the carrier behind
 when the included probe's spec, script or refs change, and adds its credits to the carrier's.
 Its dimension checks run on its own build, not the carrier's.
+
+## Reviewing a build
+
+Changes in a payload or engine spec propagate to the carrier. The watcher scans nested data under `refs/`, including dynamically named meshes, logos, masks and labels. Review-only photos, sheets and saved source documents are excluded. A shared library edit rebuilds the active probe. Run the full suite after shared changes.
+
+Check the four views and every named close-up before approval. Interior geometry gets a separate close-up. The dashboard marks missing comparisons as unreviewed. Approval saves the sheet and a small RGB sample per close-up under `baselines/details`. Reordered views retain their identities. Added, removed or visibly changed views are listed by name. The camera sits opposite the look vector, so an underside view looks up.
+
+The approval guard hashes the raw exports and review sheet. Even `--force` cannot publish a previous export retained after an exception or a file replaced after a build. Approval prepares every web asset before replacing public files. Run `python3 -m unittest test_pipeline` from this directory to check dependency, export and metadata regressions.
