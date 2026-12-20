@@ -3,6 +3,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Navbar from './Navbar';
+import { HomeScene } from './SceneBoundary';
+import GoldenRecordLink from './GoldenRecordLink';
 import Terminal from './Terminal';
 import PhotoGrid from './PhotoGrid';
 import type { Photo } from '../photoTypes';
@@ -16,7 +18,6 @@ const AetherScene = dynamic(() => import('../models/aether/AetherScene'), { ssr:
 const SolarSystem = dynamic(() => import('./SolarSystem').then(mod => mod.SolarSystem), {
   ssr: false,
 });
-const GoldenRecord = dynamic(() => import('./GoldenRecord'), { ssr: false });
 
 const dots = [
   { id: 1, lat: 52.3676, lon: 4.9041, color: '#00ff00', size: 4, label: 'Amsterdam', subtitle: '2004-2022', description: 'Born here' },
@@ -76,16 +77,16 @@ export default function MobilePage({ panel, photos }: { panel: React.ReactNode; 
           {panel ? (
             panel
           ) : (
-            <div className={labelStyles.globeWrapper}>
+            <HomeScene className={labelStyles.globeWrapper} aether={aetherLaunch}>
               <div className={labelStyles.globeLabel}>
-                {tappedDot ? (
+                {tappedDot && !aetherLaunch ? (
                   <div className={labelStyles.globeLabelRow}><span className={labelStyles.globeLabelLocation}>{tappedDot.label}</span><span className={labelStyles.globeLabelSubtitle}>{tappedDot.subtitle}</span><span className={labelStyles.globeLabelDescription}>{tappedDot.description}</span></div>
                 ) : tappedStar ? (
                   <>
                     <div className={labelStyles.globeLabelRow}><span className={labelStyles.globeLabelLocation}>{tappedStar.name}</span><span className={labelStyles.globeLabelDescription}>{tappedStar.lightYears.toLocaleString()} light-years</span>{tappedStar.spectral && <span className={labelStyles.globeLabelSubtitle}>Type {tappedStar.spectral}</span>}</div>
                     {tappedStar.fact && <span className={labelStyles.globeLabelFact}>{tappedStar.fact}</span>}
                   </>
-                ) : focusedBody ? (
+                ) : focusedBody && !aetherLaunch ? (
                   <>
                     <span className={labelStyles.globeLabelLocation}>{focusedBody}</span>
                     {BODY_FACTS[focusedBody] && <span className={labelStyles.globeLabelFact}>{BODY_FACTS[focusedBody]}</span>}
@@ -102,7 +103,7 @@ export default function MobilePage({ panel, photos }: { panel: React.ReactNode; 
                   dotSizeMultiplier={0.3}
                 />}
               </div>
-            </div>
+            </HomeScene>
           )}
         </div>
 
@@ -138,7 +139,7 @@ export default function MobilePage({ panel, photos }: { panel: React.ReactNode; 
                 </a>
               </div>
               <div className={styles.recordCell}>
-                <GoldenRecord fitWidth />
+                <GoldenRecordLink fitWidth />
               </div>
             </div>
 

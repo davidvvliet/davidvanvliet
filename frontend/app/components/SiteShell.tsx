@@ -6,6 +6,8 @@ import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import ChessBoard from './ChessBoard';
 import Navbar from './Navbar';
+import { HomeScene } from './SceneBoundary';
+import GoldenRecordLink from './GoldenRecordLink';
 import MobilePage from './MobilePage';
 import Terminal from './Terminal';
 import ViewPanel from './ViewPanel';
@@ -16,8 +18,6 @@ import styles from '../page.module.css';
 import { usePageStore } from '../store/pageStore';
 import { BODY_FACTS } from './solarSystemData';
 import { MISSIONS } from '../missions';
-
-const GoldenRecord = dynamic(() => import('./GoldenRecord'), { ssr: false });
 
 const AetherScene = dynamic(() => import('../models/aether/AetherScene'), { ssr: false });
 
@@ -80,7 +80,7 @@ export default function SiteShell({ children, photos }: { children: React.ReactN
           {!isExplore ? (
             <ViewPanel>{children}</ViewPanel>
           ) : (
-            <div className={styles.globeWrapper}>
+            <HomeScene className={styles.globeWrapper} aether={aetherLaunch}>
               <div className={styles.globeLabel}>
                 {/* The solar system's labels are stale during the Aether launch (its scene is unmounted). */}
                 {hoveredDot && !aetherLaunch ? (
@@ -110,7 +110,7 @@ export default function SiteShell({ children, photos }: { children: React.ReactN
                   ? <AetherScene onStarHover={setHoveredStar} />
                   : <SolarSystem dots={dots} onDotClick={setSelectedDot} onDotHover={setHoveredDot} onBodyHover={setHoveredBody} onStarHover={setHoveredStar} onFocusChange={setFocusedBody} dotSizeMultiplier={0.3} />}
               </div>
-            </div>
+            </HomeScene>
           )}
       </div>
       
@@ -122,7 +122,7 @@ export default function SiteShell({ children, photos }: { children: React.ReactN
           <div className={styles.linksContainer}>
             <div className={styles.linksTop}>
               <div className={styles.cell6}>
-                <GoldenRecord />
+                <GoldenRecordLink />
               </div>
               <div className={styles.linksTopRight}>
                 <div className={styles.cell7}>

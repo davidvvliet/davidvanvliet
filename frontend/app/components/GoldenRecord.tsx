@@ -4,7 +4,6 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import { useRouter } from "next/navigation";
 
 // The golden record cover from our Voyager model (public/golden-record.glb: 30.7 cm across,
 // 1.3 cm thick, engravings as colour + normal maps), turning about its vertical axis like a spun coin.
@@ -15,17 +14,13 @@ const URL = "/golden-record.glb";
 // a turn takes about 4.7 s and the face is in view about 78% of it.
 const FRONT_TURN_SECONDS = 40 / 3; // a turn's length if it kept the front speed all the way round
 const BACK_SPEEDUP = 8; // how much faster it turns with its back to the camera
-const MODEL_PAGE = "/models"; // a click (not a drag) opens the models grid
-const CLICK_PX = 5;
-const DRAG_RADIANS_PER_PX = 0.012;
-const MAX_PITCH = 1.2; // radians: tilting stops short of edge-on from above or below
 const RETURN_RATE = 4; // per second: how fast a released disc settles back
 // Radians the lights are turned toward the camera, so the upright disc's face mirrors the bright
 // panel that sits overhead in the dashboard (where the view is from above) instead of the dark horizon.
 const LIGHT_TILT = 0.7;
 
 // Pointer drag, in radians: yaw (sideways) and pitch (tilt). Read every frame, so it lives in a ref.
-type Drag = { active: boolean; hover: boolean; yaw: number; pitch: number };
+export type Drag = { active: boolean; hover: boolean; yaw: number; pitch: number };
 
 function Record({ spin, drag }: { spin: boolean; drag: React.RefObject<Drag> }) {
   const { scene } = useGLTF(URL);
@@ -33,9 +28,10 @@ function Record({ spin, drag }: { spin: boolean; drag: React.RefObject<Drag> }) 
   const turn = useRef<THREE.Group>(null);
   // Centre the disc at the origin whatever the export's origin is.
   const centred = useMemo(() => {
-    const c = new THREE.Box3().setFromObject(scene).getCenter(new THREE.Vector3());
-    scene.position.sub(c);
-    return scene;
+    const copy = scene.clone();
+    const c = new THREE.Box3().setFromObject(copy).getCenter(new THREE.Vector3());
+    copy.position.sub(c);
+    return copy;
   }, [scene]);
   useFrame((_, dt) => {
     const d = drag.current;
@@ -74,7 +70,7 @@ function FitWidth() {
   return null;
 }
 
-export default function GoldenRecord({ fitWidth = false }: { fitWidth?: boolean }) {
+export default function GoldenRecord({ fitWidth, drag }: { fitWidth: boolean; drag: React.RefObject<Drag> }) {
   const [spin, setSpin] = useState(true);
   useEffect(() => {
     const q = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -83,43 +79,7 @@ export default function GoldenRecord({ fitWidth = false }: { fitWidth?: boolean 
     q.addEventListener("change", set);
     return () => q.removeEventListener("change", set);
   }, []);
-  const drag = useRef<Drag>({ active: false, hover: false, yaw: 0, pitch: 0 });
-  const last = useRef<{ x: number; y: number } | null>(null);
-  const travel = useRef(0); // pointer distance since the press, px: a click barely moves
-  const [grabbing, setGrabbing] = useState(false);
-  const router = useRouter();
-  const release = () => {
-    drag.current.active = false;
-    last.current = null;
-    setGrabbing(false);
-  };
-  const down = (e: React.PointerEvent) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    last.current = { x: e.clientX, y: e.clientY };
-    travel.current = 0;
-    drag.current.active = true;
-    setGrabbing(true);
-  };
-  const move = (e: React.PointerEvent) => {
-    if (!drag.current.active || !last.current) return;
-    if (e.buttons === 0) return release(); // the release was missed (e.g. outside the window)
-    const d = drag.current;
-    const dx = e.clientX - last.current.x, dy = e.clientY - last.current.y;
-    travel.current += Math.hypot(dx, dy);
-    d.yaw += dx * DRAG_RADIANS_PER_PX;
-    d.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, d.pitch + dy * DRAG_RADIANS_PER_PX));
-    last.current = { x: e.clientX, y: e.clientY };
-  };
-  const up = () => {
-    const click = drag.current.active && travel.current < CLICK_PX;
-    release();
-    if (click) router.push(MODEL_PAGE);
-  };
   return (
-    <div onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={release}
-      onLostPointerCapture={release}
-      onPointerEnter={() => (drag.current.hover = true)} onPointerLeave={() => (drag.current.hover = false)} role="link" aria-label="Models"
-      style={{ width: "100%", height: "100%", touchAction: "none", cursor: grabbing ? "grabbing" : "pointer" }}>
     <Canvas camera={{ fov: 30, position: [0, 0, CAMERA_Z], near: 0.05, far: 5 }} dpr={[1, 2]}
       gl={{ alpha: true, antialias: true }} aria-label="Voyager golden record cover">
       {/* The models dashboard's lighting (app/models/ModelsDashboard.tsx), which shows the gold best. */}
@@ -136,7 +96,6 @@ export default function GoldenRecord({ fitWidth = false }: { fitWidth?: boolean 
         <Record spin={spin} drag={drag} />
       </Suspense>
     </Canvas>
-    </div>
   );
 }
 
