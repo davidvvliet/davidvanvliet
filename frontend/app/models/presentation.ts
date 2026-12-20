@@ -5,7 +5,8 @@ import shots from "./views.json";
 // Without it we fit the whole model, scaled by the optional framing adjustment.
 // The card and Blender's thumbnail.py read the same opening view.
 export type Viewpoint = { direction: number[]; target?: number[]; radius?: number; scale?: number };
-type Presentation = Viewpoint & { rim?: boolean; views?: (Viewpoint & { label: string })[] };
+type Detail = Viewpoint & { label: string };
+type Presentation = Viewpoint & { cutaway?: string; rim?: boolean; views?: Detail[]; interior?: Viewpoint; sections?: Detail[] };
 const views: Record<string, Presentation> = shots;
 const fallback: Presentation = { direction: [0.6, 0.45, 0.66] };
 export const presentation = (probe: string) => views[probe] ?? fallback;

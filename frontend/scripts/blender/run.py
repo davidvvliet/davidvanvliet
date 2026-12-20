@@ -256,7 +256,7 @@ def prepare(probe, entry, spec, stage):
         with open(pivot_file, "w") as f:
             json.dump({"part": spec["viewer"]["pivot"], "centre": [float(x) for x in pv[0]]}, f)
             f.write("\n")
-    return [*outputs, f"{probe}.webp", f"{probe}.pivot.json"]
+    return [*outputs, f"{probe}.webp", f"{probe}.inside.webp", f"{probe}.pivot.json"]
 
 def package(args, preview=False):
     names = [a for a in args if not a.startswith("--")]

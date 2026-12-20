@@ -403,6 +403,8 @@ export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi)
         focusK = 0;
         restyle();
       }
+      loadOrbitMaps?.();
+      loadOrbitMaps = null;
       startAt = performance.now() / 1000 - from;
       pausedAt = null; followed = false; touched = false; done = false;
       homing = padHoming = false; aimView = null; lastUi = "";
@@ -430,9 +432,13 @@ export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi)
       const mat = litMoon, aniso = renderer.capabilities.getMaxAnisotropy();
       const loader = new THREE.TextureLoader();
       const names = ["moon-8k", "moon-normal", "moon-cap-n", "moon-cap-n-normal", "moon-cap-s", "moon-cap-s-normal"];
-      // Optional close-range maps wait for the first drawn vehicle. The original
-      // lunar map stays usable if any of these files fails.
-      loadOrbitMaps = () => Promise.all(names.map((n) =>
+      // The 8k colour, normal and polar maps cost about 276 MiB with mipmaps.
+      // Keep the existing 2k Moon on phones and constrained GPUs. The optional
+      // set is only requested once the flight has actually started.
+      const small = matchMedia("(pointer: coarse), (max-width: 768px)").matches;
+      const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+      if (!small && renderer.capabilities.maxTextureSize >= 8192 && (memory ?? 8) > 4)
+        loadOrbitMaps = () => Promise.all(names.map((n) =>
         loader.loadAsync(`/models/aether-launch/${n}.jpg`).catch(() => null))).then((images) => {
         const tex = images.filter((t): t is THREE.Texture => !!t);
         if (tex.length !== names.length) { tex.forEach((t) => t.dispose()); return; }
@@ -547,8 +553,6 @@ export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi)
         if (drawn) {
           ready = true;
           on.ready();
-          loadOrbitMaps?.();
-          loadOrbitMaps = null;
         }
         drawn = true;
       }

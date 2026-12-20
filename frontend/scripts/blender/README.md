@@ -462,3 +462,19 @@ Changes in a payload or engine spec propagate to the carrier. The watcher scans 
 Check the four views and every named close-up before approval. Interior geometry gets a separate close-up. The dashboard marks missing comparisons as unreviewed. Approval saves the sheet and a small RGB sample per close-up under `baselines/details`. Reordered views retain their identities. Added, removed or visibly changed views are listed by name. The camera sits opposite the look vector, so an underside view looks up.
 
 The approval guard hashes the raw exports and review sheet. Even `--force` cannot publish a previous export retained after an exception or a file replaced after a build. Approval prepares every web asset before replacing public files. Run `python3 -m unittest test_pipeline` from this directory to check dependency, export and metadata regressions.
+
+### Checking the gallery
+
+The gallery, the single-model viewer and the Blender card renderer share `app/models/views.json`.
+Use glTF coordinates (metres, +Y up). An opening shot uses the full bounding sphere unless a
+`radius` and `target` are supplied. For a craft with long antennas, frame the bus and include
+a **Full span** view without a radius. Add named close-ups to `views`. An `interior` can
+have its own opening shot and `sections`. A `cutaway` names a Blender close-up to package
+as a 224px gallery inset. Reapprove the affected model after changing its opening shot or inset.
+
+Run `python3 -m unittest test_pipeline test_collection` here with Pillow installed. This also
+checks the published nozzle names, the Eagle and Huygens assemblies, the light-path nodes,
+camera definitions and correspondence between the landing-page and Voyager record maps.
+From `frontend`, run `npx tsx scripts/aether/check.ts` after changing the launch vehicle,
+flight clock, rail or lunar terrain. It reads the compressed GLB and checks the sled path,
+exit geometry, time mapping and the first 40 metres of free flight.

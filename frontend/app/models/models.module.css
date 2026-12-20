@@ -5,6 +5,7 @@
   flex-direction: column;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background: #0a0a0a;
   color: #ededed;
@@ -99,6 +100,7 @@
   margin: 0; padding: 0.75rem; border-bottom: var(--line);
   font-size: 0.8rem; line-height: 1.5; color: #00ff00;
 }
+.intro a { color: inherit; text-underline-offset: 0.15rem; }
 .intro > span { display: block; max-width: calc(560px - 1.5rem); } /* about two grid cards wide */
 .gridArea { flex: 1; position: relative; min-height: 0; container-type: inline-size; }
 .cards {
@@ -179,7 +181,8 @@
 @media (max-width: 768px) {
   .detail { flex-direction: column; }
   .detail > .viewCell { flex: none; height: 60vh; border-right: none; border-bottom: var(--line); }
-  .sources { width: auto; flex: 1; }
+  .detail:has(> .viewCell + .viewCell) > .viewCell { height: 32dvh; }
+  .sources { width: auto; flex: 1; min-height: 0; }
 }
 
 /* A circuit board's blocks, in the dashboard's sheet cell. */
@@ -195,3 +198,17 @@
 .blocks .active { color: #00ff00; }
 .parts { border-collapse: collapse; width: 100%; }
 .parts td { padding: 0.15rem 0.5rem 0.15rem 0; vertical-align: top; }
+
+.explain {
+  display: grid; gap: 0.4rem; text-align: right; position: absolute; bottom: 0.7rem; right: 0.75rem;
+  z-index: 1; max-width: min(28rem, 73%); pointer-events: none; line-height: 1.45; text-shadow: 0 1px 3px black;
+}
+.explain a { color: #00ff00; pointer-events: auto; }
+
+.cutawayCard { position: relative; }
+.cutaway {
+  position: absolute; z-index: 1; bottom: 0.55rem; right: 0.65rem; color: #bbb; text-align: center;
+  text-decoration: none; background: #090909e0; border: var(--line); padding-bottom: 0.25rem;
+}
+.cutaway img { display: block; width: 4rem; height: 4rem; margin-bottom: 0.25rem; }
+.cutaway:hover, .cutaway:focus-visible { color: #00ff00; border-color: currentColor; }

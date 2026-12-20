@@ -87,4 +87,10 @@ cam.data.clip_start, cam.data.clip_end = dist / 100, dist * 10
 scene.camera = cam
 scene.render.filepath = out
 bpy.ops.render.render(write_still=True)
+# The gallery can show a tiny interior next to the case without downloading
+# a second, multi-megabyte GLB. Reuse a named crop from the same review.
+if detail := view.get("cutaway"):
+    tile = bpy.data.images.load(str(Path(src).parent / "closeups" / f"{detail}.png"))
+    tile.scale(224, 224)
+    tile.save_render(str(Path(out).with_suffix(".inside.webp")), scene=scene)
 print("THUMB_OK", out)

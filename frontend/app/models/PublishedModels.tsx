@@ -12,7 +12,7 @@ import ModelsDashboard, { Viewer, type Focusable } from "./ModelsDashboard";
 import styles from "./models.module.css";
 import Header from "./Header";
 import { PHOTOS } from "./photos";
-import { FinRocketReadout, FinRocketView, type FinRocketData, type Held } from "../circuits/finrocket/FinRocket";
+import { FinRocketReadout, FinRocketView, ServoMarker, type FinRocketData, type Held } from "../circuits/finrocket/FinRocket";
 
 export type Published = {
   probe: string; listed: boolean; title: string; page: string | null; thumb: boolean; logos: string[]; explore: boolean; focus: Focusable[]; explode: string[]; insideFlip: string | null; light: string[]; play: { part?: string; button?: string; note?: string; light?: [number, number] } | null; internal: boolean; grid: boolean;
@@ -85,6 +85,8 @@ export default function PublishedModels({ models, circuit, dashboard }: {
   const model = models.find((m) => m.probe === asked);
   if (model) {
     const probe = model.probe;
+    const requested = params.get("view")?.toLowerCase();
+    const initialShot = presentation(probe).views?.find(view => view.label.toLowerCase() === requested)?.label;
     return (
       <div className={styles.page}>
         <Header>
@@ -93,7 +95,7 @@ export default function PublishedModels({ models, circuit, dashboard }: {
         </Header>
         <div className={styles.detail}>
           <div className={styles.viewCell}>
-            <Viewer probe={probe} title={model.title} url={`/models/${probe}.glb`} breakdown={null} stale={false} explore={model.explore} focusable={model.focus} explodable={model.explode}
+            <Viewer key={probe} probe={probe} initialShot={initialShot} initialInside={!!model.internal && requested === "inside"} title={model.title} url={`/models/${probe}.glb`} breakdown={null} stale={false} explore={model.explore} focusable={model.focus} explodable={model.explode}
               internalUrl={model.internal ? `/models/internal/${probe}.glb` : undefined} insideFlip={model.insideFlip} light={model.light} play={model.play} />
             <Logos model={model} />
             <Photos probe={probe} />
@@ -103,9 +105,10 @@ export default function PublishedModels({ models, circuit, dashboard }: {
       </div>
     );
   }
-  // Vehicles first, then a wide view of the launcher and a live circuit board.
+  // Lead with the launch pad, then the vehicles and the first circuit board.
   const card = (m: Published): CardItem => ({
     key: m.probe, href: m.page ?? `/models?probe=${m.probe}`, url: `/models/${m.grid ? "grid/" : ""}${m.probe}.glb`, title: m.title,
+    cutaway: m.internal && presentation(m.probe).cutaway ? `/models/${m.probe}.inside.webp` : undefined,
     thumb: m.thumb ? `/models/${m.probe}.webp` : undefined, corner: <Logos model={m} />, pivot: m.pivot,
   });
   const OWN = ["aether"];
@@ -117,9 +120,9 @@ export default function PublishedModels({ models, circuit, dashboard }: {
     key: "circuits", href: "/circuits", url: `/circuits/${circuit}.glb`, title: "My circuit experiments",
   }] : [];
   return (
-    <Grid back={{ href: "/", label: "← explore" }} title="Models" rows={[cards, [...own, ...more]]} empty="No published models yet.">
+    <Grid back={{ href: "/", label: "← explore" }} title="Models" rows={[[...own, ...cards, ...more]]} empty="No published models yet.">
       I built these models with my Blender harness using engineering drawings, mission records and photographs.
-      Open a model to inspect its parts and see its sources.
+      Open a model to see its sources, or <Link href="/models?probe=voyager&view=record">find the Golden Record on Voyager</Link>.
     </Grid>
   );
 }
@@ -127,6 +130,8 @@ export default function PublishedModels({ models, circuit, dashboard }: {
 // A circuit board: its blocks beside it (pick one, in the list or on the board, to focus it), then its source.
 export function BoardDetail({ board }: { board: Board }) {
   const [focus, setFocus] = useState<string | null>(null);
+  const [fin, setFin] = useState<number | null>(null);
+  const selection = { fin, onFin: setFin, focus, onFocus: setFocus };
   const held = useRef<Held>({ q: new THREE.Quaternion(), snap: 0 });
   const block = board.blocks.find((b) => b.name === focus);
   return (
@@ -138,14 +143,17 @@ export function BoardDetail({ board }: { board: Board }) {
       <div className={styles.detail}>
         <div className={styles.viewCell}>
           <Viewer probe={board.board} url={`/circuits/${board.board}.glb`} breakdown={null} stale={false} focus={focus} onFocus={setFocus}
-            held={board.finrocket ? held : undefined} />
+            held={board.finrocket ? held : undefined}>
+            {board.finrocket && <ServoMarker fin={fin} focus={focus} />}
+          </Viewer>
         </div>
         {board.finrocket && (
           <div className={styles.viewCell}>
-            <FinRocketView data={board.finrocket} held={held} />
+            <FinRocketView data={board.finrocket} held={held} {...selection} />
           </div>
         )}
         <aside className={styles.sources}>
+          {board.finrocket && <FinRocketReadout data={board.finrocket} held={held} {...selection} />}
           <div className={styles.dim}>{board.purpose}</div>
           <ol className={styles.blocks}>
             {board.blocks.map((b) => (
@@ -166,7 +174,6 @@ export function BoardDetail({ board }: { board: Board }) {
               </tbody>
             </table>
           )}
-          {board.finrocket && <FinRocketReadout data={board.finrocket} held={held} />}
           <div className={styles.dim}>
             Design: <a href={board.source.url} target="_blank" rel="noopener noreferrer">{board.source.title}</a> by {board.source.author}, {board.source.licence}.
             Parts are KiCad&apos;s 3D library models.
@@ -198,7 +205,7 @@ function Sources({ sources }: { sources: Published["sources"] }) {
 }
 
 // A card in a grid: its model spinning (its thumbnail until then), a title, and a corner (logos).
-export type CardItem = { key: string; href: string; url: string; title: string; poster?: string; thumb?: string; corner?: React.ReactNode; pivot?: [number, number, number] | null };
+export type CardItem = { key: string; href: string; url: string; title: string; poster?: string; cutaway?: string; thumb?: string; corner?: React.ReactNode; pivot?: [number, number, number] | null };
 
 // A page of cards (/models, /circuits): the header, the intro in green, then the cards, each row of
 // `rows` starting a new line of the grid.
@@ -233,6 +240,15 @@ export function Grid({ back, title, rows, empty, children }: {
                 <img src={c.poster} alt="" width={1440} height={720} />
                 <span>{c.title} · Lunar mass driver ↗</span>
               </Link>
+            ) : c.cutaway ? (
+              <div key={c.key} className={styles.cutawayCard}>
+                <Card item={c} spin={spin} root={scroller} />
+                <Link href={`/models?probe=${c.key}&view=inside`} className={styles.cutaway} aria-label={`Inside ${c.title}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={c.cutaway} width={72} height={72} alt="" loading="lazy" />
+                  Inside ↗
+                </Link>
+              </div>
             ) : <Card key={c.key} item={c} spin={spin} root={scroller} />),
           ])}
         </div>
