@@ -1,0 +1,71 @@
+.bench {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #090909;
+}
+
+.scene { flex: 1; min-height: 0; }
+.tools, .caption, .signal, .rates { display: flex; align-items: center; justify-content: space-between; }
+.tools { justify-content: flex-start; gap: 0.5rem; padding: 0.5rem 0.75rem 0; }
+.tools button, .marker, .readout button {
+  color: #bbb;
+  border: 1px solid transparent;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  white-space: nowrap;
+  padding: 0;
+}
+.tools button { border-color: #505050; min-height: 25px; padding: 0.28rem 0.55rem; }
+.tools button:first-child { border-color: #00ff00; }
+.caption {
+  min-height: 2rem;
+  gap: 0.5rem;
+  padding: 0 0.75rem;
+  color: #aaa;
+  font-variant-numeric: tabular-nums;
+}
+.caption span:last-child { color: #00ff00; }
+.marker {
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  border-color: #666;
+  background: #0a0a0ae0;
+  color: white;
+  font: 12px var(--font-roboto-mono), monospace;
+}
+.marker[aria-pressed="true"], .tools button[aria-pressed="true"] {
+  background: #00ff00;
+  color: #090909;
+  border-color: #00ff00;
+}
+.tools button:hover, .marker:hover { border-color: #a2ffa2; }
+@container (max-width: 295px) {
+  .tools, .caption { gap: 0.25rem; padding-inline: 0.35rem; font-size: 0.69rem; }
+  .tools button { padding-inline: 0.3rem; }
+}
+
+.readout { font-variant-numeric: tabular-nums; border-top: var(--line); padding-top: 0.45rem; }
+.signal button { padding-block: 0.3rem; }
+.signal button span { color: #777; }
+.rates { margin: 0.25rem 0 0.42rem; }
+.row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 2.8rem 3rem 2rem 1fr 3.2rem;
+  text-align: left;
+  min-height: max(27px, 1.8rem);
+  width: 100%;
+}
+.row > :last-child { text-align: right; }
+.readout button:hover, .readout summary:hover { color: white; }
+.readout button[aria-pressed="true"] { color: #00ff00; }
+.row[aria-pressed="true"] { background: #00ff0012; }
+.meter { position: relative; height: 3px; background: #333; }
+.meter::after { content: ""; position: absolute; left: 50%; top: -3px; height: 9px; width: 1px; background: #777; }
+.meter i { position: absolute; height: 100%; background: currentColor; }
+.readout p { color: #aaa; margin: 0.55rem 0; }
+.readout summary { cursor: pointer; color: #bbb; }
