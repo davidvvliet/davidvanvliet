@@ -28,7 +28,46 @@
     "tolerance": 0.005,
     "image": "screen.png",
     "rotate": 0,
-    "roughness": 0.9
+    "roughness": 0.94,
+    "sheen": 0.02
+   }
+  ],
+  "finishes": [
+   {
+    "block": "E-paper display",
+    "color": [
+     0.26327,
+     0.27384,
+     0.26327
+    ],
+    "tolerance": 0.0004,
+    "metallic": 0.0,
+    "roughness": 0.34,
+    "sheen": 0.18
+   },
+   {
+    "block": "E-paper display",
+    "color": [
+     0.57048,
+     0.34239,
+     0.05088
+    ],
+    "tolerance": 0.0004,
+    "metallic": 0.0,
+    "roughness": 0.6,
+    "sheen": 0.15
+   },
+   {
+    "block": "E-paper display",
+    "color": [
+     0.44799,
+     0.23302,
+     0.02721
+    ],
+    "tolerance": 0.0004,
+    "metallic": 0.0,
+    "roughness": 0.66,
+    "sheen": 0.15
    }
   ]
  },

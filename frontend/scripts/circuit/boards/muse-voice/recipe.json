@@ -28,9 +28,35 @@
     "tolerance": 0.001,
     "image": "screen.png",
     "rotate": 180,
+    "roughness": 0.43,
+    "glow": 0.16,
+    "sheen": 0.045
+   }
+  ],
+  "finishes": [
+   {
+    "block": "Round display",
+    "color": [
+     0.00719,
+     0.00719,
+     0.00854
+    ],
+    "tolerance": 0.0004,
+    "metallic": 0.0,
+    "roughness": 0.23,
+    "sheen": 0.24
+   },
+   {
+    "block": "Round display",
+    "color": [
+     0.57048,
+     0.34239,
+     0.05088
+    ],
+    "tolerance": 0.0004,
+    "metallic": 0.0,
     "roughness": 0.6,
-    "glow": 0.6,
-    "sheen": 0.05
+    "sheen": 0.15
    }
   ]
  },

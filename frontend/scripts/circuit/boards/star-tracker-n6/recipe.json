@@ -21,7 +21,144 @@
   },
   "rules": "boards/star-tracker-n6/rules.kicad_pro",
   "ground_fill": "GND",
-  "mask": "Black"
+  "mask": "Black",
+  "screens": [
+   {
+    "block": "Global Shutter Camera, 16 mm lens",
+    "color": [
+     0.00598,
+     0.0049,
+     0.0049
+    ],
+    "tolerance": 0.0004,
+    "image": "../star-tracker-hat/lens-focus.png",
+    "wrap": {
+     "center_deg": -90
+    },
+    "filter": "linear",
+    "roughness": 0.45
+   },
+   {
+    "block": "Global Shutter Camera, 16 mm lens",
+    "color": [
+     0.0049,
+     0.00598,
+     0.0049
+    ],
+    "tolerance": 0.0004,
+    "image": "../star-tracker-hat/lens-aperture.png",
+    "wrap": {
+     "center_deg": -90
+    },
+    "filter": "linear",
+    "roughness": 0.45
+   }
+  ],
+  "finishes": [
+   {
+    "block": "Global Shutter Camera, 16 mm lens",
+    "color": [
+     0.60383,
+     0.60383,
+     0.57048
+    ],
+    "tolerance": 0.002,
+    "metallic": 1.0,
+    "roughness": 0.12
+   },
+   {
+    "block": "Global Shutter Camera, 16 mm lens",
+    "color": [
+     0.34239,
+     0.34239,
+     0.31855
+    ],
+    "tolerance": 0.002,
+    "metallic": 1.0,
+    "roughness": 0.35
+   },
+   {
+    "block": "Global Shutter Camera, 16 mm lens",
+    "color": [
+     0.10654,
+     0.10654,
+     0.10048
+    ],
+    "tolerance": 0.002,
+    "metallic": 1.0,
+    "roughness": 0.35
+   },
+   {
+    "block": "Global Shutter Camera, 16 mm lens",
+    "color": [
+     0.60383,
+     0.42003,
+     0.10048
+    ],
+    "tolerance": 0.002,
+    "metallic": 1.0,
+    "roughness": 0.3
+   },
+   {
+    "block": "Global Shutter Camera, 16 mm lens",
+    "color": [
+     0.00854,
+     0.23302,
+     0.43388
+    ],
+    "tolerance": 0.002,
+    "metallic": 0.6,
+    "roughness": 0.3
+   },
+   {
+    "block": "Global Shutter Camera, 16 mm lens",
+    "color": [
+     0.00232,
+     0.0049,
+     0.00719
+    ],
+    "tolerance": 0.0004,
+    "metallic": 0.0,
+    "roughness": 0.12,
+    "sheen": 0.12,
+    "tint": [
+     0.35,
+     0.75,
+     0.45
+    ]
+   },
+   {
+    "block": "Global Shutter Camera, 16 mm lens",
+    "color": [
+     0.01341,
+     0.01739,
+     0.02721
+    ],
+    "tolerance": 0.002,
+    "metallic": 0.3,
+    "roughness": 0.15
+   },
+   {
+    "block": "Global Shutter Camera, 16 mm lens",
+    "metallic": 0.0,
+    "roughness": 0.45
+   },
+   {
+    "block": "Camera cable",
+    "metallic": 0.0,
+    "roughness": 0.6
+   },
+   {
+    "block": "Baffle",
+    "metallic": 0.0,
+    "roughness": 0.9
+   },
+   {
+    "block": "Mount",
+    "metallic": 0.28,
+    "roughness": 0.39
+   }
+  ]
  },
  "blocks": {
   "bus": {
