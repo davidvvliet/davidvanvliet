@@ -1,0 +1,366 @@
+hip,name,lightYears,spectral
+32349,Sirius,8.6,A
+30438,Canopus,310,F
+71683,Alpha Centauri,4.4,G
+69673,Arcturus,37,K
+91262,Vega,25,A
+24608,Capella,43,G
+24436,Rigel,860,B
+37279,Procyon,11,F
+7588,Achernar,140,B
+27989,Betelgeuse,550,M
+11767,Polaris,430,F
+25336,Bellatrix,250,B
+25930,Mintaka,1200,O
+26311,Alnilam,2000,B
+26727,Alnitak,1260,O
+27366,Saiph,650,B
+26207,Meissa,1100,O
+60718,Acrux,320,B
+62434,Mimosa,280,B
+61084,Gacrux,89,M
+59747,Imai,345,B
+60260,Ginan,230,K
+33579,Adhara,430,B
+34444,Wezen,1600,F
+30324,Mirzam,490,B
+35904,Aludra,2000,B
+30122,Furud,360,B
+54061,Dubhe,123,K
+53910,Merak,80,A
+58001,Phecda,83,A
+59774,Megrez,81,A
+62956,Alioth,83,A
+65378,Mizar,83,A
+67301,Alkaid,104,B
+72607,Kochab,130,K
+75097,Pherkad,490,A
+85822,Yildun,172,A
+82080,Epsilon Ursae Minoris,300,G
+77055,Zeta Ursae Minoris,380,A
+79822,Eta Ursae Minoris,97,F
+28360,Menkalinan,81,A
+28380,Mahasim,166,A
+23015,Hassaleh,490,K
+23416,Almaaz,2000,F
+23767,Haedus,243,B
+23453,Saclateni,790,K
+25428,Elnath,134,B
+3179,Schedar,228,K
+746,Caph,54,F
+4427,Navi,550,B
+6686,Ruchbah,99,A
+8886,Segin,440,B
+102098,Deneb,2600,A
+100453,Sadr,1800,F
+102488,Aljanah,72,K
+97165,Fawaris,165,B
+95947,Albireo,430,K
+104732,Zeta Cygni,143,G
+95853,Iota Cygni,121,A
+94779,Kappa Cygni,124,G
+92420,Sheliak,960,B
+93194,Sulafat,620,B
+92791,Delta Lyrae,740,M
+91971,Zeta Lyrae,156,A
+91919,Epsilon Lyrae,160,A
+72105,Izar,202,K
+67927,Muphrid,37,G
+71075,Seginus,87,A
+73555,Nekkar,225,G
+74666,Delta Bootis,122,G
+71053,Rho Bootis,160,K
+69732,Xuange,99,A
+10064,Beta Trianguli,127,A
+8796,Mothallah,63,F
+10670,Gamma Trianguli,112,A
+49669,Regulus,79,B
+57632,Denebola,36,A
+50583,Algieba,130,K
+54872,Zosma,58,A
+54879,Chertan,165,A
+50335,Adhafera,274,F
+48455,Rasalas,124,K
+47908,Algenubi,247,G
+65474,Spica,250,B
+61941,Porrima,38,F
+63608,Vindemiatrix,110,G
+66249,Heze,74,A
+63090,Auva,198,M
+57757,Zavijava,36,F
+60129,Zaniah,265,A
+69701,Syrma,70,F
+68702,Hadar,390,B
+68933,Menkent,59,K
+61932,Muhlifain,130,A
+66657,Epsilon Centauri,430,B
+71352,Eta Centauri,310,B
+68002,Zeta Centauri,380,B
+59196,Delta Centauri,400,B
+65109,Iota Centauri,59,A
+80763,Antares,550,M
+85927,Shaula,570,B
+86228,Sargas,300,F
+78401,Dschubba,490,B
+82396,Larawag,64,K
+86670,Girtab,480,B
+78820,Acrab,400,B
+85696,Lesath,580,B
+81266,Paikauhale,470,B
+78265,Fang,460,B
+80112,Alniyat,570,B
+87073,Iota Scorpii,1900,F
+82514,Mu Scorpii,500,B
+84143,Eta Scorpii,73,F
+82729,Zeta Scorpii,130,K
+90185,Kaus Australis,143,B
+92855,Nunki,228,B
+93506,Ascella,88,A
+89931,Kaus Media,350,K
+90496,Kaus Borealis,78,K
+94141,Albaldah,510,F
+88635,Alnasl,97,K
+92041,Phi Sagittarii,240,B
+93864,Tau Sagittarii,120,K
+21421,Aldebaran,65,K
+26451,Tianguan,440,B
+20894,Chamukuy,150,A
+18724,Lambda Tauri,480,B
+20889,Ain,147,K
+20205,Prima Hyadum,154,K
+20455,Secunda Hyadum,156,K
+17702,Alcyone,440,B
+17847,Atlas,440,B
+17499,Electra,440,B
+17573,Maia,440,B
+17608,Merope,440,B
+17531,Taygeta,440,B
+37826,Pollux,34,K
+36850,Castor,51,A
+31681,Alhena,109,A
+30343,Tejat,230,M
+32246,Mebsuta,840,G
+29655,Propus,380,M
+32362,Alzirr,59,F
+35550,Wasat,60,F
+37740,Kappa Geminorum,141,G
+34088,Mekbuda,1200,F
+97649,Altair,17,A
+97278,Tarazed,395,K
+93747,Okab,83,A
+99473,Theta Aquilae,290,B
+95501,Delta Aquilae,50,F
+93805,Lambda Aquilae,125,B
+98036,Alshain,45,G
+97804,Eta Aquilae,1400,F
+113368,Fomalhaut,25,A
+109268,Alnair,101,B
+112122,Tiaki,170,M
+108085,Aldhanab,210,B
+112623,Epsilon Gruis,130,A
+110997,Delta Gruis,300,G
+45238,Miaplacidus,113,A
+41037,Avior,610,K
+45556,Aspidiske,690,A
+52419,Theta Carinae,460,B
+48002,Upsilon Carinae,1600,A
+39953,Regor,1100,O
+42913,Alsephina,80,A
+44816,Suhail,545,K
+45941,Markeb,570,B
+52727,Mu Velorum,117,G
+39429,Naos,1080,O
+35264,Pi Puppis,810,K
+39757,Tureis,64,F
+32768,Tau Puppis,182,K
+15863,Mirfak,510,F
+14576,Algol,90,B
+18246,Zeta Persei,750,B
+18532,Epsilon Persei,640,B
+14328,Gamma Persei,240,G
+17358,Delta Persei,520,B
+13268,Miram,1000,K
+14668,Misam,112,K
+677,Alpheratz,97,B
+5447,Mirach,197,M
+9640,Almach,350,K
+3092,Delta Andromedae,105,K
+7607,Nembus,169,K
+4436,Mu Andromedae,130,A
+113881,Scheat,196,M
+113963,Markab,133,B
+1067,Algenib,390,B
+107315,Enif,690,K
+112158,Matar,215,G
+112029,Homam,209,B
+112748,Sadalbari,106,G
+109427,Biham,92,A
+100751,Peacock,179,B
+102395,Beta Pavonis,135,A
+99240,Delta Pavonis,20,G
+23875,Cursa,89,A
+13847,Acamar,165,A
+18543,Zaurak,203,M
+17378,Rana,29,K
+10602,Phi Eridani,155,B
+20042,Upsilon4 Eridani,178,B
+9007,Chi Eridani,57,G
+15474,Tau4 Eridani,300,M
+16537,Ran,10.5,K
+21393,Theemin,209,G
+21594,Sceptrum,110,K
+13701,Azha,137,K
+21444,Nu Eridani,590,B
+19587,Beid,122,F
+12486,Iota Eridani,145,K
+11407,Kappa Eridani,530,B
+23972,Lambda Eridani,1000,B
+19849,Keid,16.3,K
+80816,Kornephoros,148,G
+84345,Rasalgethi,360,M
+81693,Zeta Herculis,35,G
+84379,Sarin,75,A
+84380,Pi Herculis,367,K
+86974,Mu Herculis,27,G
+81833,Eta Herculis,111,G
+87933,Xi Herculis,137,G
+80170,Gamma Herculis,193,A
+86414,Iota Herculis,501,B
+88794,Omicron Herculis,349,B
+79992,Tau Herculis,321,B
+87808,Theta Herculis,795,K
+83207,Epsilon Herculis,165,A
+81126,Sigma Herculis,300,B
+79101,Phi Herculis,240,B
+85693,Maasym,393,K
+86032,Rasalhague,49,A
+84012,Sabik,88,A
+81377,Zeta Ophiuchi,440,O
+86742,Cebalrai,83,K
+79593,Yed Prior,160,M
+83000,Kappa Ophiuchi,88,K
+79882,Yed Posterior,107,G
+84970,Theta Ophiuchi,436,B
+88048,Nu Ophiuchi,142,G
+87108,Gamma Ophiuchi,97,A
+87833,Eltanin,154,K
+80331,Eta Draconis,91,G
+85670,Rastaban,380,G
+94376,Altais,98,G
+83895,Aldhibah,417,B
+75458,Edasich,100,K
+89937,Chi Draconis,26,F
+68756,Thuban,261,A
+87585,Grumium,112,K
+56211,Giausar,377,M
+61281,Kappa Draconis,465,B
+97433,Tyl,153,G
+78527,Theta Draconis,70,F
+85829,Nu2 Draconis,98,F
+105199,Alderamin,49,A
+116727,Errai,45,K
+106032,Alfirk,685,B
+109492,Zeta Cephei,989,K
+102422,Eta Cephei,47,K
+112724,Iota Cephei,120,K
+110991,Delta Cephei,917,F
+107259,Mu Cephei,27408,M
+109857,Epsilon Cephei,85,F
+36188,Gomeisa,162,B
+36284,Gamma Canis Minoris,1041,K
+59803,Gienah,154,B
+61359,Kraz,148,G
+60965,Algorab,86,A
+59316,Minkar,308,K
+59199,Alchiba,49,F
+61174,Eta Corvi,60,F
+46390,Alphard,180,K
+64962,Gamma Hydrae,128,G
+43813,Zeta Hydrae,153,G
+52943,Nu Hydrae,137,K
+68895,Pi Hydrae,106,K
+43109,Epsilon Hydrae,129,G
+56343,Xi Hydrae,131,G
+49841,Lambda Hydrae,109,K
+51069,Mu Hydrae,244,K
+45336,Theta Hydrae,120,B
+47431,Iota Hydrae,253,K
+48356,Upsilon1 Hydrae,248,G
+42313,Delta Hydrae,177,A
+57936,Beta Hydrae,310,B
+42799,Eta Hydrae,511,B
+43234,Rho Hydrae,312,A
+42402,Sigma Hydrae,375,K
+49402,Upsilon2 Hydrae,328,B
+56922,Omicron Hydrae,460,B
+74785,Zubeneschamali,185,B
+72622,Zubenelgenubi,76,A
+73714,Brachium,260,M
+76470,Upsilon Librae,210,K
+76600,Tau Librae,367,B
+76333,Gamma Librae,161,G
+77853,Theta Librae,167,G
+74392,Iota1 Librae,380,B
+107556,Deneb Algedi,39,F
+100345,Dabih,388,G
+100064,Algedi,109,G
+106985,Nashira,171,F
+105881,Zeta Capricorni,442,G
+104139,Theta Capricorni,149,A
+102978,Omega Capricorni,553,M
+102485,Psi Capricorni,48,F
+105515,Iota Capricorni,201,G
+106723,Epsilon Capricorni,887,B
+107188,Kappa Capricorni,305,G
+106278,Sadalsuud,546,G
+109074,Sadalmelik,660,G
+113136,Skat,141,A
+114341,88 Aquarii,257,K
+102618,Albali,244,B
+112961,Lambda Aquarii,365,M
+110395,Sadachbia,126,A
+112716,Tau2 Aquarii,326,M
+115438,98 Aquarii,164,K
+111497,Eta Aquarii,178,B
+110003,Ancha,191,G
+114724,Phi Aquarii,227,M
+114855,Psi1 Aquarii,148,K
+109139,Iota Aquarii,211,B
+114119,86 Aquarii,189,G
+110960,Zeta1 Aquarii,95,F
+110672,Pi Aquarii,1096,B
+7097,Alpherg,373,G
+114971,Gamma Piscium,135,G
+9487,Alrescha,151,A
+118268,Omega Piscium,108,F
+116771,Iota Piscium,45,F
+8198,Torcular,260,G
+4906,Epsilon Piscium,183,G
+115830,Theta Piscium,169,K
+3786,Delta Piscium,300,K
+7884,Nu Piscium,365,K
+116928,Lambda Piscium,105,A
+5586,Tau Piscium,172,K
+113889,Beta Piscium,405,B
+8833,Xi Piscium,196,G
+5571,Chi Piscium,405,G
+5742,Phi Piscium,399,K
+6193,Upsilon Piscium,321,A
+7007,Mu Piscium,350,K
+9884,Hamal,66,K
+8903,Sheratan,59,A
+13209,Bharani,166,B
+14838,Botein,165,G
+8832,Gamma2 Arietis,166,A
+13914,Epsilon Arietis,332,A
+9153,Lambda Arietis,132,F
+25985,Arneb,2219,F
+25606,Nihal,156,G
+23685,Epsilon Leporis,209,K
+24305,Mu Leporis,170,B
+27288,Zeta Leporis,73,A
+27072,Gamma Leporis,29,F
+28103,Eta Leporis,49,F
+27654,Delta Leporis,115,K
+24845,Lambda Leporis,977,B
+24327,Kappa Leporis,467,B
