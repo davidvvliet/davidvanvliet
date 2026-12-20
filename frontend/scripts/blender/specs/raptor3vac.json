@@ -221,7 +221,21 @@
           "source": "photo_hotstage: fine tube wall over the whole bell; tube count estimated (about 2 cm tubes at the exit)"
         },
         "split_below_throat": 0.0,
-        "per_tile": 2
+        "per_tile": 2,
+        "inner": {
+          "value": {
+            "material": "rvac_bell",
+            "per_tile": 2,
+            "groove": 0.68,
+            "edge_margin": 0.02,
+            "soot": {
+              "material": "raptor_dark",
+              "from": 0.06,
+              "to": 0.98
+            }
+          },
+          "source": "photo_ship_underside, the bore has the same metallic wall as the outside. Use the coating gradient parameter to approximate cavity shading toward the throat. Groove contrast and falloff are visual estimates. No measured soot deposit is implied."
+        }
       },
       "hoops": {
         "count": {

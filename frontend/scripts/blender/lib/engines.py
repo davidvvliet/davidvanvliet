@@ -308,6 +308,40 @@ def _hex(mat_name):
     col, metallic, rough = materials.definition(mat_name)
     return "#" + "".join(f"{int(round(255 * (c ** (1 / 2.2)))):02x}" for c in col), metallic, rough
 
+def _bell_finish(obj, name, mat_name, finish, length):
+    """Coated bell. Paint the outside, the thin cut edge and the shaded
+    bore in a single atlas. Keeping one primitive matters in large clusters."""
+    import numpy as np
+    from lib import tiling
+    outer, metallic, rough = _hex(mat_name)
+    bright = tiling.srgb(_hex(finish["edge"])[0])
+    coating = tiling.srgb(outer)
+    # Shallow variations in the coating. Use periodic noise so the seam at
+    # the back of the bell does not show. The neck is occluded by the wall.
+    h, w = 256, 384
+    grain = tiling._noise(h, w, 14, 24, 41) + 0.35*tiling._noise(h, w, 3, 5, 42)
+    wall = coating[None, None] * (1 + finish["spread"] * grain[..., None])
+    v = np.clip((np.arange(h)[:, None] + 0.5) / h, 0, 1)
+    inner = (coating + (bright - coating) * finish["lining"]) * (1 - finish["falloff"] * v)
+    inner = np.tile(inner[:, None], (1, w, 1))
+    rim = np.tile(bright, (32, w, 1))
+    image = np.concatenate((wall, rim, inner))
+    tex = tiling.image(name, name + "_finish", image.astype(np.float32), "sRGB")
+    me = obj.data
+    me.materials[0] = materials.image(name + "_finish", tex, metallic=metallic,
+                                     roughness=finish["roughness"])
+    uv = me.uv_layers.new(name="UVMap")
+    for f in me.polygons:
+        ac = math.atan2(f.center.y, f.center.x)
+        inside = f.normal.xy.dot(f.center.xy) < 0
+        for li in f.loop_indices:
+            p = me.vertices[me.loops[li].vertex_index].co
+            a = math.atan2(p.y, p.x)
+            u = ((a - ac + math.pi) % (2 * math.pi) - math.pi + ac) / (2 * math.pi)
+            y = 4 + p.z / length * (h - 8)
+            y += h + len(rim) if inside else 0
+            uv.data[li].uv = (u, 0.5 if abs(f.normal.z) > 0.9999 else y / len(image))
+
 def _tube_wall(obj, name, t, L, mat_name):
     """Give the nozzle the tube-wall texture: t {count (tubes round the top), split_below_throat
     (where each tube splits in two; omit for none), per_tile}. u counts tubes round the axis,
@@ -350,7 +384,12 @@ def _tube_wall(obj, name, t, L, mat_name):
                 vv = p.z / L
             else:
                 vv = 0.5 * p.z / zs if p.z < zs else 0.5 + 0.5 * (p.z - zs) / (L - zs)
-            uv.data[li].uv = (a / (2 * math.pi) * rp, p.z / L if inside else vv)
+            # Keep inward-facing gradients away from the opposite edge
+            # when the sampler wraps at the throat or exit.
+            if inside:
+                pad = inn.get("edge_margin", 0)
+                vv = pad + (1 - 2 * pad) * p.z / L
+            uv.data[li].uv = (a / (2 * math.pi) * rp, vv)
 
 def _flanges(name, p, material):
     """Rings round a pipe at fractions of its length along its straight runs (bends ignored)."""
@@ -515,7 +554,7 @@ def _rocket(name, e, lod, *, installed=False, shielded=False):
     ring = outer + [(r, z) for r, z in reversed(inner)]
     objs = [parts.lathe(f"{name}_nozzle", ring, closed=True, segments=bell_seg,
                         material=mats.get("nozzle", "dark_metal"))]
-    if installed:
+    if installed or "finish" in nz or "inner" in nz.get("tubes", {}):
         # Keep the narrow radial end faces out of the smooth wall normals.
         # Otherwise the lip rolls the last strip of the wall through 45°.
         for face in objs[0].data.polygons:
@@ -523,6 +562,8 @@ def _rocket(name, e, lod, *, installed=False, shielded=False):
                 face.use_smooth = False
     if (lod == "full" or installed) and "tubes" in nz:
         _tube_wall(objs[0], name, nz["tubes"], L, mats.get("nozzle", "dark_metal"))
+    elif (lod == "full" or installed) and "finish" in nz:
+        _bell_finish(objs[0], name, mats["nozzle"], nz["finish"], L)
     # Chamber: from the throat, a cosine blend out to the chamber's radius over the convergent
     # length, the cylinder, then the injector dome into the powerhead.
     rc = ch["diameter"] / 2

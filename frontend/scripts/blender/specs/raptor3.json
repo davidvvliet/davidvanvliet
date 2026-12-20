@@ -218,6 +218,16 @@
           ]
         ],
         "source": "photo_cmp, scaled by Raptor 1's nozzle exit in the same photo (faa_plume's 51.226 in = 767 px, so 1.696 mm/px; all three engines stand side by side on identical pallets, camera level with their middles); estimated: the collar under the big ring (y 1452-1490)"
+      },
+      "finish": {
+        "value": {
+          "edge": "raptor_steel",
+          "spread": 0.14,
+          "lining": 0.53,
+          "falloff": 0.76,
+          "roughness": 0.52
+        },
+        "source": "photo_cmp, the softly mottled dark surface beside the serial and the narrow highlight at the lip. Visual estimates for rendering. Spread and roughness control the coating. The bore is unseen, shaded between the bell and flange colours with a depth falloff to approximate occlusion."
       }
     },
     "chamber": {
