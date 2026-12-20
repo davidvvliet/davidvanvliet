@@ -106,7 +106,7 @@
       "read": "2026-10-27",
       "licence": "'These assets are free and without copyright.' (repo README)",
       "archive": "https://github.com/nasa/NASA-3D-Resources/tree/43016a2b2bf292ff5581ee760fa81732f8124a54/3D%20Models/Voyager%20Probe%20(B)",
-      "credit": "NASA 3D Resources, Voyager model (layout reference): https://github.com/nasa/NASA-3D-Resources"
+      "credit": "NASA 3D Resources, Voyager Probe (B), layout reference, projected surface colours and tex_01 artwork: https://github.com/nasa/NASA-3D-Resources"
     },
     {
       "id": "travel_guide",
@@ -400,11 +400,14 @@
     },
     "feed_platform": {
       "value": {
-        "z": 1.87,
-        "diameter": 0.61,
-        "top_z": 2.33
+        "profile": [[0,1.867],[0.054,1.878],[0.104,1.897],[0.15,1.917],[0.192,1.933],[0.231,1.953],[0.265,1.972],[0.296,1.987],[0.331,1.987],[0.331,2.017],[0,2.017]],
+        "tip": [[0.094,1.978],[0.065,2.217],[0.038,2.217],[0.038,2.297],[0.087,2.297],[0.087,2.311],[0,2.311]],
+        "rod": 0.012,
+        "shoes": [[0,-0.918],[0.806,0.437],[-0.806,0.437]],
+        "pairs": [[[-0.262,-0.169],[0.262,-0.169]],[[0.277,-0.142],[0.026,0.313]],[[-0.277,-0.142],[-0.026,0.313]]],
+        "deck_z": 1.999
       },
-      "note": "region |x|,|y|<0.7, z>1.40 (above the dish rim), NASA model"
+      "note": "NASA Voyager Probe (B) tex_02_AO edges spanning over 0.5 m vertically between z=0.8 and 2.5. Six groups run from three common feet to paired deck brackets. Average their end positions and mirror about the corrected x=0 plane. Foot heights follow the fitted reflector. Radii and elevations of subreflector and tip from 5 mm slices of tex_02_AO and tex_01 above z=1.855 within 0.39 m of the axis. Rod section, fittings, short upper stem and solid backing are estimated."
     },
     "feed_horn": {
       "value": {
@@ -1095,6 +1098,11 @@
       "note": "NASA model (nasa_3d_voyager), measured from its loose pieces (each strut is several flat faces, merged; endpoints are the ends along the principal axis). top_blanket: the domed thermal blanket on the bus top, [r, z] from the outer envelope of its 672-vertex piece in 5 cm radius bands (mid z of each band; the blanket is draped, so z varies by up to 4 cm at one radius); it replaces a 0.35 m post that stood in for it. bottom_plate: the decagonal plate under the bus, corners 0.97-0.98 m out at z -0.238, same turn as the bus; its top is set on our bus bottom. under_legs: eight legs from four bus corners to eight feet at z -1.041 (the reference has no adapter ring; it replaces four estimated struts and a ring). Leg radius from the spread of each leg's faces (about 25 mm across). under_panel: a flat panel under the bus on the +y side, frame edges as given, two faces 15 mm apart; carried by two struts from near the +y feet. record_boxes: a small box under the golden record and one opposite it, bounds of their faces. top_boxes: two units on the bus top at -x/-y, each a grille housing overhanging the bus edge and a body box behind it, measured in axes along top_boxes_axis (the body's top slopes from z 0.384 to 0.442 in the reference; built flat). ring_struts: two V pairs from the bus top to the upper ring's base on the +-x sides. Struts from the bus to the science and magnetometer boom roots are left for the boom pass."
     }
   },
+  "artwork": {
+    "source": "nasa_3d_voyager",
+    "file": "refs/voyager/tex_01.png",
+    "note": "Voyager Probe (B).glb from the pinned NASA archive, Git blob bb997a2f539b54574d6e24a8123855ecc83748ac. Save locally as out/voyager/B.glb. The unmodified PNG at images[1] supplies the lens and metal patches for the smallest pieces. Pixel bounds in probes/voyager.py. Fitting sizes, louvre spacing, blanket folds, lens depths, seam positions and material response are estimated."
+  },
   "open_questions": [
     "Surface finishes (gold/black blankets, bare metal): no document; photos needed.",
     "Whip directions relative to the booms: PRA paper Fig. 5 text unreadable; needs a visual check.",
@@ -1108,7 +1116,7 @@
   "budget": {
     "triangles": 50000,
     "glb_bytes": 2000000,
-    "note": "Raised from the 1.5 MB default (David, 2026-10-27, chose 'Raise to 2 MB') for the 2048 px baked colour atlas at JPEG quality 88."
+    "note": "Raised from the 1.5 MB default (David, 2026-10-27, chose 'Raise to 2 MB') for the 2048 px projected atlas. The engraving stays at full resolution."
   },
   "sheet_frame": {
     "min": [
@@ -1236,7 +1244,7 @@
     }
   },
   "bake": {
-    "note": "Base colour projected from NASA's 3D model (nasa_3d_voyager: one 1024 px photo-textured atlas, about 7.5 mm/px on the dish and 10 mm/px on the bus, so a 2048 px atlas holds all its detail). Two passes like Perseverance's: a near one, then a far one for stand-in faces the near pass misses. '_root' (a 24-vertex box with no material) is left out. No normal map: NASA's geometry adds little and the budget is 1.5 MB.",
+    "note": "Base colour from NASA Voyager Probe (B) projected in two passes. Near and far rays cover the main panels. Trusses and fittings use explicit tex_01 coordinates to keep detail on narrow parts. The engraving has its own colour and normal maps. Omit the unpainted root box.",
     "source": "nasa_3d_voyager",
     "size": 2048,
     "ignore": [
