@@ -32,15 +32,19 @@
     "interior": { "direction": [1, 0.37, 0.43], "target": [-0.03, 0.17, 0.01], "radius": 0.32 },
     "sections": [{ "label": "Tube", "direction": [-1, 0.18, 0.17], "target": [-0.046, 0.18, -0.008], "radius": 0.217 }]
   },
-  "huygens": { "direction": [0.61, 0.46, 1], "scale": 0.79 },
+  "huygens": {
+    "direction": [0.61, 0.46, 1], "scale": 0.79,
+    "separated": { "direction": [0.52, 0.26, 1], "target": [0, 0.12, 0], "radius": 2.1 }
+  },
   "finrocket": { "direction": [-0.28, 0.1, 1], "scale": 0.95,
-    "views": [{ "label": "Fins", "direction": [0.53, -0.42, 1], "target": [0, 0.07, 0], "radius": 0.16 }]
+    "views": [{ "label": "Fins", "direction": [0.53, -0.42, 1], "target": [0, 0.07, 0], "radius": 0.19 }]
   },
   "xlr99": { "direction": [0.25, 0.25, 1], "scale": 0.91, "rim": true,
     "views": [{ "label": "Truss", "direction": [1, 0.41, 0.65], "target": [0.1, 1.1, 0], "radius": 0.72 },
       { "label": "Connectors", "direction": [-0.87, 0.24, 1], "target": [0.255, 0.97, 0.252], "radius": 0.205 }]
   },
   "eagle": {
+    "separated": { "direction": [0.42, 0.14, 1], "target": [0, 5.0, 0], "radius": 6.18 },
     "direction": [0.42, 0.14, 1], "target": [0, 3.1, 0], "radius": 4.65, "rim": true,
     "views": [
       { "label": "Hatch", "direction": [0.16, 0.08, 1], "target": [0, 4.31, 1.72], "radius": 1.22 },
@@ -78,6 +82,7 @@
     ]
   },
   "cassini": {
+    "released": { "direction": [0.34, 0.28, 1], "target": [1.8, -1.16, 0], "radius": 2.0 },
     "direction": [0.66, 0.31, 0.87], "target": [0, 0.08, 0], "radius": 4.315, "rim": true,
     "views": [
       { "label": "Huygens", "direction": [1, 0.15, 0.26], "target": [1.4, -1.16, 0], "radius": 1.85 },
@@ -88,7 +93,9 @@
     "direction": [-0.7, 0.13, 0.8], "scale": 0.85, "rim": true,
     "views": [{ "label": "Turbopump", "direction": [1, 0.38, 0.45], "target": [1.1, 4.86, 0], "radius": 1.35 }]
   },
-  "x15": { "direction": [0.48, 0.42, 0.92], "scale": 0.86, "rim": true,
+  "x15": {
+    "separated": { "direction": [-0.25, 0.26, 1], "target": [5.35, 0, 0], "radius": 9.95 },
+    "direction": [0.48, 0.42, 0.92], "scale": 0.86, "rim": true,
     "views": [{ "label": "Canopy", "direction": [0.24, 0.19, 1], "target": [12.13, 0.73, 0.29], "radius": 0.69 }]
   },
   "perseverance": {

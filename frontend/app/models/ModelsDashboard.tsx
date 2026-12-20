@@ -129,6 +129,12 @@ function useParts(scene: THREE.Object3D, probe: string) {
       [...members].sort((a, b) => along(a) - along(b)).forEach((g, i, list) =>
         offsets.set(g, base.clone().addScaledVector(dir, gap * (i - (list.length - 1) / 2))));
     }
+    if (probe === "huygens") {
+      // Both covers slide along the entry axis. An offset inferred from their
+      // asymmetric fittings drifts sideways and obscures the descent module.
+      offsets.set("back_cover", new THREE.Vector3(0, 1.27, 0));
+      offsets.set("front_shield", new THREE.Vector3(0, -1.27, 0));
+    }
     if (probe === "eagle") {
       // Keep the landing gear planted. Both stages use the same glTF world frame.
       offsets.clear();
@@ -231,9 +237,7 @@ function Model({ probe, shot, released, selected, inspect, url, title, exploded,
   const opening = presentation(probe);
   const preset = inner ? opening.sections?.find(v => v.label === shot) ?? opening.interior
     : opening.views?.find(v => v.label === shot);
-  const separation = probe === "eagle" && exploded
-    ? { direction: [0.42, 0.14, 1], target: [0, 5.0, 0], radius: 6.18 }
-    : released ? { direction: [0.34, 0.28, 1], target: [1.8, -1.16, 0], radius: 2.0 } : null;
+  const separation = released ? opening.released : exploded ? opening.separated : undefined;
   const engine = useMemo(() => selected ? engineAt(scene, selected) : null, [scene, selected]);
   const frame = compose(engine ? engineFrame(engine) : separation ?? preset ?? opening, sphere, camera.fov, aspect);
   const previousAspect = useRef<number | null>(null);
@@ -287,7 +291,7 @@ function Model({ probe, shot, released, selected, inspect, url, title, exploded,
     const was = focused.current;
     focused.current = focus;
     if (!controls || (!focus && !was)) return;
-    flight.current = { dir: camera.position.clone().sub(controls.target).normalize(), home: (!focus || focus === WHOLE) && !inner && !ghost }; // the inside view flies itself
+    flight.current = { dir: camera.position.clone().sub(controls.target).normalize(), home: (!focus || focus === WHOLE) && !ghost && (!inner || !!preset) };
   }, [focus]); // eslint-disable-line react-hooks/exhaustive-deps
   // Explode and Assemble move a focused part: the camera follows it there.
   useEffect(() => {
@@ -302,12 +306,12 @@ function Model({ probe, shot, released, selected, inspect, url, title, exploded,
 
   // An explicit shot resets orientation too, even after free orbit. The interior
   // has its own fit. On closing it restore the exterior instead of leaving it clipped.
-  const previous = useRef({ shot, ghost, selected, released });
+  const previous = useRef({ shot, ghost, selected, separation });
   useEffect(() => {
-    const moved = previous.current.shot !== shot || previous.current.ghost !== ghost || previous.current.selected !== selected || previous.current.released !== released;
-    previous.current = { shot, ghost, selected, released };
-    if (!ghost && controls && moved) flight.current = { dir: frame.dir, home: true };
-  }, [shot, ghost, inner, controls, selected, released]); // eslint-disable-line react-hooks/exhaustive-deps
+    const moved = previous.current.shot !== shot || previous.current.ghost !== ghost || previous.current.selected !== selected || previous.current.separation !== separation;
+    previous.current = { shot, ghost, selected, separation };
+    if (!ghost && controls && moved && (!focus || whole)) flight.current = { dir: frame.dir, home: true };
+  }, [shot, ghost, inner, controls, selected, separation]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A focused part that isn't in this build (renamed or removed) clears the focus.
   // (Not while the inside is shown: the outside and inside files share one focus.)
@@ -692,7 +696,20 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
     const id = requestAnimationFrame(() => { setQueued(false); start(); });
     return () => cancelAnimationFrame(id);
   }, [queued, loaded, internalUrl]);
-  useEffect(() => { setShot(initialShot); setDetached(false); setQueued(false); setLoaded(undefined); setSection(undefined); setSelected(undefined); setExploded(false); setInside(initialInside); setInnerFocus(null); setLit(false); setPlayStart(null); setNoting(false); }, [probe, initialShot, initialInside]);
+  useEffect(() => {
+    setShot(initialShot);
+    setDetached(false);
+    setQueued(false);
+    setLoaded(undefined);
+    setSection(undefined);
+    setSelected(undefined);
+    setExploded(false);
+    setInside(initialInside);
+    setInnerFocus(null);
+    setLit(false);
+    setPlayStart(null);
+    setNoting(false);
+  }, [probe, initialShot, initialInside]);
   // The light shows while the shutter is open, whether or not "Light" is on.
   // Checked every frame against the animation's clock (timers drift when frames are slow).
   const [w0, w1] = play?.light ?? [-1, -1];
@@ -766,9 +783,9 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
           <button className={`${styles.explode} ${exploded ? styles.active : ""}`} aria-pressed={exploded}
             onClick={() => {
               const span = opening.views?.some(v => v.label === "Full span");
-              if (span || eagle) {
+              if (span || opening.separated) {
                 setFocus(null);
-                setShot(exploded ? undefined : eagle ? "Separated" : "Full span");
+                setShot(!exploded && span ? "Full span" : undefined);
               }
               setExploded(!exploded);
             }}>
@@ -777,7 +794,17 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
         )}
         {internalUrl && (
           <button className={`${styles.explode} ${inside ? styles.active : ""}`}
-            onClick={() => { setFocus(null); setInnerFocus(null); setExploded(false); setSection(undefined); setLoaded(undefined); setQueued(false); setPlayStart(null); setNoting(false); setInside((x) => !x); }}>
+            onClick={() => {
+              setFocus(null);
+              setInnerFocus(null);
+              setExploded(false);
+              setSection(undefined);
+              setLoaded(undefined);
+              setQueued(false);
+              setPlayStart(null);
+              setNoting(false);
+              setInside(!inside);
+            }}>
             {inside ? "Exterior" : "Internal"}
           </button>
         )}

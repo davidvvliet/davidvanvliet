@@ -67,8 +67,10 @@ class PublishedModels(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertTrue(any((PUBLIC / folder / (name + ".glb")).exists()
                                     for folder in ["models", "circuits"]))
-                for view in [preset, *preset.get("views", []), *preset.get("sections", []),
-                             *([preset["interior"]] if "interior" in preset else [])]:
+                extra = [preset[k] for k in ("interior", "separated", "released") if k in preset]
+                if "cutaway" in preset:
+                    self.assertTrue((MODELS / f"{name}.inside.webp").is_file())
+                for view in [preset, *preset.get("views", []), *preset.get("sections", []), *extra]:
                     self.assertEqual(len(view["direction"]), 3)
                     self.assertTrue(any(view["direction"]))
                     self.assertGreater(view.get("radius", 1), 0)

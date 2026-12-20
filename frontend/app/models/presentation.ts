@@ -6,7 +6,11 @@ import shots from "./views.json";
 // The card and Blender's thumbnail.py read the same opening view.
 export type Viewpoint = { direction: number[]; target?: number[]; radius?: number; scale?: number };
 type Detail = Viewpoint & { label: string };
-type Presentation = Viewpoint & { cutaway?: string; rim?: boolean; views?: Detail[]; interior?: Viewpoint; sections?: Detail[] };
+type Presentation = Viewpoint & {
+  cutaway?: string; rim?: boolean; views?: Detail[];
+  interior?: Viewpoint; sections?: Detail[];
+  separated?: Viewpoint; released?: Viewpoint;
+};
 const views: Record<string, Presentation> = shots;
 const fallback: Presentation = { direction: [0.6, 0.45, 0.66] };
 export const presentation = (probe: string) => views[probe] ?? fallback;
