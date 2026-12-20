@@ -68,6 +68,13 @@ const launch: Command = {
     const note = mission.note ? [mission.note] : [];
     if (mission.secondsPerDay) {
       store.setSecondsPerDay(mission.secondsPerDay);
+      if (mission.id === "cassini") {
+        return [
+          "Cassini–Huygens · 1997–2017",
+          "__DIM__The flight follows JPL Horizons. Close-ups are illustrated, with photographs from Huygens.",
+          `__GRAY__Jump to a chapter in the viewer or use "${run("launch off")}" to return.`,
+        ];
+      }
       const ms = Math.round(mission.secondsPerDay * 1000);
       const shown = ms < 1000 ? `${ms}ms` : `${mission.secondsPerDay}s`;
       return [`__GRAY__Launching ${mission.name}. One Earth day now takes ${shown}. Use "${run("time")}" to change it.`, ...note];

@@ -35,7 +35,7 @@ export default function MobilePage({ panel, photos }: { panel: React.ReactNode; 
   const [focusedBody, setFocusedBody] = useState<string | null>('Sun');
   const missionId = usePageStore((s) => s.trackRequest?.id ?? null);
   const aetherLaunch = usePageStore((s) => s.aetherLaunch);
-  const simJD = usePageStore((s) => s.simJD);
+  const simJD = usePageStore((s) => missionId && missionId !== 'cassini' ? s.simJD : 0);
   const missionFormat = MISSIONS.find((m) => m.id === missionId)?.dateFormat ?? 'month';
   const missionDate = missionId && simJD
     ? new Date((simJD - 2440587.5) * 86400000).toLocaleDateString('en-US',

@@ -18,6 +18,7 @@ import styles from '../page.module.css';
 import { usePageStore } from '../store/pageStore';
 import { BODY_FACTS } from './solarSystemData';
 import { MISSIONS } from '../missions';
+import { getCommand } from '../terminal';
 
 const AetherScene = dynamic(() => import('../models/aether/AetherScene'), { ssr: false });
 
@@ -37,6 +38,19 @@ export default function SiteShell({ children, photos }: { children: React.ReactN
   // the current one so commands can tell where they are.
   useEffect(() => { usePageStore.getState().setView(pathname); }, [pathname]);
   useEffect(() => { usePageStore.getState().setPhotoSlugs(photos.map((p) => p.slug)); }, [photos]);
+  // A direct link starts the same flight as the terminal. Accept this one
+  // named mission only, and consume the link once so Exit and Back stay put.
+  useEffect(() => {
+    if (!isExplore) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('launch') !== 'cassini') return;
+    const command = getCommand('launch');
+    if (!command) return;
+    url.searchParams.delete('launch');
+    window.history.replaceState(null, '', url);
+    const lines = command.execute(['cassini']);
+    usePageStore.getState().pushTerminalLines(['__IN__launch cassini', ...lines]);
+  }, [isExplore]);
   const navRequest = usePageStore((s) => s.navRequest);
   const handledNavSeq = useRef(0);
   useEffect(() => {
@@ -53,7 +67,7 @@ export default function SiteShell({ children, photos }: { children: React.ReactN
   // Mission date readout: shown while a mission is launched, as month and year.
   const missionId = usePageStore((s) => s.trackRequest?.id ?? null);
   const aetherLaunch = usePageStore((s) => s.aetherLaunch);
-  const simJD = usePageStore((s) => s.simJD);
+  const simJD = usePageStore((s) => missionId && missionId !== 'cassini' ? s.simJD : 0);
   const missionFormat = MISSIONS.find((m) => m.id === missionId)?.dateFormat ?? 'month';
   const missionDate = missionId && simJD
     ? new Date((simJD - 2440587.5) * 86400000).toLocaleDateString('en-US',

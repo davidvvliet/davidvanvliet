@@ -172,6 +172,10 @@
   height: 100%;
 }
 
+.globeWrapper:has([data-cassini]) .globeLabel {
+  display: none;
+}
+
 /* Overlaid on the canvas, a bit down from the top rather than stacked above it. */
 .globeLabel {
   position: absolute;

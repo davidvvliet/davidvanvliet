@@ -1,0 +1,170 @@
+.flight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  color: #f6f6f6;
+  font: 13px/1.45 var(--font-roboto-mono), monospace;
+  cursor: auto;
+  container-type: size;
+  --edge: clamp(12px, 3vw, 26px);
+}
+.flight header, .console {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 18px var(--edge) 44px;
+  background: linear-gradient(#030508c9, transparent);
+  text-shadow: 0 1px 4px #000;
+}
+.flight header {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  color: #fff;
+}
+.flight header span:last-child {
+  color: #d6d9de;
+  font-variant-numeric: tabular-nums;
+}
+.shot, .archive {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  background: #050608;
+}
+.archive {
+  margin: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: 64px var(--edge) 175px;
+  text-align: center;
+  color: #ababab;
+  font-size: 11px;
+  gap: 10px;
+}
+.archive img {
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+.archive a, .source { color: #82ef91; }
+.console {
+  inset: auto 0 0;
+  padding: 45px var(--edge) 16px;
+  background: linear-gradient(transparent, #030508cf 45%, #030508ee);
+}
+.readout {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+  gap: 6px;
+  font-size: 11px;
+  color: #cccccc;
+  font-variant-numeric: tabular-nums;
+}
+.source {
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  font-size: 10px;
+}
+.timeline {
+  position: relative;
+  height: 36px;
+}
+.track {
+  position: absolute;
+  inset: 50% 2px auto;
+  height: 1px;
+  background: #747474;
+}
+.track span {
+  display: block;
+  height: 100%;
+  background: #00ff00;
+}
+.track i {
+  position: absolute;
+  top: -3px;
+  width: 1px;
+  height: 7px;
+  background: #aaa;
+}
+/* Keep the native slider's semantics and full hit area. Draw a terminal cursor. */
+.timeline input {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: ew-resize;
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+.timeline input::-webkit-slider-runnable-track {
+  background: transparent;
+  height: 16px;
+}
+.timeline input::-moz-range-track { background: transparent; }
+.timeline input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 4px;
+  height: 16px;
+  border: 0;
+  border-radius: 0;
+  background: #00ff00;
+}
+.timeline input::-moz-range-thumb {
+  width: 4px;
+  height: 16px;
+  border: 0;
+  border-radius: 0;
+  background: #00ff00;
+}
+.timeline input:focus-visible { outline: 1px solid #aaa; outline-offset: -3px; }
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.controls button, .controls select {
+  font: inherit;
+  color: #fff;
+  background: #090d11aa;
+  border: 1px solid #787c7c;
+  border-radius: 0;
+  min-height: 34px;
+  padding: 4px 10px;
+  cursor: pointer;
+  pointer-events: auto;
+  color-scheme: dark;
+}
+.controls button:first-child {
+  color: #7fff91;
+  border-color: #65be77;
+  min-width: 6em;
+}
+.controls button:last-child { margin-left: auto; }
+.controls :is(button,select):is(:hover,:focus-visible) { border-color: white; }
+@container (width < 480px) or (height < 525px) {
+  .flight header, .console { font-size: 12px; }
+  .flight header { padding-top: 12px; }
+  .console { padding-bottom: 10px; }
+  .controls { gap: 6px; }
+  .timeline { height: 40px; }
+  .controls button, .controls select { padding-inline: 7px; }
+  .archive { padding-block: 46px 182px; font-size: 10px; }
+}
+@container (height < 390px) {
+  .readout { display: none; }
+  .console { padding-top: 10px; }
+  .archive { padding-block: 36px 132px; }
+  .timeline { height: 26px; }
+}

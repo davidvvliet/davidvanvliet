@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { usePageStore } from '../store/pageStore';
 import { PLANETS, MOONS, STARS, SPECTRAL_COLORS, APOLLO_SITES } from './solarSystemData';
+import type { Flight } from '../missions/cassini/Flight';
 import { FOOTPRINT } from '../missions/footprint';
 import { MISSIONS, MissionEvent } from '../missions';
 import { marsPositionJ2000AU } from './marsEphemeris';
@@ -317,6 +318,7 @@ export function SolarSystem({
 }: SolarSystemProps) {
   const extensionRef = useRef(extension);
   extensionRef.current = extension;
+  const [flightPanel, setFlightPanel] = React.useState<React.ReactNode>(null);
   const mountRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
@@ -1356,6 +1358,8 @@ export function SolarSystem({
     // endedAt: when the clock reached the last sample (performance.now()), null before.
     type Mission = { spec: (typeof MISSIONS)[number]; segments: Segment[]; active: number; marker: THREE.Mesh; body: Body; cuesFired: number; endedAt: number | null };
     let mission: Mission | null = null;
+    let request: AbortController | null = null;
+    let flight: Flight | null = null;
     const toScene = (x: number, y: number, z: number, out: THREE.Vector3) => out.set(x * orbitScale, z * orbitScale, -y * orbitScale);
     const frameFor = (center: SegmentCenter) => (center === 'Earth' ? earthSystem : center === 'Moon' ? moonFrame : scene);
     // A trajectory as a line in its centre's frame, drawn in full. `spare` adds a slot for a moving tip.
@@ -1373,6 +1377,13 @@ export function SolarSystem({
       return { group, line, positions };
     };
     const clearMission = () => {
+      request?.abort();
+      request = null;
+      if (flight) {
+        flight.dispose();
+        flight = null;
+        setFlightPanel(null);
+      }
       if (!mission) return;
       for (const seg of mission.segments) {
         seg.group.parent?.remove(seg.group);
@@ -1394,10 +1405,39 @@ export function SolarSystem({
       if (!id) return;
       const spec = MISSIONS.find((m) => m.id === id);
       if (!spec) return;
-      const res = await fetch(spec.file);
-      if (!res.ok) return;
-      const data = await res.json();
-      const raw: { center: SegmentCenter; points: number[][]; static?: boolean }[] = data.segments ?? [{ center: spec.center, points: data.points }];
+      // Replacing a launch or tearing down a scale must invalidate every pending
+      // fetch. A late response otherwise attaches its marker to the next mission.
+      request = new AbortController();
+      const { signal } = request;
+      type Raw = { center: SegmentCenter; points: number[][]; static?: boolean };
+      let raw: Raw[];
+      try {
+        const res = await fetch(spec.file, { signal });
+        if (!res.ok) throw new Error('Trajectory unavailable');
+        const data = await res.json();
+        raw = data.segments ?? [{ center: spec.center, points: data.points }];
+        if (raw.some(seg => !seg.points?.length) || !raw.length) throw new Error('Empty path');
+      } catch {
+        if (!signal.aborted) {
+          const store = usePageStore.getState();
+          store.pushTerminalLines([`Could not load ${spec.name}. Try "launch ${id}" again.`]);
+          store.endMission();
+        }
+        return;
+      }
+      if (signal.aborted) return;
+      if (spec.id === 'cassini') {
+        try {
+          const { createFlight } = await import('../missions/cassini/Flight');
+          if (signal.aborted) return;
+          const path = raw[0].points;
+          flight = createFlight(renderer, path[0][0], path[path.length - 1][0], spec.secondsPerDay!);
+          setFlightPanel(flight.panel);
+        } catch {
+          if (signal.aborted) return;
+          usePageStore.getState().pushTerminalLines(['The close-ups could not load. Showing the flight path.']);
+        }
+      }
       const segments: Segment[] = raw.map((r) => {
         // Static segments (a target's own path) in yellow and drawn in full, the craft in blue.
         const { group, line, positions } = makePath(r.center, r.points, r.static ? 0xffdd44 : 0x66ccff, true);
@@ -1580,7 +1620,7 @@ export function SolarSystem({
       seg.line.geometry.setDrawRange(0, n + 1);
     };
     const pendingTrack = usePageStore.getState().trackRequest;
-    if (pendingTrack && pendingTrack.seq !== handledTrackSeqRef.current) {
+    if (pendingTrack && !ext) {
       handledTrackSeqRef.current = pendingTrack.seq;
       loadMission(pendingTrack.id);
     }
@@ -1640,7 +1680,8 @@ export function SolarSystem({
       const containing = (mission?.spec.events ?? []).filter((e) => before >= e.fromJD && before < e.toJD);
       const ev = containing.length ? containing.reduce((a, b) => (b.toJD - b.fromJD < a.toJD - a.fromJD ? b : a)) : null;
       const realtime = !!(ev && ev.speed);
-      simJD += delta / (ev && ev.speed ? 86400 / ev.speed : secondsPerDay);
+      if (flight) simJD = flight.advance(delta, jump, secondsPerDay);
+      else simJD += delta / (ev && ev.speed ? 86400 / ev.speed : secondsPerDay);
       if (realtime !== transcriptPlaying) { transcriptPlaying = realtime; usePageStore.getState().setTranscriptPlaying(realtime); }
       if (ev !== activeEvent) {
         const leaving = activeEvent;
@@ -1660,7 +1701,7 @@ export function SolarSystem({
         // The mission ends at the later of its last sample and its last video: then the date and
         // clock rate go back to what they were before the launch. The pause lets a video pushed
         // by the final cue reach the terminal and count itself first.
-        if (simJD < endJD) mission.endedAt = null;
+        if (simJD < endJD || flight?.holding()) mission.endedAt = null;
         else if (mission.endedAt === null) mission.endedAt = now;
         else if (now - mission.endedAt > MISSION_END_GRACE_MS && usePageStore.getState().missionVideos === 0) {
           const store = usePageStore.getState();
@@ -1674,6 +1715,11 @@ export function SolarSystem({
       }
       if (ext?.clock) simJD = ext.clock(simJD, delta);
       simJDRef.current = simJD;
+      if (now - lastDatePublish > 500 && simJD !== usePageStore.getState().simJD) {
+        lastDatePublish = now;
+        usePageStore.getState().setSimJD(simJD);
+      }
+      if (flight?.draw()) return;
 
       // Persist the view (focused body + camera offset) when it has settled and changed.
       if (!ext && viewRestored && now - lastViewSaveAt > 1000 && !transition && !aim && !zoomEase && !(mission && focus === mission.body)) {
@@ -1856,10 +1902,6 @@ export function SolarSystem({
       }
 
       renderRelative();
-      if (now - lastDatePublish > 500) {
-        lastDatePublish = now;
-        usePageStore.getState().setSimJD(simJD);
-      }
     };
     let lastDatePublish = 0;
     animate();
@@ -2081,7 +2123,7 @@ export function SolarSystem({
   // Trace a mission (terminal `track` command). If the scene isn't built yet
   // (e.g. a scale switch is rebuilding it), init picks the request up.
   useEffect(() => {
-    if (!trackRequest || trackRequest.seq === handledTrackSeqRef.current) return;
+    if (extensionRef.current || !trackRequest || trackRequest.seq === handledTrackSeqRef.current) return;
     if (!trackRef.current) return;
     handledTrackSeqRef.current = trackRequest.seq;
     trackRef.current(trackRequest.id);
@@ -2178,6 +2220,7 @@ export function SolarSystem({
           left: 0
         }}
       />
+      {flightPanel}
     </div>
   );
 }

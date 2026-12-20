@@ -5,7 +5,8 @@ import type { SceneExtension, SceneHandles } from "../../components/SolarSystem"
 import { moonSceneQuaternion, SCENE_FROM_FIXED } from "../../components/moonOrientation";
 import { groupOf, blenderSize, m2 } from "../parts";
 import { Site, terrainGeometry, terrainTiles, surfaceOf, regolithTexture, trackGeometry, trackTexture, SINK } from "./ground";
-import { buildPad, reflectionRig } from "./pad";
+import { buildPad } from "./pad";
+import { reflectionRig } from "../reflectionRig";
 import {
   R, GM, R_A, ACC, V, TRACK, T_SHOT, DV, BURN_S, HALF_S, PERIOD_MIN, PREP, SLOW, BURN, ROLL, AFTER,
   P_COAST, P_BURN, P_REVEAL, P_ACT, TOTAL, T_IN, RAMP, RATE, missionSeconds, sledStation,

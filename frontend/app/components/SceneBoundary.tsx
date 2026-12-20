@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { usePageStore } from "../store/pageStore";
 import { Component, createRef, type ReactNode } from "react";
 import styles from "./SceneBoundary.module.css";
 
@@ -58,6 +59,20 @@ export class SceneBoundary extends Component<Props, State> {
 }
 
 function SceneStill({ aether }: { aether: boolean }) {
+  const cassini = usePageStore(s => s.trackRequest?.id === 'cassini');
+  if (cassini) return (
+    <figure className={styles.still}>
+      <figcaption>
+        <span>Cassini–Huygens</span>
+        Titan · 14 January 2005 · ESA/NASA/University of Arizona
+      </figcaption>
+      <div className={styles.frame}>
+        <Image fill unoptimized src="/missions/cassini/PIA07235.jpg"
+          alt="The Huygens descent camera’s mosaic of Titan’s channels and plains" />
+      </div>
+      <span role="status">3D unavailable. Type “launch off” to return.</span>
+    </figure>
+  );
   return (
     <figure className={styles.still}>
       <figcaption>

@@ -8,6 +8,7 @@ const credits: Command = {
   description: "The shoulders of the giants I stand on",
   execute: () => [
     "__SMALL__JPL Horizons, spacecraft and planet ephemerides: https://ssd.jpl.nasa.gov/horizons/",
+    "__SMALL__ESA/NASA/University of Arizona, Huygens DISR, Titan descent mosaic (PIA07235) and NASA/JPL/ESA/University of Arizona, first color view of the surface (PIA07232)",
     "__SMALL__VSOP87 (Bretagnon & Francou), the position of Mars",
     "__SMALL__Allen, Astrophysical Quantities, via SolarSoft (D. Alexander), solar limb darkening",
     "__SMALL__NASA, JPL and USGS, mission and surface imagery; NASA/JPL-Caltech, Perseverance landing video; NASA, Apollo 11 landing loop",
