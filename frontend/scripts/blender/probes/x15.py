@@ -4,9 +4,23 @@
 # World frame: x forward with the fuselage base at x = 0, y left, z up.
 import math
 import bpy
-from lib import engines, parts
+import numpy as np
+from lib import engines, materials, parts, tiling
 
 FT = 0.3048
+
+def canopy_glass(cfg):
+    """A subtle diagonal band like the light reflected in NASM2018-10039. The
+    original measured tint underlies the low-roughness specular reflection."""
+    v, u = np.mgrid[0:1:96j, 0:1:384j].astype(np.float32)
+    offset = v - (.86 - .75 * u)
+    band = np.exp(-(offset / .038) ** 2) * np.sin(math.pi * u)
+    soft = np.exp(-(offset / .25) ** 2)
+    tint = tiling.srgb(cfg["hex"])
+    value = .72 + .24 * v + .24 * soft + .56 * band
+    image = tiling.image("x15", "x15_canopy_glass", tint * value[..., None], "sRGB")
+    return materials.image("x15_canopy_glass", image, metallic=cfg["metallic"], roughness=cfg["roughness"])
+
 
 def build(spec):
     f, dr = {k: v["value"] for k, v in spec["facts"].items()}, spec["from_drawing"]
@@ -284,6 +298,17 @@ def build(spec):
               if min(x0, x1) <= x <= max(x0, x1) and x1 != x0]
         return min(zs), min(max(zs), at(top_line, x) - 0.05)
 
+    # The thin bead is narrower than a texel in the fuselage livery. Project the
+    # frame's finishes separately so the inner bevel survives along the entire rim.
+    frame_materials = []
+    for key in ("x15_black", "x15_window_bead"):
+        finish = spec["materials"][key]
+        tag = key + "_frame"
+        grain = tiling.mottle("x15", tag, finish["hex"], spread=.035, blob=(.15, .014),
+                               repeat=(.5, .18), px=128)
+        frame_materials.append(materials.image(tag, grain, metallic=finish["metallic"],
+                                               roughness=finish["roughness"]))
+
     def frame(name, outline, surf):
         """A raised band round a closed 2D outline, mapped onto the hood by surf(u, v, out)."""
         for _ in range(2):  # round the corners first, so the band never folds over itself
@@ -294,18 +319,28 @@ def build(spec):
         area = sum(u0 * v1 - u1 * v0 for (u0, v0), (u1, v1) in zip(outline, outline[1:] + outline[:1]))
         turn = 1 if area > 0 else -1  # anticlockwise: outward is the tangent turned clockwise
         rings = []
+        w, h, edge = wf["width"], wf["height"], wf["bevel"]
+        # Recessed glass, narrow inner retainer and softly rolled outer edge.
+        shape = [(-.01, -.01), (-.01, h - edge), (-.01 + wf["bead"], h - .004),
+                 (edge, h), (w - edge, h), (w, h - edge), (w, -.01)]
         for i in range(m + 1):
             (up, vp), (un, vn) = outline[(i - 1) % m], outline[(i + 1) % m]
             u, v = outline[i % m]
             tu, tv = un - up, vn - vp
             t = math.hypot(tu, tv)
             nu, nv = turn * tv / t, -turn * tu / t
-            ui, vi = u - 0.01 * nu, v - 0.01 * nv
-            uo, vo = u + wf["width"] * nu, v + wf["width"] * nv
-            rings.append([surf(ui, vi, -0.01), surf(ui, vi, wf["height"]),
-                          surf(uo, vo, wf["height"]), surf(uo, vo, -0.01)])
-        parts.loft(name, rings, material="x15_black", smooth=False)
+            rings.append([surf(u + d * nu, v + d * nv, lift) for d, lift in shape])
+        obj = parts.loft(name, rings, material=frame_materials)
+        uv = obj.data.uv_layers.new(name="frame")
+        for loop in obj.data.loops:
+            x, _, z = obj.data.vertices[loop.vertex_index].co
+            uv.data[loop.index].uv = (x / .5, z / .18)
+        for face in obj.data.polygons:
+            if face.index < m * len(shape) and face.index % len(shape) == 1:
+                face.material_index = 1
+        obj.data.set_sharp_from_angle(angle=math.radians(28))
 
+    glazing = canopy_glass(spec["materials"]["x15_glass"])
     pane = 0.02  # ft out of the hood
     wx0, wx1 = min(x for x, _ in win) + 0.01, max(x for x, _ in win) - 0.01
     side_outline = []  # the outline with each edge split every 0.1 ft, so it follows the hood
@@ -321,7 +356,15 @@ def build(spec):
             zs = [zb + (zt - zb) * j / 9 for j in range(10)]
             rings.append([on_side(x, z, sign, pane) for z in zs] + [on_side(x, z, sign, -pane) for z in reversed(zs)])
         with parts.assembly(f"window_{side_name}"):
-            parts.loft(f"window_{side_name}", rings, material="x15_glass", smooth=False)
+            glass = parts.loft(f"window_{side_name}", rings, material=glazing)
+            glass.data.set_sharp_from_angle(angle=math.radians(25))
+            uv = glass.data.uv_layers.new(name="glazing")
+            zmin, zmax = min(z for _, z in win) - pane, max(z for _, z in win) + pane
+            for loop in glass.data.loops:
+                x, _, z = glass.data.vertices[loop.vertex_index].co
+                u = (length - x / FT - wx0) / (wx1 - wx0)
+                v = (z / FT - zmin) / (zmax - zmin)
+                uv.data[loop.index].uv = (.01 + .98 * u, .01 + .98 * v)
         with parts.assembly(f"window_frame_{side_name}"):
             frame(f"window_frame_{side_name}", side_outline,
                   lambda u, v, out, sign=sign: on_side(u, min(v, at(top_line, u) - 0.02), sign, out))

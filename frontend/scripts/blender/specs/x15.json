@@ -301,7 +301,7 @@
       "hex": "#474b48",
       "metallic": 0.0,
       "roughness": 0.05,
-      "source": "nasm_x15, photo NASM2018-10039 (canopy window from the side): six spots on the glass away from the lamp's reflection, averaged; roughness estimated from the sharp reflections"
+      "source": "nasm_x15, photo NASM2018-10039 (canopy window from the side): six spots on the glass away from the lamp's reflection, averaged; roughness estimated from the sharp reflections. The narrow diagonal reflection is an illustrative tint variation based on the same view. Its placement and width are estimates. Gloss remains view-dependent."
     },
     "x15_tail_bare": {
       "hex": "#7b7773",
@@ -332,6 +332,12 @@
       "metallic": 0.0,
       "roughness": 0.5,
       "source": "nasa_insignia: \"NASA red\" RGB 252 61 33 on the file page; finish as the yellow paint"
+    },
+    "x15_window_bead": {
+      "hex": "#918878",
+      "metallic": 0.69,
+      "roughness": 0.32,
+      "source": "nasm_x15, NASM2018-10039. The line between dark frame and glass is bright along its upper and aft edges. Warm metal hue and roughness are estimates from that highlight."
     }
   },
   "open_questions": [
@@ -830,17 +836,17 @@
     {
       "name": "canopy",
       "target": [
-        11.6,
-        0,
-        0.6
+        12.13,
+        -0.29,
+        0.73
       ],
       "look": [
-        -0.6,
-        -0.8,
-        -0.5
+        -0.24,
+        1,
+        -0.19
       ],
-      "radius": 1.6,
-      "note": "canopy and where the side fairings start"
+      "radius": 0.69,
+      "note": "recessed glass and beveled retainer inside the photo-fitted canopy outline"
     },
     {
       "name": "wing_root",
@@ -958,10 +964,12 @@
     "window_frame": {
       "value": {
         "width": 0.09,
-        "height": 0.05
+        "height": 0.05,
+        "bead": 0.012,
+        "bevel": 0.013
       },
       "unit": "ft",
-      "source": "nasm_x15, photos NASM2018-10035 and -10039: each window pane sits in a raised frame round its whole outline, with the two front frames meeting at the centre post; the frame is about a sixth of the window's height wide (estimated; the window is 0.54 ft tall in nasa_tnd3343 Fig. 1) and stands slightly proud of the hood (height estimated)"
+      "source": "nasm_x15, photos NASM2018-10035 and -10039: each window pane sits in a raised frame round its whole outline, with the two front frames meeting at the centre post; the frame is about a sixth of the window's height wide (estimated; the window is 0.54 ft tall in nasa_tnd3343 Fig. 1) and stands slightly proud of the hood (height estimated). The thin retainer line and bevel widths are estimated from NASM2018-10039. They remain within the frame width and height above."
     },
     "canopy_top": {
       "value": {
