@@ -327,7 +327,7 @@ def shell(P):
                               -HALF_W + 0.0002, HALF_W - 0.0002, "body_black")
         round_edges(door_obj, P["rounding"]["door"])
         cut(door_obj, (2 * hw, 0.012, slot["z1"] - slot["z0"]), (0, dy1, (slot["z0"] + slot["z1"]) / 2))
-        round_edges(door_obj, 0.0006, segments=2, angle=60)
+        round_edges(door_obj, 0.0006, segments=5, angle=60)
         cut(door_obj, (0.2, 0.1, 0.1), (0, door["y0"] + SEAM / 2 - 0.05, 0))
         # The seam's floor: dark, just inside the outer faces.
         parts.box("door_seam", (2 * HALF_W - 0.0012, SEAM, dz - 0.0008), location=(0, dy0, dz / 2 + 0.0002),
@@ -403,7 +403,7 @@ def front_parts(P):
         outer = [(u, v + lb["z"] - oz) for u, v in rrect(lb["width"], lb["height"], 0.007)]
         boss = front_ring("boss", outer, rrect(ow, oh, 0.005), lb["x"], oz, py - 0.001, py + lb["depth"], "front_white",
                           inner_y0=py + lb["depth"] - 0.0015)
-        round_edges(boss, 0.0015, segments=3, angle=40)
+        round_edges(boss, 0.0015, segments=7, angle=40)
         # ... and inside it the black stepped hood, narrowing back to the lens frame.
         steps = lb["steps"]
         y = py + lb["depth"] - 0.0015
@@ -434,7 +434,7 @@ def front_parts(P):
         vw = P["viewfinder_window"]
         wf = front_ring("window_frame", rrect(vw["width"] + 0.003, vw["height"] + 0.003, 0.0015),
                    rrect(vw["width"], vw["height"], 0.001), vw["x"], vw["z"], py, py + 0.0015, "front_white")
-        round_edges(wf, 0.0004, segments=2)
+        round_edges(wf, 0.0004, segments=4)
         glass = front_plate("window_glass", rrect(vw["width"], vw["height"], 0.001), vw["x"], vw["z"],
                             py, py + 0.0005, _image_material("viewfinder_glass", "viewfinder.jpg", 0.05))
         _uv_plane(glass, 0, 2, vw["x"] + vw["width"] / 2, vw["x"] - vw["width"] / 2,

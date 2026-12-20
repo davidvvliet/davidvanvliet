@@ -21,7 +21,6 @@ const R_P = R_A;  // the burn lifts the low point to make a circular orbit
 const NOTE = 4;
 
 // Sled parts leave the craft at the track's end; the model's own short rails are replaced by the long track.
-const SLED = ["sep_ring_lower", "pusher", "sled_lettering", "sled_base", "shoe0", "shoe1", "shoe2", "shoe3", "armature"];
 const MODEL_TRACK = ["rail0", "rail1", "stator"];
 const RAIL_TOP = 0.19;                   // ground.ts trackGeometry: the rails' top above the bed
 
@@ -504,7 +503,9 @@ export function aetherLaunch(site: Site, bin: ArrayBuffer, on: { ui(u: LaunchUi)
         for (const [g, b] of partBoxes) partSize.set(g, b.getSize(new THREE.Vector3()));
         // Split the sled off in the model's own space (a group not yet in the scene), then hang it on the track.
         const sledParts = new THREE.Group();
-        for (const n of SLED) { const o = root.getObjectByName(n); if (o) sledParts.attach(o); }
+        // Sled guides and fasteners follow the same assembly as the pusher.
+        // Use the authoring tags, as the clearance check does.
+        for (const mesh of parts.get("sled") ?? []) sledParts.attach(mesh);
         sled.add(sledParts);
         for (const n of MODEL_TRACK) { const o = root.getObjectByName(n); if (o) o.visible = false; }
         const byName = new Map<string, Hinge>();

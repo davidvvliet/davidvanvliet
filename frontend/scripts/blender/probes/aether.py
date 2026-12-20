@@ -29,6 +29,13 @@ def build(spec):
         # The separation ring's craft half, then a cone carrying the load out to the lower deck.
         parts.lathe("sep_ring_upper", [(ri, 0), (ro, 0), (ro, hu), (ri, hu)], closed=True, segments=48,
                     direction=X, material="foil_silver")
+        # 24 fasteners on the specified 15-inch circle. The heads, pins and
+        # guide pads are design details, sized here, not supplier dimensions.
+        for k in range(24):
+            a = k * math.tau / 24
+            parts.lathe(f"ring_nut_{k}", [(0, 0), (0.008, 0), (0.008, 0.006),
+                        (0.007, 0.007), (0, 0.007)], segments=6, smooth=False, direction=X,
+                        location=(hu, rb * math.cos(a), rb * math.sin(a)), material="dark_metal")
         r_top = flat - 0.04
         parts.lathe("cone", [(rb - 0.004, hu), (rb, hu), (r_top, xc), (r_top - 0.004, xc)], closed=True,
                     segments=48, direction=X, material="dark_metal")
@@ -90,6 +97,9 @@ def build(spec):
         dz = T - 0.05                                # the parts under the base sit this much lower than with a 5 cm base
         for k, (sx, sy) in enumerate([(0.0, 1), (0.0, -1), (x_end - 0.1, 1), (x_end - 0.1, -1)]):
             parts.box(f"shoe{k}", (0.14, 0.1, 0.05), location=(sx, sy * gauge / 2, base_z - 0.075 - dz), material="black")
+            parts.boxes(f"shoe_guide{k}", [
+                ((0.128, 0.005, 0.018), (sx, sy * gauge / 2 + side*0.052, base_z - 0.085 - dz))
+                for side in (-1, 1)], material="foil_silver")
         parts.box("armature", (L_base - 0.2, 0.3, 0.03), location=((x_end + xp - 0.02) / 2, 0, base_z - 0.065 - dz),
                   material="foil_silver")
 
@@ -233,6 +243,9 @@ def power(d, R, flat, xc, xb):
                     for k, dx in enumerate((-0.28, 0.28)):
                         parts.box(f"hinge_{tag}{n}{k}", (0.04, gap + 0.03, 0.012),
                                   location=(xm + dx, hinge[1], hinge[2]), material="dark_metal", parent=jp)
+                        parts.cylinder(f"hinge_pin_{tag}{n}{k}", 0.005, 0.052, segments=12, direction=X,
+                                       location=(xm + dx - 0.026, hinge[1], hinge[2]),
+                                       material="foil_silver", parent=jp)
                 prev = jp
 
     # Launch locks: two hold-down posts per wing on the upper slanted sides, under the folded stack.

@@ -2,6 +2,11 @@
   "title": "InvenSense MPU-6050 IMU",
   "logos": ["invensense"],
   "note": "A 6-axis MEMS IMU (3-axis gyroscope + 3-axis accelerometer), built to show how one works from the outside in: the QFN package, the CMOS chip on its lead frame, the MEMS chip bonded face down on it, and the six sensors in the MEMS layer. Frame: z up, package bottom at z = 0, centred in x and y; +X and +Y as the datasheet's orientation figure (pin 1 top left in the top view, pins 1-6 down the -X side, 7-12 along -Y, 13-18 up +X, 19-24 along +Y). Real size in metres (the package is 4 mm). Layer thicknesses and the MEMS fine structure are estimates: no free cross-section of any consumer IMU exists (open_questions).",
+  "closeups": [
+    {"name": "package", "target": [0, 0, 0.0005], "look": [-0.4, 0.5, -1], "radius": 0.0025},
+    {"name": "bonds", "target": [-0.00137, -0.00124, 0.00039], "look": [0.55, 0.89, -0.57], "radius": 0.00058, "internal": true},
+    {"name": "die", "target": [0, 0, 0.00046], "look": [0, 0.07, -1], "radius": 0.00115, "internal": true}
+  ],
   "viewer": {
     "explore": true
   },

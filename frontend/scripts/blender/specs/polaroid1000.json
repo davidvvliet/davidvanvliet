@@ -12,6 +12,7 @@
     ],
     "play": {
       "part": "shutter_button",
+      "button": "Shutter",
       "light": [
         0.45,
         0.9

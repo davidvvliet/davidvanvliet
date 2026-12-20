@@ -69,6 +69,14 @@ def plate(name, outline, cx, cz, y_front, y_back, material):
 
 def cyl_y(name, r, x, z, y_front, y_back, material, segments=32):
     """A cylinder along y from y_front back to y_back."""
+    # Small rolled lip on the front of each control, estimated from the highlight
+    # in kahaku_00063. The face and its lettering stay on the same plane.
+    if name.startswith(("dial_", "knob_", "power_knob")):
+        depth = y_back - y_front
+        b = min(0.00065, depth / 4, r / 9)
+        return parts.lathe(name, [(0, 0), (r-b, 0), (r-0.29*b, 0.29*b), (r, b),
+                                  (r, depth-b), (r-b, depth), (0, depth)],
+                           location=(x, y_front, z), direction=(0, 1, 0), segments=segments, material=material)
     return parts.cylinder(name, r, y_back - y_front, location=(x, y_front, z), direction=(0, 1, 0),
                           segments=segments, material=material)
 
@@ -195,7 +203,7 @@ def screen(F):
     w, h = sw + 0.016, sh + 0.016
     R = 0.55  # horizontal radius of the face, estimated
     yc = F.y_front + F.recess + 0.004   # the face's front at its centre, just behind the bezel
-    n = 24
+    n = 64
     with parts.assembly("screen", inside=True):
         verts = []
         for dy in (0.0, 0.010):
@@ -215,7 +223,10 @@ def screen(F):
             faces.append((V(0, i, 0), V(0, i + 1, 0), V(1, i + 1, 0), V(1, i, 0)))
         faces.append((V(0, 0, 0), V(1, 0, 0), V(1, 0, 1), V(0, 0, 1)))
         faces.append((V(0, n, 0), V(0, n, 1), V(1, n, 1), V(1, n, 0)))
-        _solid("faceplate", verts, faces, "screen_glass")
+        glass = _solid("faceplate", verts, faces, "screen_glass")
+        # Blend the reflection across the cylinder, keeping the faceplate edges sharp.
+        glass.data.shade_smooth()
+        glass.data.set_sharp_from_angle(angle=math.radians(35))
 
 
 def handle(F, spec):
@@ -933,7 +944,10 @@ def speaker_holes(spec, F):
     hole = np.clip((S["hole"] / 2 - d) / mpp + 0.5, 0, 1)
     col = tiling.srgb(m["hex"])[None, None] * (1 - 0.85 * hole)[..., None]
     base = tiling.image("kv1310", "speaker_base", np.clip(col, 0, 1).astype(np.float32), "sRGB")
-    mat = materials.image("speaker_perforated", base, metallic=m["metallic"], roughness=m["roughness"])
+    # Rolled perimeter, recessed dark centre. Hole depth is illustrative.
+    profile = -0.00024 * np.clip((S["hole"] * 0.62 - d) / 0.00023, 0, 1)
+    normal = tiling.relief("kv1310", "grille_rims", profile, rep, rep)
+    mat = materials.image("speaker_perforated", base, normal, metallic=m["metallic"], roughness=m["roughness"])
     obj = parts.collection().objects["speaker"]
     while obj.data.uv_layers:
         obj.data.uv_layers.remove(obj.data.uv_layers[0])
