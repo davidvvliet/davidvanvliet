@@ -4,9 +4,10 @@
 # from_reference_model (measured on NASA's model, which agrees with the documents).
 # Numbers marked "est." are estimated from the reference model's sheet or the photos.
 import json, math, os
-import bpy
+import bpy, bmesh
+import numpy as np
 from mathutils import Matrix, Vector
-from lib import materials, parts
+from lib import materials, parts, tiling
 
 REFS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "refs", "perseverance")
 
@@ -45,6 +46,119 @@ def shapes(items, prefix, material, parent=None):
             a, b = Vector(it["from"]), Vector(it["to"])
             parts.cylinder(name, it["cyl"], (b - a).length, location=tuple(a), direction=tuple(b - a),
                            segments=24, material=material, parent=parent)
+
+def camera_finishes(cfg):
+    """Shared circular UVs keep the optical finishes sharp outside the projected body atlas."""
+    y, x = np.mgrid[-1:1:192j, -1:1:192j].astype(np.float32)
+    r = np.hypot(x, y)
+    result = {}
+    for key in ("glass", "barrel", "retainer"):
+        params = cfg[key]
+        if key == "glass":
+            # A dark entrance pupil and a subtle blue-green coating around the perimeter.
+            falloff = np.clip((r - .32) * 4, 0, 1) * np.clip((1.04 - r) * 3, 0, 1)
+            value = .18 + falloff * (.67 + .14 * y + .08 * np.cos(58*r))
+        else:
+            value = .88 + .08 * np.cos(128*r) + .04 * np.cos(219*r)
+        pixels = value[..., None] * tiling.srgb(params["hex"])
+        img = tiling.image("perseverance", "mast_" + key, pixels, "sRGB")
+        result[key] = materials.image("mast_" + key, img, metallic=params["metallic"],
+                                      roughness=params["roughness"])
+    return result
+
+
+def mast_optics(hp, cfg, at, look, side, el):
+    """The five apertures in the raised head's frame, moving together in elevation."""
+    finish = camera_finishes(cfg)
+
+    def turn(name, station, s, u, profile, material, closed=True, segments=40):
+        o = parts.lathe(name, profile, location=at(station, s, u), direction=tuple(look),
+                        segments=segments, closed=closed, material=finish[material], parent=el)
+        uv = o.data.uv_layers.new(name="radial")
+        diameter = 2 * max(p[0] for p in profile)
+        for loop in o.data.loops:
+            x, y, _ = o.data.vertices[loop.vertex_index].co
+            uv.data[loop.index].uv = (.5 + x / diameter, .5 + y / diameter)
+
+    def lens(name, l, s, u, radius, depth):
+        turn(name, l, s, u, [(0, 0), (radius, 0), (radius, .35 * depth),
+                              (.8 * radius, .62 * depth), (.5 * radius, .87 * depth),
+                              (.23 * radius, .97 * depth), (0, depth)], "glass", closed=False)
+
+    w = hp["supercam_window"]
+    s, u = w["s"], w["u"]
+    l = w["l"][0]
+    outer = w["diameter"] / 2
+    inner = w["clear_diameter"] / 2
+    bezel = w["retainer_diameter"] / 2
+    depth = w["l"][1] - l
+    turn("supercam_window", l, s, u, [(outer, 0), (outer, .007), (outer - .002, .009),
+         (bezel, .009), (bezel, .006), (inner, .006), (inner, 0)], "barrel", segments=64)
+    turn("supercam_retainer", l, s, u, [(bezel, .006), (bezel, depth - .001),
+         (bezel - .001, depth), (inner + .001, depth), (inner, .009), (inner, .006)],
+         "retainer", segments=64)
+    lens("supercam_glass", l, s, u, inner, .005)
+    # Thin screw heads are an estimate. Space them on the measured annular land.
+    for i in range(w["screws"]):
+        a = math.tau * i / w["screws"]
+        r = (inner + bezel) / 2
+        turn("supercam_screw_%02d" % i, l + depth, s + math.cos(a) * r, u + math.sin(a) * r,
+             [(0, 0), (.0023, 0), (.0023, .0007), (.0019, .001), (0, .001)],
+             "barrel", closed=False, segments=8)
+
+    for sg, tag in ((1, "left"), (-1, "right")):
+        n = hp["navcam"]
+        s, u, l = sg * sum(n["s_abs"]) / 2, sum(n["u"]) / 2, n["l"][1]
+        r, g = n["barrel_diameter"] / 2, n["glass_diameter"] / 2
+        z = n["barrel_end"] - l
+        turn(f"navcam_{tag}_sleeve", l, s, u, [(n["mount_diameter"] / 2, 0),
+             (.029, .002), (.022, .004), (r, .004), (r, 0)], "retainer")
+        turn(f"navcam_{tag}_lens", l, s, u, [(r, 0), (r, .009), (r - .001, .010),
+             (r - .001, .026), (r, .027), (r, z - .001), (r - .001, z),
+             (g, z), (g, z - .004), (0, z - .004), (0, 0)], "barrel", closed=True)
+        lens(f"navcam_{tag}_glass", l + z - .001, s, u, g, .004)
+
+        hd = hp["mastcam_z_hood"]
+        s, u = sg * sum(hd["s_abs"]) / 2, sum(hd["u"]) / 2
+        l = hd["lens_station"]
+        radius = hd["lens_diameter"] / 2
+        turn(f"mastcam_z_{tag}_bezel", l, s, u, [(radius, 0), (radius, .005),
+             (.022, .007), (.019, .007), (.018, .003), (.018, 0)], "barrel")
+        lens(f"mastcam_z_{tag}_window", l, s, u, .018, .005)
+        # Octagonal flared light shade with two stepped internal baffles. The opening
+        # reaches all the way to the lens. The NASA model supplies the outer bounds.
+        width, height = hd["mouth"]
+        half_w, half_h = width / 2, height / 2
+        station = hd["l"][1]
+        b = hd["baffle_station"]
+        cavity_w, cavity_h = (v / 2 for v in hd["clearance"])
+        sections = [(l, .037, .037), (b, .038, .037), (b + .001, half_w, half_h),
+                    (station - .001, half_w, half_h), (station, half_w - .001, half_h - .001),
+                    (station, half_w - .003, half_h - .003),
+                    (b + .011, half_w - .003, half_h - .003),
+                    (b + .011, .031, .024), (b + .010, .031, .024),
+                    (b + .010, half_w - .003, half_h - .003),
+                    (b + .002, half_w - .003, half_h - .003),
+                    (b + .002, cavity_w, cavity_h), (b, cavity_w, cavity_h),
+                    (b, .029, .026), (l, .029, .026)]
+        bm = bmesh.new()
+        loops = []
+        for station, a, b in sections:
+            c = .004
+            corners = [(a, b-c), (a-c, b), (-a+c, b), (-a, b-c),
+                       (-a, -b+c), (-a+c, -b), (a-c, -b), (a, -b+c)]
+            loops.append([bm.verts.new((station - l, x, y)) for x, y in corners])
+        for j, (ring, nxt) in enumerate(zip(loops, loops[1:] + loops[:1])):
+            for k in range(8):
+                f = bm.faces.new([ring[k-1], ring[k], nxt[k], nxt[k-1]])
+                f.material_index = int(j < 5)
+        hood = parts._object(f"mastcam_z_{tag}_hood", bm, [finish["barrel"], finish["retainer"]],
+                             _frame_from(at(l, s, u), look, side), parent=el)
+        uv = hood.data.uv_layers.new(name="finish")
+        for loop in hood.data.loops:
+            _, y, z = hood.data.vertices[loop.vertex_index].co
+            uv.data[loop.index].uv = (.5 + y / width, .5 + z / .08)
+
 
 def build(spec):
     ref = spec["from_reference_model"]
@@ -194,9 +308,6 @@ def build(spec):
                          look, side, material, parent=el)
         span_box("supercam", hp["supercam_box"], hp["supercam_box"]["s"], BODY)
         span_box("supercam_floor", hp["supercam_floor"], hp["supercam_floor"]["s"], BODY)
-        w = hp["supercam_window"]
-        parts.cylinder("supercam_window", w["diameter"] / 2, w["l"][1] - w["l"][0], location=at(w["l"][0], w["s"], w["u"]),
-                       direction=tuple(look), material=BODY, parent=el)
         span_box("mast_head_block", hp["centre_block"], hp["centre_block"]["s"], BODY)
         dr = hp["elevation_drum"]
         parts.cylinder("mast_elevation_drive", dr["diameter"] / 2, dr["s"][1] - dr["s"][0],
@@ -207,15 +318,11 @@ def build(spec):
                 return (a0, a1) if sg > 0 else (-a1, -a0)
             nc = hp["navcam"]
             span_box(f"navcam_{tag}", nc, mirrored(nc), BODY)
-            sm = sum(mirrored(nc)) / 2
-            parts.cylinder(f"navcam_{tag}_lens", nc["lens_diameter"] / 2, 0.006,
-                           location=at(nc["l"][1], sm, sum(nc["u"]) / 2), direction=tuple(look), material="black", parent=el)
             span_box(f"mastcam_z_{tag}", hp["mastcam_z_body"], mirrored(hp["mastcam_z_body"]), BODY)
             hd = hp["mastcam_z_hood"]
-            span_box(f"mastcam_z_{tag}_hood", hd, mirrored(hd), BODY)
-            sm = sum(mirrored(hd)) / 2
-            oriented_box(f"mastcam_z_{tag}_window", (0.004, 0.05, 0.045), at(hd["l"][1] + 0.002, sm, sum(hd["u"]) / 2),
-                         look, side, "black", parent=el)
+            span_box(f"mastcam_z_{tag}_barrel", {**hd, "l": [hd["l"][0], hd["lens_station"]]},
+                     mirrored(hd), BODY)
+        mast_optics(hp, spec["mast_finishes"]["value"], at, look, side, el)
         parts.cylinder("mast_neck", 0.05, 0.09, location=(mx, my, ez), material=BODY, parent=el)
 
     # --- Robotic arm, stowed across the front (arm_stowed) ----------------------------------

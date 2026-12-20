@@ -1,6 +1,6 @@
 {
- "fingerprint": "24faef52a0c8f514",
- "layout": "d8a0ef65672840ae",
+ "fingerprint": "7f0edbe6b90a7658",
+ "layout": "4c230996ef22352b",
  "reference": "model.glb",
  "frame": 200,
  "size": 4096,
@@ -14,15 +14,15 @@
    "max_ray_m": 0.2
   }
  ],
- "parts": 110,
+ "parts": 105,
  "min_face_hit": 0.5,
  "coverage": 0.953,
  "coverage_by_pass": {
-  "0": 0.668,
-  "1": 0.285
+  "0": 0.667,
+  "1": 0.286
  },
  "atlas_used": 0.438,
- "faces": 12254,
- "hidden_faces": 925,
+ "faces": 12140,
+ "hidden_faces": 930,
  "normal_size": 2048
 }

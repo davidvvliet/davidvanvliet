@@ -670,6 +670,9 @@
           ]
         },
         "supercam_window": {
+          "clear_diameter": 0.12,
+          "retainer_diameter": 0.138,
+          "screws": 12,
           "s": 0.112,
           "u": 0.214,
           "diameter": 0.15,
@@ -691,7 +694,10 @@
             0.008,
             0.104
           ],
-          "lens_diameter": 0.052
+          "mount_diameter": 0.06,
+          "barrel_diameter": 0.04,
+          "barrel_end": 0.136,
+          "glass_diameter": 0.034
         },
         "mastcam_z_body": {
           "l": [
@@ -708,6 +714,11 @@
           ]
         },
         "mastcam_z_hood": {
+          "lens_station": 0.104,
+          "lens_diameter": 0.05,
+          "baffle_station": 0.115,
+          "mouth": [0.092, 0.068],
+          "clearance": [0.04, 0.032],
           "l": [
             0.055,
             0.137
@@ -744,6 +755,7 @@
           "diameter": 0.151
         }
       },
+      "optics": "Measured on the same loose pieces in the head frame, rounded and averaged between eyes. The lens has concentric 150, 138 and 120 mm rings. NavCams have 60 mm mounts, 40 mm barrels to l 135–137 mm and 34 mm windows to l 138–140 mm. Mastcam_Z_cams has a 50 mm square at l 104 mm and a 40 by 32 mm aperture at l 115 mm inside a roughly 92 by 68 mm shade. The internal lens curvature, coatings, screw count, bevels and baffle steps are visual estimates.",
       "note": "NASA model's head at its mast animation frame 200, split into loose pieces and measured in the head's own frame: origin on the azimuth axis at the elevation pivot height (z 1.922), l along the head's facing (0.84, 0.54, 0), s along the elevation axis (-0.54, 0.84, 0), u up. Pieces by object: 'head' (SuperCam box, floor, centre block, drum), 'lens' (SuperCam window), 'NavCams', 'Mastcam_Z_cams'. Navcam centre u 0.056 puts the camera at z 1.978, agreeing with dimensions.navcam_height.",
       "source": "nasa_3d_perseverance"
     },
@@ -1485,15 +1497,15 @@
       "name": "mast head",
       "target": [
         -0.557,
-        -0.713,
-        1.98
+        -0.81,
+        2.06
       ],
       "look": [
-        0.6,
-        -1,
-        -0.3
+        -0.20,
+        1,
+        -0.11
       ],
-      "radius": 0.45
+      "radius": 0.32
     },
     {
       "name": "arm and turret",
@@ -1716,6 +1728,17 @@
     },
     "jpl_logo_plate": {
       "on": "body"
+    }
+  },
+  "mast_finishes": {
+    "source": [
+      "nasa_3d_perseverance, mast_head_parts measurements define the optical surfaces. Machined finishes, colour and coating falloff are artistic estimates, independent of the projected housing texture.",
+      "bell2021, section 3.2 and figures 6 and 8, short light shade with baffles, placement of the two Navcams, two Mastcam-Z cameras and SuperCam aperture."
+    ],
+    "value": {
+      "glass": {"hex": "#285278", "metallic": 0.28, "roughness": 0.12},
+      "retainer": {"hex": "#c7bfb4", "metallic": 0.64, "roughness": 0.31},
+      "barrel": {"hex": "#383c43", "metallic": 0.26, "roughness": 0.38}
     }
   },
   "bake": {
