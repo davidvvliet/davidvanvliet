@@ -9,6 +9,8 @@
     {"name": "panel", "target": [0.153, -0.172, 0.222], "look": [0.34, 1, -0.14], "radius": 0.157},
     {"name": "handle", "target": [0, -0.08, 0.36], "look": [-0.45, 1, -0.55], "radius": 0.134},
     {"name": "rear", "target": [0, 0.15, 0.174], "look": [-0.45, -1, -0.18], "radius": 0.271},
+    {"name": "terminal block", "target": [0.114, 0.122, 0.155], "look": [-0.23, -1, -0.09], "radius": 0.074},
+    {"name": "rear grilles", "target": [0.002, 0.05, 0.282], "look": [-0.36, -0.85, -1], "radius": 0.218},
     {"name": "controls", "target": [0.153, -0.167, 0.14], "look": [-0.3, 1, -0.1], "radius": 0.095},
     {"name": "boards", "target": [0.108, -0.04, 0.132], "look": [-1, -0.43, -0.42], "radius": 0.152, "internal": true},
     {"name": "yoke", "target": [-0.0475, 0.013, 0.181], "look": [1, -0.36, -0.46], "radius": 0.107, "internal": true},
@@ -84,12 +86,20 @@
       "licence": "copyright The Institute of Image Information and Television Engineers: link and quotes only (free to read on J-STAGE)"
     },
     {
-      "id": "commons_kv1320ub_back",
-      "title": "Wikimedia Commons, File:Trinitron_KV-1320UB_back.jpg (Science Museum Group photo of the KV-1320UB, back view)",
-      "url": "https://commons.wikimedia.org/wiki/File:Trinitron_KV-1320UB_back.jpg",
-      "read": "2026-11-06",
-      "licence": "CC BY 4.0 (as stated on the Commons file page)",
-      "credit": "KV-1310 back cover modelled on and coloured from the Science Museum Group's photo of a KV-1320UB (CC BY 4.0, Wikimedia Commons)"
+      "id": "mercari_kv1310_rear",
+      "title": "Sony KV-1310, Japanese set. Rear, terminals and cabinet, photos 12–15",
+      "url": "https://jp.mercari.com/item/m28581718509",
+      "read": "2026-12-20",
+      "licence": "Seller photographs, no reuse licence stated. Measurements only.",
+      "credit": "Japanese KV-1310 rear and terminal measurements from Mercari m28581718509, photos 12–15"
+    },
+    {
+      "id": "yahoo_kv1310_rear",
+      "title": "Sony KV-1310, second Japanese set. Vents, controls and rear, photos 7, 8 and 10",
+      "url": "https://auctions.yahoo.co.jp/jp/auction/p1234703988",
+      "read": "2026-12-20",
+      "licence": "Seller photographs, no reuse licence stated. Geometry and colour measurements only.",
+      "credit": "Sony KV-1310 cabinet details and colours measured from Yahoo Auctions Japan p1234703988"
     },
     {
       "id": "itu_bt470",
@@ -305,9 +315,9 @@
       "note": "stated for the 7-inch KV-7010UA of 1968, not the KV-1310: a stand-in until the 12-inch tube's figure is found"
     },
     "sleeve_depth": {
-      "value": 0.29,
-      "source": "commons_kv1320ub_back",
-      "quote": "estimated: the sibling KV-1320UB's back shows an open-backed wood sleeve with a black plastic back cover standing out behind it, a raised hood over the tube's neck; the KV-1310's back is not shown in any photo found"
+      "value": 0.172,
+      "source": "mercari_kv1310_rear",
+      "quote": "Photo 12, 1080 px square. Six-point perspective fit to 451 × 345 mm wood shell at corners (156,49), (486,57), (508,919), (114,926), (183,1030), (474,1022). Estimated depth 172 ± 5 mm."
     },
     "wall": {
       "value": 0.009,
@@ -467,10 +477,10 @@
       "source": "kahaku_00063: the two black knobs, dark pixels averaged"
     },
     "back_plastic": {
-      "hex": "#49494a",
-      "metallic": 0.0,
-      "roughness": 0.6,
-      "source": "commons_kv1320ub_back: back cover, two areas (the neck hood and the left panel), 58,800 px"
+      "hex": "#4b4c4e",
+      "metallic": 0,
+      "roughness": 0.48,
+      "source": "yahoo_kv1310_rear: photo 10, rear moulding left panel x349–379 y527–590, median. Slight sheen estimated."
     },
     "letter_silver": {
       "hex": "#e2ded6",
@@ -574,34 +584,34 @@
       "source": "belt_1972: the three beams light their own phosphor stripes, which together read as white; drawn as one white glow (estimated)"
     },
     "vent_shadow": {
-      "hex": "#19181a",
-      "metallic": 0.0,
-      "roughness": 0.9,
-      "source": "commons_kv1320ub_back: darkest quarter of the top vent row (x 450-1150, y 345-395)"
+      "hex": "#111113",
+      "metallic": 0,
+      "roughness": 0.88,
+      "source": "yahoo_kv1310_rear: photo 10, near-black slots across roof at y180, estimated shaded cavity."
     },
     "back_knob": {
-      "hex": "#242426",
-      "metallic": 0.0,
-      "roughness": 0.6,
-      "source": "commons_kv1320ub_back: rear knob tops (x 475-505, y 280-300), used for the slide switch and power socket"
+      "hex": "#606060",
+      "metallic": 0,
+      "roughness": 0.55,
+      "source": "yahoo_kv1310_rear: photo 10, terminal panel x457–501 y477–508, median. Used also for adjustment wheel ridges."
     },
-    "button_red": {
-      "hex": "#d64c42",
-      "metallic": 0.0,
-      "roughness": 0.5,
-      "source": "commons_kv1320ub_back: red button (x 574-584, y 750-760)"
+    "terminal_brass": {
+      "hex": "#e4ba83",
+      "metallic": 0.76,
+      "roughness": 0.35,
+      "source": "mercari_kv1310_rear: photo 14, brass fitting x492–546 y387–418, median."
     },
     "nameplate_brass": {
-      "hex": "#46372b",
-      "metallic": 0.7,
-      "roughness": 0.45,
-      "source": "commons_kv1320ub_back: nameplate, 2,813 px with R - B > 15 outside the cable (x 690-850, y 878-925); partly in shade"
+      "hex": "#423631",
+      "metallic": 0.22,
+      "roughness": 0.44,
+      "source": "mercari_kv1310_rear: photo 14, dark enamel on nameplate x323–393 y862–878, median #493429, reduced warm cast."
     },
     "aerial_socket": {
-      "hex": "#3b3a3c",
-      "metallic": 0.6,
-      "roughness": 0.4,
-      "source": "commons_kv1320ub_back: aerial socket (x 522-538, y 522-538)"
+      "hex": "#b7b4a7",
+      "metallic": 0.72,
+      "roughness": 0.39,
+      "source": "mercari_kv1310_rear: photo 13, upper screw x182–198 y124–137, median #877f73 lifted for reflected light on bare metal."
     }
   },
   "open_questions": [
@@ -611,7 +621,7 @@
     "Chassis layout: no KV-1310 manual or interior photo found. The chassis follows its sibling the KV-7010UA: the board list from its Sony service manual, the places from its Sams Photofact (SD and CV upright beside the tube, HV section with the 1S2/DY86 rectifier tube behind the tuners, power transformer below); sizes estimated.",
     "The support brackets, component positions, foil tails, solder pads, yoke windings and boot profiles are illustrative. The walnut figure, glass shading and metal finish are procedural approximations. Only measurements and colour samples come from kahaku_00063.",
     "Photo licence: no openly licensed photo of a KV-1310 was found. The Commons photos are of the KV-1320UB (CC BY 4.0) and a 13-inch European set in Milan (CC BY-SA 4.0), both with different front panels.",
-    "The back: no KV-1310 back view found; the open wood sleeve and black plastic back cover follow the sibling KV-1320UB (Commons photo, CC BY 4.0), as estimates. The back's vents, aerial panel, switch, power socket and nameplate are laid out from the same photo (from_photos.back_layout).",
+    "The two Japanese KV-1310 sets agree on the moulding and aerial panel. Cabinet depths, draft, hidden fittings and the layout of the small access holes remain estimates. The loose lead and twin aerial wire are omitted for visibility.",
     "Inside finishes (bulb glass, grille steel, gun metal, yoke copper) are estimated colours: no photo of a 1968 tube's inside found. The Science Museum's sectioned 1971 tube (co34468) photos are CC BY-NC-SA and weren't used."
   ],
   "budget": {
@@ -745,88 +755,61 @@
     },
     "back_layout": {
       "value": {
-        "cover_px": [
-          307,
-          290,
-          1254,
-          990
+        "width": 0.366,
+        "bottom": 0.026,
+        "top": 0.3,
+        "hood_projection": 0.072,
+        "hood": [
+          -0.048,
+          0.171,
+          0.174,
+          0.168
         ],
-        "top_vents": [
-          0.117,
-          0.064,
-          0.946,
-          0.157
-        ],
-        "bottom_vents": [
-          0.16,
-          0.95,
-          0.94,
-          0.986
-        ],
-        "slot_pitch": 0.0116,
-        "slot_fill": 0.45,
-        "aerial_panel": [
-          0.159,
-          0.243,
-          0.301,
-          0.6
-        ],
-        "aerial_socket": [
-          0.235,
-          0.343,
-          0.016
-        ],
-        "switch": [
-          0.204,
-          0.657,
-          0.262,
-          0.689
-        ],
-        "red_button": [
-          0.286,
-          0.664,
-          0.008
-        ],
-        "power_socket": [
-          0.257,
-          0.771,
-          0.309,
-          0.857
-        ],
-        "nameplate": [
-          0.404,
-          0.843,
-          0.568,
-          0.893
-        ],
-        "hood_face_px": [
-          720,
-          410,
-          1140,
-          745
-        ],
-        "hood_vents": [
+        "pitch": 0.006,
+        "header": [
           [
-            0.195,
-            0.24,
-            0.51,
-            0.33
+            -0.159,
+            12
           ],
           [
-            0.63,
-            0.24,
-            0.95,
-            0.33
+            -0.056,
+            17
+          ],
+          [
+            0.056,
+            17
+          ],
+          [
+            0.159,
+            12
           ]
         ],
-        "hood_badge": [
-          0.49,
-          0.61,
-          0.083
+        "roof": [
+          16,
+          19,
+          16
+        ],
+        "bottom_row": [
+          25,
+          25
+        ],
+        "aerial": [
+          0.114,
+          0.177,
+          0.058,
+          0.075
+        ],
+        "nameplate": [
+          0.114,
+          0.112,
+          0.076,
+          0.027
         ]
       },
-      "source": "commons_kv1320ub_back",
-      "quote": "measured on the 1536 x 1150 px photo of the KV-1320UB's back: the black cover spans cover_px (x0, y0, x1, y1); every box is [u0, v0, u1, v1] as fractions of the cover (u from the photo's left, v from the top), points [u, v, size] with size a fraction of the cover's width; slot_pitch as a fraction of the width (11 px); hood items as fractions of the hood's back face (hood_face_px). Used on the KV-1310 as estimates: its cover (0.431 x 0.325 m) has nearly the KV-1320UB's proportions (947 x 700 px), but no KV-1310 back photo was found. The cover's two top knobs and the metal bracket are left out (no room under the KV-1310's sleeve top)"
+      "source": [
+        "yahoo_kv1310_rear: photo 10 rear face bounds about (295,320) to (1005,160) to (919,572) to (340,775). Scaled by the cabinet width of 451 mm, allowing for perspective. Estimated 366 mm wide and 274 mm high. Plates and hood are [x, z, width, height] in metres. Depth and edge profiles estimated from oblique views. The plate fills x400–545 at y565, with eyelets at x406 and 539. Two thumbwheels visible near the forward edge. The lower vent count and hook on the far side are estimates.",
+        "mercari_kv1310_rear: photos 12 and 13 show two banks of three slotted sections, about 16/19/16 slots across the two outer fields and centre. Header [x,count], rib thickness, corner returns and 6 mm pitch estimated from front width and the 19 centre slots at x389–711 on row 276 of photo 13. Hood depth about 70 mm by projection in photo 12. Four access holes at right. Terminal spacing and hex nuts from photo 14. Fastener sizes, grip knurl, ridge widths and other fine hardware are approximate."
+      ]
     }
   },
   "joints": {

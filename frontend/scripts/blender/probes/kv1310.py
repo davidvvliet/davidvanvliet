@@ -370,76 +370,192 @@ def handle(F, spec):
                            location=(x, y, top + .003), material="knob_black", segments=24)
 
 
+def vented_return(name, width, y, z, start, stop, counts, pitch, upper=True):
+    """Swept ribs around the rolled edge. Each slot has a recessed floor
+    and two real side walls, including at the bend. The rear is +Y."""
+    sign = 1 if upper else -1
+    radius, depth = .008, .0048
+    bm = bmesh.new()
+    def profile(offset):
+        path = [(start, z-sign*offset)]
+        for angle in (0, 30, 60, 90):
+            a = math.radians(angle)
+            path.append((y-radius+(radius-offset)*math.sin(a),
+                         z+sign*((radius-offset)*math.cos(a)-radius)))
+        path.append((y-offset, stop))
+        return path
+
+    outer, inner = profile(0), profile(depth)
+    # Vents occupy more width in the lower return. Leave a solid bridge
+    # on the centreline for the cord outlet.
+    gap = .015 if upper else .041
+    total = sum(counts)*pitch + (len(counts)-1)*gap
+    x = -total/2
+    walls = [-width/2]
+    for count in counts:
+        for i in range(count):
+            walls.extend((x + .26*pitch, x + .74*pitch))
+            x += pitch
+        x += gap
+    walls.append(width/2)
+    def strip(a, b, material=0):
+        for i in range(1, len(a)):
+            face = bm.faces.new([a[i-1], b[i-1], b[i], a[i]])
+            face.material_index = material
+    def row(x, path):
+        return [bm.verts.new((x, yy, zz)) for yy, zz in path]
+    for i, (x0, x1) in enumerate(zip(walls, walls[1:])):
+        if i % 2:
+            a, b = row(x0, inner), row(x1, inner)
+            strip(a, b, 1)
+            strip(row(x0, outer), a)
+            strip(b, row(x1, outer))
+        else:
+            strip(row(x0, outer), row(x1, outer))
+    strip(row(-width/2, inner), row(-width/2, outer))
+    strip(row(width/2, outer), row(width/2, inner))
+    if not upper:
+        bmesh.ops.reverse_faces(bm, faces=list(bm.faces))
+    parts._object(name, bm, ["back_plastic", "vent_shadow"], Matrix())
+
+
 def back_cover(F):
-    """Black plastic back: a plate filling the sleeve's back opening, standing out behind it,
-    and a raised hood over the tube's neck (estimated from the KV-1320UB's back)."""
-    W, H, t, z0 = F.W, F.H, F.wall, F.feet
-    yb = F.sleeve_back
-    back = F.depth / 2 - .0012  # raised centre badge
-    with parts.assembly("back_cover"):
-        iw, ih = W - 2 * t - 0.002, H - 2 * t - 0.002
-        soften(parts.box("back_panel", (iw, .050, ih), location=(0, yb - .010, z0 + H / 2),
-                         material="back_plastic"), .003)
-        sx, sz, _, _ = F.box(F.L["screen_opening"])
-        plate("neck_hood", rrect(0.20, 0.15, 0.025), sx, sz, yb + 0.014, back, "back_plastic")
-        back_detail(F, iw, ih, yb + 0.015, sx, sz, 0.20, 0.15, back)
-
-
-def boxes(name, rects, y0, y1, material):
-    """Several boxes in one mesh: rects [(x0, z0, x1, z1)], from y0 back to y1."""
-    verts, faces = [], []
-    for x0, z0, x1, z1 in rects:
-        k = len(verts)
-        verts += [(x, y, z) for y in (y0, y1) for z in (z0, z1) for x in (x0, x1)]
-        faces += [(k + a, k + b, k + c, k + d) for a, b, c, d in
-                  ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3))]
-    return _solid(name, verts, faces, material)
-
-
-def back_detail(F, cw, ch, yf, hx, hz, hw, hh, yh):
-    """Vents, aerial panel, switch, power socket and nameplate on the back cover, laid out as
-    fractions of the KV-1320UB's cover (spec from_photos.back_layout). Seen from behind, the
-    photo's left is +x."""
+    """Japanese KV-1310, rear elevation and roof from the two labelled sets.
+    Measurements, inferred depths and drafting allowances in back_layout."""
     B = SPEC[0]["from_photos"]["back_layout"]["value"]
-    cz = F.feet + F.H / 2
-    X = lambda u: (0.5 - u) * cw
-    Z = lambda v: cz + (0.5 - v) * ch
-    R = lambda r: (X(r[2]), Z(r[3]), X(r[0]), Z(r[1]))           # [u0, v0, u1, v1] -> x0, z0, x1, z1
-    pitch = B["slot_pitch"] * cw
-    def slots(r, xf, zf, w, h):
-        u0, v0, u1, v1 = r
-        n = int((u1 - u0) * w / pitch)
-        out = []
-        for i in range(n):
-            u = u0 + (i + 0.5) * (u1 - u0) / n
-            x = xf(u)
-            out.append((x - pitch * B["slot_fill"] / 2, zf(v1), x + pitch * B["slot_fill"] / 2, zf(v0)))
-        return out
-    p = 0.0004                                                    # paint-thin, just behind the face
-    boxes("back_vents", slots(B["top_vents"], X, Z, cw, ch) + slots(B["bottom_vents"], X, Z, cw, ch),
-          yf - p, yf + p, "vent_shadow")
-    HX = lambda u: hx + (0.5 - u) * hw
-    HZ = lambda v: hz + (0.5 - v) * hh
-    boxes("hood_vents", sum((slots(r, HX, HZ, hw, hh) for r in B["hood_vents"]), []), yh - p, yh + p, "vent_shadow")
-    bu, bv, bs = B["hood_badge"]
-    cyl_y("hood_badge", bs * hw / 2, HX(bu), HZ(bv), yh - 0.001, yh + 0.0012, "back_plastic", segments=24)
-    x0, z0, x1, z1 = R(B["aerial_panel"])
-    boxes("aerial_panel", [(x0, z0, x1, z1)], yf - 0.001, yf + 0.002, "back_plastic")
-    su, sv, ss = B["aerial_socket"]
-    cyl_y("aerial_socket", ss * cw / 2, X(su), Z(sv), yf + .001, yf + .008, "aerial_socket", segments=24)
-    cyl_y("aerial_bore", ss * cw * .35, X(su), Z(sv), yf + .008, yf + .0083, "vent_shadow", segments=24)
-    cyl_y("aerial_pin", .00075, X(su), Z(sv), yf + .0083, yf + .0086, "gun_metal", segments=12)
-    x0, z0, x1, z1 = R(B["switch"])
-    boxes("slide_switch", [(x0, z0, x1, z1)], yf - 0.001, yf + 0.003, "back_knob")
-    ru, rv, rs = B["red_button"]
-    cyl_y("red_button", rs * cw / 2, X(ru), Z(rv), yf - 0.001, yf + 0.004, "button_red", segments=12)
-    x0, z0, x1, z1 = R(B["power_socket"])
-    boxes("power_socket", [(x0, z0, x1, z1)], yf - 0.001, yf + 0.006, "back_knob")
-    boxes("socket_well", [(x0+.002, z0+.002, x1-.002, z1-.002)], yf+.006, yf+.0063, "vent_shadow")
-    for i in (-1, 1):
-        cyl_y(f"mains_pin_{i}", .0014, (x0+x1)/2 + i*.004, (z0+z1)/2, yf+.0063, yf+.009, "gun_metal", 16)
-    x0, z0, x1, z1 = R(B["nameplate"])
-    boxes("nameplate", [(x0, z0, x1, z1)], yf - 0.0003, yf + 0.0006, "nameplate_brass")
+    y0 = F.sleeve_back
+    y = F.depth/2 - B["hood_projection"]
+    w = B["width"]
+    low, high = B["bottom"], B["top"]
+    pitch = B["pitch"]
+    with parts.assembly("back_cover"):
+        # Set the wide mounting flange just inside the wood. The central
+        # housing steps in, leaving the fasteners and upper vents exposed.
+        iw, ih = F.W-2*F.wall, F.H-2*F.wall
+        cz = F.feet + F.H/2
+        soften(parts.box("back_panel", (iw, .011, ih), (0, y0-.004, cz), material="back_plastic"), .0015)
+        # Low-relief rails enclose the four upper vent fields.
+        flange = y0+.0015
+        front = y0+.005
+        def ribs(runs, ya, yb, za, zb):
+            fills, wells = [], []
+            for x, n in runs:
+                a = x - n*pitch/2
+                for i in range(1, n):
+                    fills.append(((pitch*.52, yb-ya, zb-za), (a+i*pitch, (ya+yb)/2, (za+zb)/2)))
+                wells.append(((n*pitch, yb-ya, zb-za), (x, (ya+yb)/2, (za+zb)/2)))
+            return fills, wells
+        lip = B["header"]
+        fills, wells = ribs(lip, flange-.0002, front, .308, .326)
+        parts.boxes("header_ribs", fills, material="back_plastic")
+        parts.boxes("header_slots", [((s[0], .0008, s[2]), (p[0], flange, p[2])) for s, p in wells],
+                    material="vent_shadow")
+        case = (y0+.001, y-.0052)
+        soften(parts.box("cabinet_return", (w, case[1]-case[0], high-low-.0104),
+                         (0, sum(case)/2, (high+low)/2), material="back_plastic"), .002)
+        # Carry the turned corners down the sides of the raised roof panel.
+        parts.boxes("side_returns", [((.004, y-y0-.01, high-low-.007),
+                     (sign*(w/2-.0025), (y+y0)/2, (high+low)/2)) for sign in (-1, 1)],
+                    material="back_plastic")
+        # Upper row just behind the sleeve and the second wrapping the
+        # housing. Solid divider between them and a dark floor below both.
+        roof = [(0, B["roof"][1])] + [(s*.123, B["roof"][0]) for s in (-1, 1)]
+        rear_row = y0+.076
+        ya, yb = y0+.014, y0+.055
+        fills, wells = ribs(roof, ya, yb, high-.007, high)
+        gaps = [(x-s[0]/2, x+s[0]/2) for s, (x, _, _) in wells]
+        edges = [-w/2+.002] + sorted(a for pair in gaps for a in pair) + [w/2-.002]
+        for x0, x1 in zip(edges[::2], edges[1::2]):
+            fills.append(((x1-x0, yb-ya, .007), ((x0+x1)/2, (ya+yb)/2, high-.0035)))
+        for a, b in [(front-.002, ya), (yb, rear_row)]:
+            fills.append(((w-.004, b-a, .007), (0, (a+b)/2, high-.0035)))
+        parts.boxes("roof_ribs", fills, material="back_plastic")
+        parts.boxes("roof_slots", [((s[0], s[1], .002), (p[0], p[1], high-.005)) for s, p in wells],
+                    material="vent_shadow")
+        vented_return("back_vents", w-.004, y, high, rear_row, high-.024, B["roof"], pitch)
+        vented_return("lower_vents", w-.004, y, low, y-.021, low+.038, B["bottom_row"], pitch, False)
+        plate("rear_fascia", rrect(w-.004, high-low-.062, .002), 0, (high+low+.014)/2,
+              y-.007, y, "back_plastic")
+        # Moulded neck cup, with draft on all four walls, a fillet at the
+        # shoulder and a rolled edge dropping into the central witness mark.
+        hx, hz, hw, hh = B["hood"]
+        end = F.depth/2-.0012
+        sections = [(y-.0003, 0), (y+.001, .003), (y+.005, .005),
+                    (end-.007, .012), (end-.003, .013), (end-.001, .015),
+                    (end, .019), (end, .022)]
+        obj = loft_y("neck_hood", [(d, rrect(hw-2*o, hh-2*o, .014-o/4)) for d, o in sections],
+                     hx, hz, "back_plastic", cap_back=True)
+        for face in obj.data.polygons:
+            if len(face.vertices) > 4:
+                face.use_smooth = False
+        parts.lathe("hood_badge", [(.014, -.0002), (.014, .0004), (.013, .0012), (.011, .0012),
+                    (.010, .0003), (.006, .0003), (.005, .0009), (0, .0006)],
+                    (hx, end, hz), direction=(0, 1, 0), segments=24, material="back_plastic")
+        back_detail(B, y, front, flange)
+
+
+def back_detail(B, y, front, flange):
+    """Connector block, adjustment apertures, hardware and cable stays."""
+    x, z, w, h = B["aerial"]
+    # The control panel sits inside a raised rim.
+    plate("aerial_frame", rrect(w+.012, h+.012, .005), x, z, y-.001, y+.006, "back_plastic")
+    plate("aerial_seam", rrect(w+.003, h+.003, .003), x, z, y+.005, y+.007, "vent_shadow")
+    plate("aerial_panel", rrect(w, h, .002), x, z, y+.006, y+.009, "back_knob")
+    panel = y+.009
+    plate("switch_slot", rrect(.012, .01, .001), x, z+.007, panel-.0005, panel+.0003, "vent_shadow")
+    soften(parts.box("slide_switch", (.006, .008, .006), (x+.001, panel+.003, z+.007),
+                     material="aerial_socket"), .0005)
+    nx, nz, nw, nh = B["nameplate"]
+    plate("nameplate", rrect(nw, nh, .0015), nx, nz, y-.0004, y+.0016, "nameplate_brass")
+    screws, slots = bmesh.new(), bmesh.new()
+    def screw(cx, cy, cz, r):
+        pose = parts.frame((cx, cy, cz), (0, 1, 0), 18)
+        parts._lathe(screws, [(r, -.0003), (r, r*.2), (r*.74, r*.24), (r*.69, r*.53), (r*.5, r*.7), (0, r*.7)], 12, pose)
+        for ang in (0, 90):
+            parts._box(slots, (.88*r, .18*r, .00028),
+                       pose @ Matrix.Translation((0, 0, r*.7)) @ Matrix.Rotation(math.radians(ang), 4, 'Z'))
+    for sign in (-1, 1):
+        screw(nx+sign*.035, y+.0016, nz, .0018)
+        screw(x+sign*.014, panel, z+.007, .0026)
+        screw(x+sign*.038, y, z+.011, .004)
+        screw(sign*.109, flange, .334, .005)
+        screw(sign*.203, flange, .169, .0044)
+        cx, cz = x+sign*.012, z-.022
+        # A hollow contact tube nested in a hex nut and stepped washer.
+        parts.lathe(f"terminal_{sign}", [(.006, panel-.0002), (.006, panel+.001), (.004, panel+.0016),
+                    (.004, panel+.011), (.0035, panel+.012), (.0023, panel+.012), (.002, panel+.011), (.002, panel+.002)],
+                    (cx, 0, cz), (0, 1, 0), segments=16, material="terminal_brass")
+        parts.lathe(f"terminal_nut_{sign}", [(.004, 0), (.006, .0007), (.006, .005), (.004, .0055)],
+                    (cx, panel+.005, cz), (0, 1, 0), segments=6, material="aerial_socket", smooth=False)
+        cyl_y(f"terminal_bore_{sign}", .0021, cx, cz, panel+.0001, panel+.0021, "vent_shadow", 12)
+    parts._object("back_fasteners", screws, "aerial_socket", Matrix(), smooth=True)
+    parts._object("cross_slots", slots, "vent_shadow", Matrix())
+    # Pair of side thumbwheels. A dark recess separates each grip from the cover.
+    side = B["width"]/2
+    parts.box("adjuster_plate", (.002, .029, .061), (side, front+.017, .252), material="vent_shadow")
+    teeth = bmesh.new()
+    for i, zz in enumerate((.238, .266)):
+        base = (side+.0007, front+.017, zz)
+        parts.lathe(f"side_adjuster_{i}", [(.006, 0), (.006, .004), (.010, .004), (.010, .011), (.009, .012),
+                    (.008, .012), (.008, .009), (0, .009)], base, (1, 0, 0), segments=24, material="back_knob")
+        for j in range(28):
+            m = parts.frame(base, (1, 0, 0), j*360/28)
+            parts._box(teeth, (.0006, .0007, .0068), m @ Matrix.Translation((.010, 0, .0075)))
+    parts._object("adjuster_knurl", teeth, "back_knob", Matrix())
+    # Four recessed holes can be seen along the right edge in Mercari 13.
+    for i in range(4):
+        cyl_y(f"service_bore_{i}", .0048, -.156, .112+i*.028, y-.0005, y+.0002, "vent_shadow", 16)
+    # The cable is unstowed in the second set of photos. Show the set
+    # without its loose lead so the two clips and markings stay visible.
+    for sign in (-1, 1):
+        u = sign*.123
+        parts.boxes(f"cord_hook_{sign}", [
+            ((.003, .014, .011), (u, y+.006, .080)),
+            ((.02, .003, .006), (u+sign*.0085, y+.013, .081)),
+        ], material="back_plastic")
+    plate("cord_outlet", rrect(.033, .024, .002), 0, .044, y-.001, y+.002, "vent_shadow")
+    parts.lathe("strain_relief", [(.006, 0), (.006, .004), (.004, .006), (.004, .009), (.003, .010), (.002, .010),
+                (.002, .002)], (0, y+.001, .044), (0, 1, 0), segments=16, material="back_plastic")
 
 
 # --- the picture tube (Internal view) -------------------------------------------------------
