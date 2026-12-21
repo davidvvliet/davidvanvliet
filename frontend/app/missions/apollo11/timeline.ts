@@ -26,7 +26,7 @@ export function apollo(first: number, last: number): Film {
       { at: 73, name: 'First step', text: 'Six and a half hours later, Armstrong steps off the footpad and onto the Moon.',
         photo: { src: '/apollo11-step.jpg', video: '/apollo11-step.webm', alt: 'Armstrong steps down from the lunar module', credit: 'NASA · restored television footage · 2×' } },
       { at: 80, name: 'Ascent', shot: 'eagle', text: 'Eagle’s cabin lifts off. The descent stage becomes the launch pad, left in the Sea of Tranquility.' },
-      { at: 91, name: 'Rendezvous', shot: 'columbia', text: 'Collins waits in Columbia. The smaller half of Eagle brings his crewmates back to orbit.' },
+      { at: 91, name: 'Rendezvous', shot: 'columbia', guest: 'eagle', text: 'Collins waits in Columbia. The smaller half of Eagle brings his crewmates back to orbit.' },
       { at: 97, name: 'Homeward', text: 'All three astronauts are back inside Columbia. One long burn sends them home.' },
       { at: 101, name: 'Separation', shot: 'columbia', text: 'The service module drops away. Only the command module has a heat shield.' },
       { at: 107, name: 'Entry', shot: 'columbia', text: 'Heat shield first, Columbia hits the atmosphere at nearly 11 kilometres per second.' },

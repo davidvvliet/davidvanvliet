@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { reflectionRig } from '../../models/reflectionRig';
 import { batchRigidParts } from '../cassini/batch';
 
 // Resources shared by the shots of one flight outlive the individual vehicles.
 // The player owns this cache and disposes it after the last scene.
 export function skyMaps() {
+  let lighting: ReturnType<typeof reflectionRig> | undefined;
   const images = new Map<string, Promise<THREE.Texture>>();
   const controller = new AbortController();
   const { signal } = controller;
@@ -21,6 +23,12 @@ export function skyMaps() {
     return map;
   }
   return {
+    // One reflection probe per player, even when two shots share a vehicle.
+    environment(renderer: THREE.WebGLRenderer) {
+      signal.throwIfAborted();
+      lighting ??= reflectionRig(renderer);
+      return lighting.texture;
+    },
     get(url: string) {
       let image = images.get(url);
       if (!image) {
@@ -31,6 +39,7 @@ export function skyMaps() {
     },
     dispose() {
       controller.abort();
+      lighting?.dispose();
       for (const p of images.values()) void p.then(map => { map.image.close(); map.dispose(); }, () => {});
       images.clear();
     },

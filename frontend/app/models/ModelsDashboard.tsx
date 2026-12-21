@@ -153,6 +153,19 @@ function useParts(scene: THREE.Object3D, probe: string) {
       offsets.set("sii", new THREE.Vector3(0, 15, 0));
       for (const group of ["sivb", "sla", "csm", "les"]) offsets.set(group, new THREE.Vector3(0, 27, 0));
     }
+    if (probe === "sls") {
+      // Spread the solids along their attachment axis, then open up the
+      // adapter around Orion. Give the RL10 room to clear the core's cone.
+      offsets.clear();
+      offsets.set("srb_l", new THREE.Vector3(-9, 0, 0));
+      offsets.set("srb_r", new THREE.Vector3(9, 0, 0));
+      offsets.set("icps", new THREE.Vector3(0, 13, 0));
+      offsets.set("orion", new THREE.Vector3(0, 20, 0));
+      offsets.set("las", new THREE.Vector3(0, 28, 0));
+      offsets.set("panel_a", new THREE.Vector3(0, 20, 15));
+      offsets.set("panel_b", new THREE.Vector3(13, 20, -7.5));
+      offsets.set("panel_c", new THREE.Vector3(-13, 20, -7.5));
+    }
     // Units, and each unit's offset in its parent's frame, less what it inherits from an
     // ancestor unit that moves too.
     const units: Unit[] = [];
@@ -708,7 +721,7 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
   const [detached, setDetached] = useState(false);
   const huygens = probe === "cassini" && shot === "Huygens";
   const opening = presentation(probe);
-  const staged = probe === "eagle" || probe === "saturn-v";
+  const staged = probe === "eagle" || probe === "saturn-v" || probe === "sls";
   const [exploded, setExploded] = useState(false);
   const [inside, setInside] = useState(initialInside);
   const [powered, setPowered] = useState(false);

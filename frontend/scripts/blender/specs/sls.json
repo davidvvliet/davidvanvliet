@@ -1,6 +1,19 @@
 {
   "title": "Space Launch System · Artemis II",
   "logos": ["nasa", "esa"],
+  "viewer": {
+    "focus": [
+      {"part":"core","label":"Core stage and launch vehicle stage adapter"},
+      {"part":"srb_l","label":"Left solid rocket booster"},
+      {"part":"srb_r","label":"Right solid rocket booster"},
+      {"part":"icps","label":"Interim cryogenic propulsion stage and Orion adapter"},
+      {"part":"panel_a","label":"Service module fairing A"},
+      {"part":"panel_b","label":"Service module fairing B"},
+      {"part":"panel_c","label":"Service module fairing C"},
+      {"part":"orion","label":"Orion · Integrity"},
+      {"part":"las","label":"Launch abort system and protective cover"}
+    ]
+  },
   "note": "Block 1 crew configuration. Metres above the booster exits in Blender +Z, front toward -Y. The tower is on +Y. glTF maps these to +Y, +Z and -Z respectively. LVSA leaves with the core, OSA with ICPS.",
   "sources": [
     {"id": "guide", "title": "NASA · Artemis II Reference Guide, pp. 38, 68–71, 98, 128", "url": "https://www.nasa.gov/wp-content/uploads/2026/01/a2-reference-guide-012825.pdf", "read": "2026-12-20", "licence": "NASA publication, dimensions and visual reference only", "credit": "Stack dimensions and flame-facing details from NASA’s Artemis II Reference Guide (2026). The America 250 booster graphic is an approximate tracing of the vehicle marking shown on page 38."},

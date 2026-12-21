@@ -77,7 +77,7 @@ const launch: Command = {
           voyager1: "Voyager 1 · Jupiter, Saturn and the Pale Blue Dot",
           voyager2: "Voyager 2 · The grand tour of the four giants",
           apollo11: "Apollo 11 · Saturn V, Columbia and Eagle",
-          artemis2: "Artemis II · Orion Integrity",
+          artemis2: "Artemis II · SLS and Orion Integrity",
         }[film];
         return [
           title,
@@ -93,7 +93,7 @@ const launch: Command = {
     }
     return [`__GRAY__Launching ${mission.name}. Use "${run("time")}" to speed up the clock.`, ...note];
   },
-  complete: (args) => (args.length <= 1 ? [...MISSIONS.map((m) => m.id), "orion", "aether", "off"] : []),
+  complete: (args) => (args.length <= 1 ? [...MISSIONS.map((m) => m.id), "orion", "sls", "aether", "off"] : []),
 };
 
 register(launch);

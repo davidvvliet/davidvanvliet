@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { batch, frame, release, spacecraft } from '../guided/space';
-import { reflectionRig } from '../../models/reflectionRig';
+import { batch, frame, release, spacecraft, type Maps } from '../guided/space';
 import { pad, sky, smoke } from './pad';
 
 const { smoothstep: ease, lerp: mix } = THREE.MathUtils;
@@ -71,13 +70,12 @@ export function stage(model: THREE.Group) {
   return { first, upper };
 }
 
-export async function loadSaturn(renderer: THREE.WebGLRenderer, signal: AbortSignal) {
+export async function loadSaturn(renderer: THREE.WebGLRenderer, signal: AbortSignal, maps: Maps) {
   const craft = await spacecraft('saturn-v', signal);
   const { first, upper } = stage(craft);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1, .2, 2100);
-  const env = reflectionRig(renderer);
-  scene.environment = env.texture;
+  scene.environment = maps.environment(renderer);
   scene.environmentIntensity = .6;
   const tower = pad();
   const air = sky();
@@ -132,5 +130,5 @@ export async function loadSaturn(renderer: THREE.WebGLRenderer, signal: AbortSig
     }
     renderer.render(scene, camera);
   }
-  return { render, dispose() { release(scene); env.dispose(); } };
+  return { render, dispose() { release(scene); } };
 }

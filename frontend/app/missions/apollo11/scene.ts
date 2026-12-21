@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { release, spacecraft, type Maps } from '../guided/space';
-import { reflectionRig } from '../../models/reflectionRig';
 import { batchRigidParts } from '../cassini/batch';
 import { contactProbes, dust, engine } from './engines';
 import { tranquility } from './terrain';
@@ -43,8 +42,7 @@ export async function loadEagle(renderer: THREE.WebGLRenderer, signal: AbortSign
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x010204);
   const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 2800);
-  const env = reflectionRig(renderer);
-  scene.environment = env.texture;
+  scene.environment = maps.environment(renderer);
 
   // The Blender asset is already in flight coordinates. Both stages have the same
   // origin on the footpad plane and the forward hatch faces +Z.
@@ -195,7 +193,6 @@ export async function loadEagle(renderer: THREE.WebGLRenderer, signal: AbortSign
     dispose() {
       shade.dispose();
       release(scene);
-      env.dispose();
     },
   };
 }

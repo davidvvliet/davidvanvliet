@@ -563,7 +563,7 @@
   }
  },
  "sls": {
-  "approved": "2026-12-20 20:46",
+  "approved": "2026-12-20 20:49",
   "inputs": {
    "blender.json": "7bbc071b6e396ec4",
    "build.py": "0a12b6dc0f17d4e0",
@@ -592,7 +592,7 @@
    "refs/sls/markings/esa.png": "7ce1f8eb128bbe80",
    "refs/sls/markings/insignia.png": "46359647f91172f3",
    "refs/sls/markings/worm.png": "3dae8671b9532d7f",
-   "specs/sls.json": "d8a13c6dabecc5b8"
+   "specs/sls.json": "d4ce263671a2798f"
   }
  },
  "starship": {

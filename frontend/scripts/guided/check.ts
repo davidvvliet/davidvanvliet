@@ -9,7 +9,8 @@ import { chapterAt, type Film } from '../../app/missions/guided/timeline';
 import { cassini } from '../../app/missions/cassini/timeline';
 import { voyager } from '../../app/missions/voyager/timeline';
 import { apollo, radio } from '../../app/missions/apollo11/timeline';
-import { artemis } from '../../app/missions/artemis2/timeline';
+import { stageSLS } from '../../app/missions/artemis2/launch';
+import { artemis, launchPhoto } from '../../app/missions/artemis2/timeline';
 import { splitCapsule } from '../../app/missions/guided/return';
 import { stage } from '../../app/missions/apollo11/launch';
 
@@ -18,6 +19,9 @@ assert.equal(flightId('Voyager 2'), 'voyager2');
 assert.equal(flightId('Apollo 11'), 'apollo11');
 assert.equal(flightId('Orion'), 'artemis2');
 assert.equal(flightId('Artemis II'), 'artemis2');
+assert.equal(flightId('SLS'), 'artemis2');
+assert.equal(flightId('Space Launch System'), 'artemis2');
+assert(existsSync('public' + launchPhoto.src));
 assert.equal(flightId('launch off'), undefined);
 assert.equal(flightId('Apollo 13'), undefined);
 assert.equal(flightId('__proto__'), undefined);
@@ -58,11 +62,19 @@ for (const [id, script] of Object.entries(movies)) {
     assert.equal(clock.date(duration), last);
     assert.equal(radio.start + 516 - 495, 63);
   } else if (id === 'artemis2') {
-    assert.equal(clock.date(5), first);
-    assert.equal(clock.date(73), last);
-    assert.equal(date(44), '2026-04-06T22:41:37.410Z');
-    assert.equal(date(49), '2026-04-06T23:00:00.000Z');
-    assert.equal(date(89), '2026-04-11T00:07:00.000Z');
+    assert.equal(date(4), '2026-04-01T22:35:00.000Z');
+    assert.equal(date(14.5), '2026-04-01T22:37:09.000Z');
+    assert.equal(date(20.5), '2026-04-01T22:38:13.000Z');
+    assert.equal(date(25), '2026-04-01T22:43:02.000Z');
+    assert.equal(date(26), '2026-04-01T22:43:14.000Z');
+    assert.equal(chapterAt(chapters, 29.75).guest, undefined);
+    assert.equal(chapterAt(chapters, 30).guest, 'orion');
+    assert.equal(chapterAt(chapters, 40).shot, 'orion');
+    assert.equal(clock.date(35), first);
+    assert.equal(clock.date(108), last);
+    assert.equal(date(79), '2026-04-06T22:41:37.410Z');
+    assert.equal(date(84), '2026-04-06T23:00:00.000Z');
+    assert.equal(date(124), '2026-04-11T00:07:00.000Z');
   } else {
     assert.equal(clock.date(0), first);
     assert.equal(clock.date(duration), last);
@@ -89,7 +101,28 @@ async function check(id: string) {
   const bytes = Uint8Array.from(readFileSync('public/models/' + id + '.glb'));
   const {scene} = await loader.parseAsync(bytes.buffer, '');
   const before = geometry(scene);
-  if (id === 'saturn-v') {
+  if (id === 'sls') {
+    const { solids, panels, core, las, icps, orion, pose } = stageSLS(scene);
+    assert(Math.abs(before.box.max.y - 98.27) < .04);
+    assert.equal(scene.children.length, 9);
+    for (const solid of solids) assert(Math.abs(geometry(solid).box.max.y - 53.9) < .04);
+    assert(Math.abs(geometry(core).box.max.y - 73.81) < .2);
+    assert(Math.abs(geometry(icps).box.min.y - 65.45) < .2);
+    pose(15.5);
+    const left = geometry(solids[0]).box, right = geometry(solids[1]).box;
+    const tank = geometry(core).box;
+    assert(left.max.x < tank.min.x && right.min.x > tank.max.x);
+    pose(20.5);
+    for (const panel of panels) assert(!geometry(panel).box.intersectsBox(geometry(orion).box));
+    pose(21.5);
+    assert(geometry(las).box.min.y > geometry(orion).box.max.y);
+    pose(27.5);
+    assert(geometry(core).box.max.y < geometry(icps).box.min.y);
+    pose(38);
+    assert(geometry(orion).box.min.y > geometry(icps).box.max.y);
+    pose(0);
+    assert(scene.children.every(part => part.visible));
+  } else if (id === 'saturn-v') {
     const { first, upper } = stage(scene);
     const booster = geometry(first).box;
     assert(Math.abs(before.box.max.y - 110.65) < 0.4);
@@ -115,6 +148,6 @@ async function check(id: string) {
   console.log(id, after.triangles, 'triangles, draws', before.calls, '→', after.calls);
 }
 async function main() {
-  for (const id of ['orion', 'columbia', 'saturn-v']) await check(id);
+  for (const id of ['orion', 'columbia', 'saturn-v', 'sls']) await check(id);
 }
 void main();

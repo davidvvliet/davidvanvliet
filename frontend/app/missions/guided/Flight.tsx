@@ -4,7 +4,7 @@ import { usePageStore } from '../../store/pageStore';
 import { cassini } from '../cassini/timeline';
 import { voyager } from '../voyager/timeline';
 import { apollo, radio } from '../apollo11/timeline';
-import { artemis } from '../artemis2/timeline';
+import { artemis, launchPhoto } from '../artemis2/timeline';
 import type { FlightId } from './ids';
 import { chapterAt, type Film, type Shot, type Still } from './timeline';
 import { skyMaps, type Maps } from './space';
@@ -19,7 +19,8 @@ async function load(shot: Shot, renderer: WebGLRenderer, signal: AbortSignal, id
   switch (shot) {
     case 'orbiter': return (await import('../cassini/orbiter')).loadOrbiter(renderer, signal);
     case 'voyager': return (await import('../voyager/scene')).loadVoyager(renderer, signal, id === 'voyager1' ? id : 'voyager2');
-    case 'saturn': return (await import('../apollo11/launch')).loadSaturn(renderer, signal);
+    case 'sls': return (await import('../artemis2/launch')).loadSLS(renderer, signal, maps);
+    case 'saturn': return (await import('../apollo11/launch')).loadSaturn(renderer, signal, maps);
     case 'eagle': return (await import('../apollo11/scene')).loadEagle(renderer, signal, maps);
     case 'orion':
     case 'columbia': return (await import('./return')).loadReturn(renderer, signal, shot, maps);
@@ -80,13 +81,12 @@ export function createFlight(id: FlightId, renderer: WebGLRenderer, first: numbe
 
   const publish = () => {
     const t = Math.floor(elapsed * 4) / 4;
-    const { shot } = chapterAt(chapters, t);
+    const { shot, guest } = chapterAt(chapters, t);
     if (shot) prepare(shot);
     const asset = shot && assets.get(shot);
-    const rendezvous = shot === 'columbia' && t >= 91 && t < 97;
-    if (rendezvous) prepare('eagle');
-    const eagle = rendezvous && assets.get('eagle');
-    const waiting = eagle && !eagle.scene && !eagle.failed;
+    if (guest) prepare(guest);
+    const companion = guest && assets.get(guest);
+    const waiting = companion && !companion.scene && !companion.failed;
     let status: State['status'] = 'ready';
     if (waiting || (asset && !asset.scene)) status = asset?.failed ? 'failed' : 'loading';
     if (frame.t === t && frame.paused === paused && frame.status === status && frame.sound === !!audio) return;
@@ -119,7 +119,10 @@ export function createFlight(id: FlightId, renderer: WebGLRenderer, first: numbe
       else if (!paused && !document.hidden && frame.status !== 'loading') {
         elapsed = Math.min(duration, elapsed + Math.min(dt, 0.35) * speed);
         const next = chapters.find(c => c.at > elapsed && c.shot);
-        if (next?.shot && next.at - elapsed < 5) prepare(next.shot);
+        if (next?.shot && next.at - elapsed < 5) {
+          prepare(next.shot);
+          if (next.guest) prepare(next.guest);
+        }
       }
       syncAudio(speed);
       publish();
@@ -127,16 +130,16 @@ export function createFlight(id: FlightId, renderer: WebGLRenderer, first: numbe
     },
     finished: () => elapsed >= duration && !paused && !document.hidden,
     draw() {
-      const { shot, photo } = chapterAt(chapters, elapsed);
+      const { shot, guest, photo } = chapterAt(chapters, elapsed);
       const asset = shot && assets.get(shot);
-      if (!asset?.scene || frame.status === 'loading') { painted = -1; return !!photo; }
+      if (!asset?.scene || frame.status === 'loading') { painted = -1; return !!photo || (shot === 'sls' && frame.status === 'failed'); }
       const canvas = renderer.domElement;
       if (elapsed === painted && width === canvas.width && height === canvas.height) return true;
       painted = elapsed;
       width = canvas.width;
       height = canvas.height;
       try {
-        const visitor = shot === 'columbia' && elapsed >= 91 && elapsed < 97 ? assets.get('eagle')?.scene?.visitor : undefined;
+        const visitor = guest && assets.get(guest)?.scene?.visitor;
         asset.scene.render(elapsed, visitor);
         return true;
       } catch {
@@ -207,11 +210,12 @@ function FlightPanel({ player }: { player: Player }) {
   const { t, paused, status, sound } = useSyncExternalStore(player.subscribe, player.snapshot);
   const { id, film: { title, duration, chapters, clock, pathSource } } = player;
   const chapter = chapterAt(chapters, t);
-  const { photo } = chapter;
+  const fallback = chapter.shot === 'sls' && status === 'failed';
+  const photo = fallback ? launchPhoto : chapter.photo;
   const local = !!chapter.shot;
   const date = fmt.format(new Date((clock.date(t) - 2440587.5) * 86400000));
   const cassini = id === 'cassini';
-  const caption = local && status !== 'ready'
+  const caption = fallback ? 'Artemis II leaves Pad 39B. The launch model is unavailable.' : local && status !== 'ready'
     ? (status === 'loading' ? 'Loading spacecraft…' : 'Spacecraft unavailable. Continuing on the flight path.')
     : cassini && t >= 79 ? 'End of signal.' : chapter.text;
   return <section className={styles.flight} data-flight={id} data-cassini={cassini ? '' : undefined} aria-label={title + ' mission'}>

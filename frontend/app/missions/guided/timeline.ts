@@ -2,10 +2,10 @@ export type Still = {
   src: string; alt: string; credit: string;
   link?: string; label?: string; video?: string;
 };
-export type Shot = 'orbiter' | 'voyager' | 'saturn' | 'columbia' | 'eagle' | 'orion';
+export type Shot = 'orbiter' | 'voyager' | 'saturn' | 'columbia' | 'eagle' | 'orion' | 'sls';
 export type Chapter = {
   at: number; name: string; text: string;
-  shot?: Shot; photo?: Still;
+  shot?: Shot; guest?: Shot; photo?: Still;
 };
 export type Film = {
   title: string;

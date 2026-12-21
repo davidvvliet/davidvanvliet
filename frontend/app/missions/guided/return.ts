@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { reflectionRig } from '../../models/reflectionRig';
 import { batch, frame, release, spacecraft, stars, type Maps } from './space';
+import { orionOffset } from '../artemis2/timeline';
 import { mains, pacific, wake } from './atmosphere';
 
 const ease = THREE.MathUtils.smoothstep;
@@ -128,10 +128,12 @@ export async function loadReturn(renderer: THREE.WebGLRenderer, signal: AbortSig
   signal.throwIfAborted();
   const craft = await spacecraft(shot, signal);
   const { sm, wings, probe } = splitCapsule(craft, orion);
+  // The upper stage borrows the deployed vehicle before free flight. Clone
+  // transforms only so late seeks never inherit a chute or capsule pose.
+  const visitor = orion ? craft.clone() : undefined;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(fov, 1, .06, 2700);
-  const env = reflectionRig(renderer);
-  scene.environment = env.texture;
+  scene.environment = maps.environment(renderer);
   scene.background = new THREE.Color(0x010208);
   const backdrop = orbit(planet, lunar);
   const { sky, moon, earth, glow, limb, disc } = backdrop;
@@ -151,6 +153,7 @@ export async function loadReturn(renderer: THREE.WebGLRenderer, signal: AbortSig
   const cmCentre = new THREE.Vector3();
 
   function render(t: number, visitor?: THREE.Group) {
+    if (orion) t -= orionOffset;
     const aspect = frame(renderer, camera);
     const width = Math.min(aspect, 1.45);
     const fit = Math.max(1, 1.04 / aspect);
@@ -274,5 +277,5 @@ export async function loadReturn(renderer: THREE.WebGLRenderer, signal: AbortSig
     try { renderer.render(scene, camera); }
     finally { visitor?.removeFromParent(); }
   }
-  return { render, dispose() { release(scene); env.dispose(); } };
+  return { render, visitor, dispose() { release(scene); } };
 }

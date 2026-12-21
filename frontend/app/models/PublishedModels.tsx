@@ -189,7 +189,7 @@ const apollo: [string, string][] = [['apollo11', 'Apollo 11']];
 const cassini: [string, string][] = [['cassini', 'Cassini–Huygens']];
 const missions: Record<string, [string, string][]> = {
   voyager: [['voyager1', 'Voyager 1'], ['voyager2', 'Voyager 2']],
-  orion: [['artemis2', 'Artemis II']],
+  sls: [['artemis2', 'Artemis II']], orion: [['artemis2', 'Artemis II']],
   'saturn-v': apollo, columbia: apollo, eagle: apollo,
   cassini, huygens: cassini,
 };
