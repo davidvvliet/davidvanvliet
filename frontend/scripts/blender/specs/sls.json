@@ -1,0 +1,67 @@
+{
+  "title": "Space Launch System · Artemis II",
+  "logos": ["nasa", "esa"],
+  "note": "Block 1 crew configuration. Metres above the booster exits in Blender +Z, front toward -Y. The tower is on +Y. glTF maps these to +Y, +Z and -Z respectively. LVSA leaves with the core, OSA with ICPS.",
+  "sources": [
+    {"id": "guide", "title": "NASA · Artemis II Reference Guide, pp. 38, 68–71, 98, 128", "url": "https://www.nasa.gov/wp-content/uploads/2026/01/a2-reference-guide-012825.pdf", "read": "2026-12-20", "licence": "NASA publication, dimensions and visual reference only", "credit": "Stack dimensions and flame-facing details from NASA’s Artemis II Reference Guide (2026). The America 250 booster graphic is an approximate tracing of the vehicle marking shown on page 38."},
+    {"id": "model", "title": "NASA 3D Resources · Space Launch System Block 1, GNC markings", "url": "https://github.com/nasa/NASA-3D-Resources/blob/master/3D%20Models/Space%20Launch%20System%20Block%201/Block%201%20(GNC%20markings).7z", "read": "2026-12-20", "licence": "NASA 3D Resources, measurements and visual reference only", "credit": "Engine spacing, thrust structure and service panels measured against NASA 3D Resources, Space Launch System Block 1. Original geometry rebuilt for Artemis II."},
+    {"id": "jm", "title": "NASA · Orion Launch Abort System Jettison Motor Performance on Exploration Flight Test-1, section IV", "url": "https://ntrs.nasa.gov/api/citations/20150016522/downloads/20150016522.pdf", "read": "2026-12-20", "licence": "NASA technical report, observations only"},
+    {"id": "nose", "title": "NASA · Orion and service panels, KSC-20260319-PH-FMX01_0070", "url": "https://images-assets.nasa.gov/image/KSC-20260319-PH-FMX01_0070/KSC-20260319-PH-FMX01_0070~large.jpg", "read": "2026-12-20", "licence": "NASA photographs, reference only. Insignia belong to their respective owners.", "credit": "NASA and ESA identifiers from the site’s vector artwork, also used on the Orion model. Placement and colours from NASA KSC-20260319-PH-FMX01_0070, _0005, _0048, _0060 and NHQ202604010113."},
+    {"id": "stack", "title": "NASA · Upper stack, KSC-20260319-PH-FMX01_0005", "url": "https://images-assets.nasa.gov/image/KSC-20260319-PH-FMX01_0005/KSC-20260319-PH-FMX01_0005~large.jpg", "read": "2026-12-20", "licence": "NASA photographs, reference only. Insignia belong to their respective owners."},
+    {"id": "front", "title": "NASA · Boosters and casing, KSC-20260319-PH-FMX01_0048", "url": "https://images-assets.nasa.gov/image/KSC-20260319-PH-FMX01_0048/KSC-20260319-PH-FMX01_0048~large.jpg", "read": "2026-12-20", "licence": "NASA photographs, reference only. Insignia belong to their respective owners."},
+    {"id": "tail", "title": "NASA · Engine section and pressurization lines, KSC-20260319-PH-FMX01_0060", "url": "https://images-assets.nasa.gov/image/KSC-20260319-PH-FMX01_0060/KSC-20260319-PH-FMX01_0060~large.jpg", "read": "2026-12-20", "licence": "NASA photographs, reference only. Insignia belong to their respective owners."},
+    {"id": "flight", "title": "NASA · In flight, NHQ202604010113", "url": "https://images-assets.nasa.gov/image/NHQ202604010113/NHQ202604010113~medium.jpg", "read": "2026-12-20", "licence": "NASA photographs, reference only. Insignia belong to their respective owners."}
+  ],
+  "reference_model": {"source": "model", "url": "https://github.com/nasa/NASA-3D-Resources/blob/master/3D%20Models/Space%20Launch%20System%20Block%201/Block%201%20(GNC%20markings).7z", "note": "The NASA blend lacks the continuous core and booster casings, LAS shaft and interior stages. Compare the complete silhouette to the guide. Explode used the 31 major surviving nozzle, fairing, feedline, attach-ring and adapter meshes. The three service panels sit above the source file’s panels because the documented core and LVSA dimensions set the stack heights."},
+  "dimensions": {
+    "vehicle": {"object": "*", "measure": "z", "value": 98.27, "tolerance": 0.001, "source": "guide, p. 68", "quote": "322.4 feet (98.27 meters)"},
+    "core": {"object": ["rs25_0", "tank"], "measure": "z", "value": 64.6, "tolerance": 0.001, "source": "guide, p. 69", "quote": "212 feet (64.6 meters) from forward skirt to engine exhaust exit plane"},
+    "tank": {"object": "tank", "measure": "diameter", "value": 8.41, "tolerance": 0.001, "source": "guide, p. 69", "quote": "27.6 feet (8.41 meters)"},
+    "lvsa": {"object": "lvsa", "measure": "z", "value": 8.38, "tolerance": 0.001, "source": "guide, p. 71", "quote": "27.5 feet (8.38 meters)"},
+    "lvsa_base": {"object": "lvsa", "measure": "diameter", "value": 8.38, "tolerance": 0.001, "source": "guide, p. 71", "quote": "27.5 feet (8.38 meters) bottom"},
+    "srb_l": {"object": ["srb_l_nose", "srb_l_exit"], "measure": "z", "value": 53.9, "tolerance": 0.001, "source": "guide, p. 70", "quote": "177 feet (53.9 meters)"},
+    "srb_l_case": {"object": "srb_l_section_1", "measure": "diameter", "value": 3.7, "tolerance": 0.001, "source": "guide, p. 70", "quote": "12 feet (3.7 meters)"},
+    "srb_r": {"object": ["srb_r_nose", "srb_r_exit"], "measure": "z", "value": 53.9, "tolerance": 0.001, "source": "guide, p. 70", "quote": "177 feet (53.9 meters)"},
+    "srb_r_case": {"object": "srb_r_section_1", "measure": "diameter", "value": 3.7, "tolerance": 0.001, "source": "guide, p. 70", "quote": "12 feet (3.7 meters)"},
+    "icps_tank": {"object": "icps_tank", "measure": "diameter", "value": 5.09, "tolerance": 0.001, "source": "guide, p. 70", "quote": "16.7 feet (5.09 meters)"},
+    "osa": {"object": "osa", "measure": "z", "value": 1.5, "tolerance": 0.001, "source": "guide, p. 71", "quote": "5 feet (1.5 meters)"},
+    "osa_width": {"object": "osa", "measure": "diameter", "value": 5.5, "tolerance": 0.001, "source": "guide, p. 71", "quote": "18 feet (5.5 meters)"},
+    "shield": {"object": "heatshield", "measure": "diameter", "value": 5, "tolerance": 0.001, "source": "guide, p. 128", "quote": "16.5 feet (5 meters)"}
+  },
+  "facts": {
+    "registration": {"value": "The NASA Blender archive’s surviving meshes place RS-25 centers near ±2.04 m on both axes, 0.83 m above the model origin. Booster rings are centered near ±6.2 m. Modeled as symmetric. Measurement GLB exported from the archive’s scene meshes in their original frame excluding off-vehicle objects, without materials.", "source": ["model, RS_25_Noz0–2, RS_25_Nozz, Cylinde248, Cylinde259"]},
+    "interstage": {"value": "The guide gives ICPS length rounded to 14 m. Its engine extends into the LVSA. The nested engine is shown stowed, shorter than that nominal dimension. Stowed nozzle contour, exposed decks, interstage fittings and separation interface positions are estimates. Main stack heights take precedence over the incomplete reference file.", "source": ["guide, pp. 70–71", "model, LVSA002 and MSA"]},
+    "staging": {"value": "Two five-segment motors, four RS-25 engines, three panels around the service module, eight LAS attitude ports and four abort nozzles. Four jettison outlets with equal exterior sizes, offset internal throats omitted.", "source": ["guide, pp. 38, 70, 98", "model, ESM_Panel and LAS_nozzle groups", "jm, section IV", "flight"]},
+    "roll": {"value": "The guide cover scaled to 1070 px in height puts the SRB tips at y390 and the paired marks at y506 and y622. The ends of the red worm lie near y590 and y654 on a roughly 30 px case. Rings, case seams and checker rows reconstructed at this scale. AMERICA and ribbon paths traced from page 38.", "source": ["guide, cover and p. 38", "front", "stack"]},
+    "markings": {"value": "NASA worm and agency identifiers use the existing Orion artwork from refs/orion, pinned in refs/sls/markings for dependency tracking, rasterized from the site’s SVGs. The front panel insignia is 62 px across on a 190 px fairing in the 960 px high view. Small bolt markings, lettering below the US flag and mission-specific serials omitted.", "source": ["nose", "front"]},
+    "surface": {"value": "Estimated spray tracks, colour adjustments, plug spacing, exposed engine details, raceways and exterior fasteners are based on the photographed vehicle. The back face has the pair of pressurization lines and a broad tunnel beside the downcomer.", "source": ["stack", "tail", "flight", "guide, p. 38"]},
+    "payload": {"value": "Orion is represented in launch configuration under the ogive, with the solar panels folded against the service module. The abbreviated spacecraft uses the same 5 m shield and 4.8 m service height as the standalone Orion. LAS station positions inferred from a scaled side view, with the jettison outlets 106 pixels below the tip on a 392 pixel tower and shroud.", "source": ["nose", "guide, pp. 98 and 128"]}
+  },
+  "materials": {
+    "enamel": {"hex": "#e9e7e4", "metallic": 0.05, "roughness": 0.47, "source": "stack, 7 px square around (204,595) in the 960 px high reference, #b4aa9f in VAB shade, white balanced and raised for daylight"},
+    "fiducial": {"hex": "#18191f", "metallic": 0.04, "roughness": 0.57, "source": "stack, (208,563) measured #1a181e in the 960 px high frame"},
+    "alloy": {"hex": "#aeb5ba", "metallic": 0.69, "roughness": 0.37, "source": "tail, estimated from exposed collars and pipes"},
+    "foam": {"hex": "#be6824", "metallic": 0, "roughness": 0.86, "source": "stack, (330,405) measured #683d0a in the VAB. Daylight estimate after correcting strong shadow and amber lighting"},
+    "insulation": {"hex": "#e39b3e", "metallic": 0, "roughness": 0.79, "source": "stack, (314,237) measured #bd870c on LVSA. Estimated daylight closeout foam"},
+    "rib": {"hex": "#d48538", "metallic": 0, "roughness": 0.79, "source": "stack, estimated contrast on embossed foam"},
+    "graphite": {"hex": "#494854", "metallic": 0.6, "roughness": 0.5, "source": "guide, p. 38, estimated neutral grey of the RS-25 bells under the plumbing"},
+    "stripe": {"hex": "#d83229", "metallic": 0, "roughness": 0.62, "source": "front, estimated NASA worm and flag red"},
+    "union": {"hex": "#1e3687", "metallic": 0, "roughness": 0.6, "source": "guide, p. 38, estimated emblem and flag blue"},
+    "backshell": {"hex": "#8fa6c0", "metallic": 0.72, "roughness": 0.25, "source": "guide, p. 98, metallic capsule under shroud, palette estimated as on the Orion model"}
+  },
+  "mounts": {"agency_0":{"on":"panel_a_skin"},"agency_1":{"on":"panel_a_skin"},"stage_flag":{"on":"icps_tank"},"crew_flag":{"on":"bpc"}},
+  "open_questions": ["No mission CAD was used. Small details, stowed nozzle profiles, clocks, offsets and vehicle markings are visual estimates."],
+  "sheet_frame": {"min": [-9, -5, -6], "max": [9, 5, 105]},
+  "closeups": [
+    {"name": "Six nozzles", "target": [0, 0, 2], "look": [0, 0.2, 1], "radius": 9.6},
+    {"name": "RS-25 and fairings", "target": [0, 0, 4], "look": [-0.38, 1, 0.3], "radius": 6},
+    {"name": "Booster case joints", "target": [6.2, 0, 26], "look": [-0.68, 1, 0], "radius": 6.4},
+    {"name": "America 250", "target": [-6.2, 0, 40], "look": [0, 1, 0], "radius": 4.4},
+    {"name": "Intertank and forward attachments", "target": [0, 0, 48], "look": [0.15, 1, 0.1], "radius": 9.7},
+    {"name": "Liquid oxygen tank and LVSA", "target": [0, 0, 65], "look": [-0.34, 1, 0], "radius": 9.4},
+    {"name": "ICPS and adapter", "target": [0, 0, 76], "look": [-0.64, 1, 0.05], "radius": 4.7},
+    {"name": "Service panels and ogive", "target": [0, 0, 83], "look": [0, 1, 0], "radius": 4.6},
+    {"name": "Abort system", "target": [0, 0, 92.6], "look": [-0.25, 1, 0], "radius": 6.3}
+  ],
+  "budget": {"triangles": 50000, "glb_bytes": 1500000}
+}

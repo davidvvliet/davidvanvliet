@@ -113,6 +113,11 @@
     "NASA/MSFC, photo of the Saturn V's F-1 engines",
     "NASA/MSFC, photo of an F-1 powerhead"
   ],
+  "sls": [
+    "Stack dimensions and flame-facing details from NASA’s Artemis II Reference Guide (2026). The America 250 booster graphic is an approximate tracing of the vehicle marking shown on page 38.",
+    "Engine spacing, thrust structure and service panels measured against NASA 3D Resources, Space Launch System Block 1. Original geometry rebuilt for Artemis II.",
+    "NASA and ESA identifiers from the site’s vector artwork, also used on the Orion model. Placement and colours from NASA KSC-20260319-PH-FMX01_0070, _0005, _0048, _0060 and NHQ202604010113."
+  ],
   "starship": [
     "SpaceX, \"Introducing Starship V3\" (engines, grid fins, hot stage)",
     "SpaceX, photo of the Flight 13 Starship stack on Pad 2 (proportions, flaps, hot-stage ring)",
