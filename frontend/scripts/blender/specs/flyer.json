@@ -1,0 +1,62 @@
+{
+  "title": "1903 Wright Flyer",
+  "logos": [],
+  "note": "Kitty Hawk configuration, unoccupied, propellers parked vertically. X points to the pilot's right, -Y forward and Z up, in metres. The skids sit at Z = 0. Measurements use 0.0254 m per inch. No wheeled launch trolley.",
+  "viewer": {"explore": false},
+  "closeups": [
+    {"name": "powerplant", "target": [0.4, -0.4, 0.81], "look": [1, 0.31, -0.52], "radius": 0.51},
+    {"name": "drive", "target": [0, 0.45, 1.29], "look": [-0.47, -1, -0.19], "radius": 2.35},
+    {"name": "cockpit", "target": [-0.35, -0.4, 0.695], "look": [0.21, -1, -0.88], "radius": 0.5},
+    {"name": "canard", "target": [0, -3.08, 1.08], "look": [-0.72, 1, -0.42], "radius": 1.85},
+    {"name": "skids", "target": [0, -0.94, 0.43], "look": [0.48, 1, 0.32], "radius": 1.51},
+    {"name": "warping", "target": [4.39, -0.04, 1.33], "look": [-0.79, 1, -0.55], "radius": 2.06}
+  ],
+  "sources": [
+    {"id":"nasm","title":"Smithsonian National Air and Space Museum, 1903 Wright Flyer, A19610048000","url":"https://www.si.edu/object/1903-wright-flyer%3Anasm_A19610048000","licence":"CC0 metadata only","read":"2026-12-21","saved":"refs/flyer/sources/nasm.txt","credit":"Dimensions from the Smithsonian National Air and Space Museum, 1903 Wright Flyer, A19610048000."},
+    {"id":"ntrs","title":"A. Bowers, J. H. Cole and C. Martin, NASA Dryden, Gliding Experiments of the Wright Brothers, NTRS 20070021633, slide 36","url":"https://ntrs.nasa.gov/api/citations/20070021633/downloads/20070021633.pdf#page=36","licence":"US government research presentation, measurements only","read":"2026-12-21"},
+    {"id":"nps","title":"National Park Service, The Wright Flyer","url":"https://www.nps.gov/articles/wrightflyer.htm","licence":"US government text, facts only","read":"2026-12-21"},
+    {"id":"glenn","title":"NASA Glenn Research Center, Engine Parts","url":"https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/engine-parts/","licence":"US government information, facts only","read":"2026-12-21"},
+    {"id":"christman","title":"Louis P. Christman, 1950, original plan, elevation and profile via Wright Brothers Aeroplane Company","url":"https://www.wright-brothers.org/Information_Desk/Help_with_Homework/Wright_Plans/Wright_Plans.htm","licence":"Only the original Christman drawings are identified as public domain in the publisher's copyright notice.","read":"2026-12-21","saved":"refs/flyer/Christman_Top_View.jpg","credit":"Geometry based on the 1950 drawings by Louis P. Christman, via Wright Brothers Aeroplane Company."},
+    {"id":"prop","title":"Smithsonian National Air and Space Museum, Wright brothers propeller, A19830381000","url":"https://www.si.edu/object/wright-brothers-propeller-fixed-pitch-1903-wright-flyer%3Anasm_A19830381000","licence":"Metadata and visual comparison only, no image redistributed","read":"2026-12-21"},
+    {"id":"museum","title":"Museum photograph, front three-quarter view from below","url":"https://commons.wikimedia.org/wiki/File:Wright_Flyer_AN0231034.jpg","licence":"Photograph used for visual comparison only, no image content distributed","read":"2026-12-21"},
+    {"id":"flight","title":"John T. Daniels, first flight, 17 December 1903","url":"https://commons.wikimedia.org/wiki/File:First_flight2.jpg","licence":"Public domain, used for visual comparison","read":"2026-12-21"}
+  ],
+  "reference_model":{"note":"Original procedural reconstruction from Christman's three views. The Smithsonian 3D viewer was inaccessible during research. No third-party mesh was used."},
+  "dimensions":{
+    "wingspan":{"value":12.2936,"measure":"x","source":"nasm 40 ft 4 in"},
+    "length":{"value":6.4262,"measure":"y","source":"nasm 21 ft 1 in"},
+    "height":{"value":2.8448,"measure":"z","source":"nasm 9 ft 4 in"},
+    "chord":{"value":1.9812,"measure":"y","object":"upper_wing","source":"ntrs 6 ft 6 in"},
+    "gap":{"value":1.8796,"measure":"distance","from":{"object":"upper_wing"},"to":{"object":"lower_wing"},"axis":"z","source":"ntrs 6 ft 2 in"},
+    "prop_diameter":{"value":2.5908,"object":"propeller_left","measure":"z","source":"nps 8 ft 6 in"},
+    "shaft_spacing":{"value":3.048,"measure":"distance","from":{"object":"propeller_left","at":"origin"},"to":{"object":"propeller_right","at":"origin"},"source":"nps 10 ft"},
+    "rudder_chord":{"value":0.4796,"measure":"y","object":"yaw_linen","source":"ntrs 21 square feet over two rudders, each 2.034 m tall as estimated from Christman's profile"},
+    "canard_chord":{"value":0.7139,"measure":"y","object":"top_elevator","source":"ntrs 48 square feet over both surfaces, estimated root chord integrating the tapered plan from Christman across 24 intervals"},
+    "canard_span":{"value":3.66,"measure":"x","object":"top_elevator","source":"christman estimate, 455 px over 1530 px wingspan in the plan"}
+  },
+  "camber":{"value":0.05,"source":"ntrs 1/20 chord"},
+  "asymmetry":{"value":0.1016,"source":"nps right half-wing four inches longer to offset the motor"},
+  "construction":[
+    {"source":"christman estimated by scaling the drawings to span and length. See also refs/flyer/Christman_Front_View.jpg and Christman_Side_View.jpg. Interplane stations, rounded tip profiles, rib pitch, anhedral, elevator, rudders, strut positions, engine and prone cradle placement all follow these views."},
+    {"source":"flight check of the tail bracing, wing droop, dark chain runs and narrow propeller shafts."},
+    {"source":"glenn horizontal four, rear flywheel and paired sprockets, twisted left chain, gravity tank, intake and manifold."}
+  ],
+  "open_questions":["Tube and wire gauges are estimated and very fine stays enlarged for legibility. The control and cooling runs are representative.","Fabric shadows simulate the ribs beneath the muslin. Colour, gloss, grain, tape, propeller twist and small fittings are visual estimates."],
+  "ground":{"contacts":["runners"]},
+  "materials":{
+    "linen":{"hex":"#f4e9cf","metallic":0,"roughness":0.84,"source":"museum backlit ivory cloth, estimated under neutral light"},
+    "tape":{"hex":"#c6b697","metallic":0,"roughness":0.75,"source":"museum darker folded muslin at joins and borders, estimated"},
+    "spruce":{"hex":"#d39c59","metallic":0,"roughness":0.43,"source":"museum amber wooden uprights, estimated"},
+    "ash":{"hex":"#ad693a","metallic":0,"roughness":0.47,"source":"museum darker skid rails and elevator supports, estimated"},
+    "blade":{"hex":"#c6a37d","metallic":0,"roughness":0.67,"source":"prop linen-wrapped tips, estimated from NASM-A19830381000-2002-19525"},
+    "varnish":{"hex":"#b9b3a3","metallic":0.45,"roughness":0.42,"source":"prop aluminium powder in varnish over spruce, estimated from NASM-A19830381000-2002-19525"},
+    "hose":{"hex":"#883e27","metallic":0,"roughness":0.56,"source":"christman radiator hose, colour estimated from WBAC cockpit perspective views linked alongside Christman drawings"},
+    "binding":{"hex":"#59623e","metallic":0,"roughness":0.58,"source":"christman lower post bindings, colour estimated from adjacent WBAC cockpit perspectives"},
+    "iron":{"hex":"#414342","metallic":0.68,"roughness":0.48,"source":"museum blackened hardware and chain guides, estimated"},
+    "steel":{"hex":"#817f75","metallic":0.79,"roughness":0.38,"source":"museum steel rigging and runner shoes, estimated"},
+    "cast":{"hex":"#bab8ad","metallic":0.67,"roughness":0.46,"source":"nasm aluminium crankcase, estimated satin cast metal"},
+    "brass":{"hex":"#c59143","metallic":0.76,"roughness":0.32,"source":"glenn engine fittings, estimated aged brass"},
+    "leather":{"hex":"#663c26","metallic":0,"roughness":0.6,"source":"christman prone support, estimated brown pad"}
+  },
+  "budget":{"triangles":50000,"glb_bytes":1500000}
+}
