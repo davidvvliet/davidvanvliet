@@ -128,19 +128,57 @@ def soften(obj, radius):
 
 
 def cabinet(F):
-    """The walnut sleeve: top, bottom and sides, open at the back (estimated from the KV-1320UB),
-    on four small feet."""
+    """Four mitred panels. Fold a single cut of veneer round the two upper
+    corners and down both sides. Map the narrow edge strips separately."""
     W, H, t, z0 = F.W, F.H, F.wall, F.feet
     y0, y1 = F.y_front, F.sleeve_back
-    d, yc = y1 - y0, (y0 + y1) / 2
+    opt = SPEC[0]["estimates"]["sleeve_finish"]["value"]
+    r, b = opt["corner"], opt["edge"]
+    margin = y1-y0+2*t
+    mat = walnut(SPEC[0], 2*(W+H), margin)
+    # Local s runs with the grain, d into the timber. Each end finishes
+    # on the diagonal mitre plane. Split the curved outside edge at 45°.
+    panels = [
+        ("top", W, lambda s, d: (s, z0+H-d)),
+        ("right", H, lambda s, d: (W/2-d, z0+H/2-s)),
+        ("bottom", W, lambda s, d: (-s, z0+d)),
+        ("left", H, lambda s, d: (-W/2+d, z0+H/2+s)),
+    ]
+    start = 0
     with parts.assembly("cabinet", core=True):
-        parts.box("sleeve_top", (W, d, t), location=(0, yc, z0 + H - t / 2), material="walnut")
-        parts.box("sleeve_bottom", (W, d, t), location=(0, yc, z0 + t / 2), material="walnut")
-        for s in (-1, 1):
-            parts.box(f"sleeve_{'left' if s < 0 else 'right'}", (t, d, H - 2 * t),
-                      location=(s * (W / 2 - t / 2), yc, z0 + H / 2), material="walnut")
-        for side in ("left", "right", "top", "bottom"):
-            soften(parts.collection().objects["sleeve_" + side], 0.00085)
+        for name, length, xz in panels:
+            bm = bmesh.new()
+            uv = bm.loops.layers.uv.new("UVMap")
+            coords, rows = {}, []
+            # Rolled front and rear edges, followed by the inside reveal.
+            for y, d, v in ((y0,t,0), (y0,b,t-b), (y0+.29*b,.29*b,t), (y0+b,0,t+b),
+                            (y1-b,0,margin-t-b), (y1-.29*b,.29*b,margin-t),
+                            (y1,b,margin-t+b), (y1,t,margin)):
+                radius = max(.00035, r-d)
+                row = []
+                for sign in (-1, 1):
+                    for k in ((3,2,1,0) if sign < 0 else (0,1,2,3)):
+                        a = k*math.pi/12
+                        s = sign*(length/2 - d - radius*(1-math.sin(a)))
+                        x, z = xz(s, d+radius*(1-math.cos(a)))
+                        vertex = bm.verts.new((x, y, z))
+                        row.append(vertex)
+                        coords[vertex] = ((start + length/2 + s) / (2*(W+H)), v/margin)
+                rows.append(row)
+
+            def face(points):
+                for loop in bm.faces.new(points).loops:
+                    loop[uv].uv = coords[loop.vert]
+
+            for row, nxt in zip(rows, rows[1:]+rows[:1]):
+                for i in range(len(row)-1):
+                    face([row[i], row[i+1], nxt[i+1], nxt[i]])
+            for end in (0, -1):
+                face([row[end] for row in rows])
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            parts._object("sleeve_"+name, bm, mat, Matrix())
+            start += length
+
     with parts.assembly("feet"):
         for sx in (-1, 1):
             for sy, yy in (("front", y0 + 0.03), ("back", y1 - 0.03)):
@@ -1073,40 +1111,65 @@ def dial_joint(F):
         o.matrix_world = mw
 
 
-def walnut(spec):
-    """Walnut veneer on the sleeve: long streaks along the wrap (across the top, down the sides),
-    the sampled colour lightened and darkened by up to a quarter (grain estimated)."""
+def walnut(spec, length, depth):
+    """Quartered streaks and a low arch of growth rings on the flatter cut.
+    The stain, pore colour and lacquer relief share the same fibre field."""
     m = spec["materials"]["walnut"]
-    # One non-repeating cut per panel. The grain meanders across growth
-    # bands, with short dark rays and a much finer pore relief in the varnish.
-    w, h, rep_u, rep_v = 1024, 640, .5, .32
-    u, v = np.meshgrid(np.arange(w)/w, np.arange(h)/h)
-    bend = tiling._noise(h, w, 125, 310, 10)
-    row = ((v + .019*bend + .004*np.sin(4*np.pi*u + bend))*h).astype(int) % h
-    col = np.arange(w)[None,:]
-    pores = tiling._noise(h, w, 1, 11, 15)[row, col]
-    grain = tiling._noise(h, w, 2, 153, 13)[row, col]
-    ribbon = tiling._noise(h, w, 18, 270, 16)[row, col]
-    rays = np.clip((pores-.18)*2.3, 0, 1)
-    shade = 1 + .28*grain + .17*ribbon - .22*rays
-    tone = tiling.srgb(m["hex"]) * np.array([1.06, .97, .88])
-    base = tiling.image("kv1310", "walnut_base", (tone * shade[..., None]).astype(np.float32), "sRGB")
-    relief = tiling.relief("kv1310", "walnut_pores", .000029 * (grain - rays), rep_u, rep_v)
-    mat = materials.image("walnut_veneer", base, relief, metallic=0., roughness=m["roughness"])
-    for nm in ("sleeve_top", "sleeve_bottom", "sleeve_left", "sleeve_right"):
-        obj = parts.collection().objects[nm]
-        me, mw = obj.data, obj.matrix_world
-        uv = me.uv_layers.new(name="UVMap")
-        for poly in me.polygons:
-            nx, ny, nz = map(abs, poly.normal)
-            for li in poly.loop_indices:
-                q = mw @ me.vertices[me.loops[li].vertex_index].co
-                if ny > max(nx, nz):
-                    along, across = (q.x, q.z) if nm in ("sleeve_top", "sleeve_bottom") else (q.z, q.x)
-                else:
-                    along, across = (q.x if nz > nx else q.z), q.y
-                uv.data[li].uv = (along / rep_u, across / rep_v)
-        obj.material_slots[0].material = mat
+    f = spec["estimates"]["sleeve_finish"]["value"]
+    w, h = 1792, 576
+    u = (np.arange(w, dtype=np.float32)[None, :] + .5) / w
+    v = (np.arange(h, dtype=np.float32)[:, None] + .5) / h
+    phase = u * math.tau
+
+    def noise(height, width, seed):
+        return tiling._noise(h, w, height, width, seed).astype(np.float32)
+
+    # Meandering centreline across the cut and eccentric growth. Changing
+    # the distance to the pith opens up the figure into nested arches.
+    curl = noise(117, 176, 23)
+    centre = .31 + .022*np.sin(3*phase-1.4) + .031*curl
+    cut = .24 + .025*np.sin(2*phase-.4) + .031*np.sin(3*phase+.4) + .045*curl
+    cross = v + .009*noise(30, 70, 54) + .0014*noise(7, 26, 4)
+    radius = np.hypot(cross-centre, cut)
+    band = radius * depth / f["pitch"]
+    band += .23*np.sin(1.45*band) + .085*np.sin(3.82*band)
+
+    # Discontinuous narrow earlywood lines and darker isolated pores.
+    line = np.exp(-48*(band-np.round(band))**2)
+    coord = (cross-.5*centre+.27*cut)*h
+    row = np.floor(coord).astype(np.int32)
+    col = np.arange(w)[None, :]
+
+    def fibres(height, width, seed):
+        n = noise(height, width, seed)
+        frac = coord-row
+        return n[row%h, col]*(1-frac) + n[(row+1)%h, col]*frac
+
+    broad = fibres(17, 230, 14)
+    strands = fibres(1.45, 92, 12)
+    trace = fibres(.8, 7, 72)
+    pores = np.clip((trace-.17)*3, 0, 1)
+    # Heartwood darkens to one edge. Broad ribbons break and taper
+    # where the growth rings turn into the arch.
+    heart = .035*np.sin(radius*43 + .96*np.sin(27*radius)) + .105*curl
+    heart += .13*fibres(37, 264, 15) - .05*(v-.5)
+    shade = 1.045 + .22*broad + .27*strands + heart
+    shade -= (.16+.19*broad)*line + .27*pores
+    # Fine diagonal join on the front and rear edging. The distance
+    # from a seam to a panel end equals the depth into the wood.
+    edge = np.minimum(v, 1-v)*depth
+    inset = spec["estimates"]["wall"]["value"] - edge
+    width = spec["dimensions"]["cabinet_width"]["value"]
+    x = (u*length) % (length/2)
+    seam = np.minimum(x, np.minimum(np.abs(x-width), length/2-x))
+    shade -= .35*np.exp(-((seam-inset)/.00054)**2)*(inset>0)
+    hue = np.array([.026, .002, -.016]) * (broad+heart)[..., None]
+    stain = tiling.srgb(m["hex"]) * np.array([1.08, 1.01, .90])
+    rgb = (stain*shade[..., None] + hue).astype(np.float32)
+    base = tiling.image("kv1310", "walnut_base", np.clip(rgb, 0, 1), "sRGB")
+    height = f["relief"] * (strands - pores - .45*line)
+    normal = tiling.relief("kv1310", "walnut_pores", height, length, depth)
+    return materials.image("walnut_veneer", base, normal, metallic=m["metallic"], roughness=m["roughness"])
 
 
 def speaker_holes(spec, F):
@@ -1145,6 +1208,5 @@ def build(spec):
     chassis(spec, F)
     labels(F)
     dial_joint(F)
-    walnut(spec)
     speaker_holes(spec, F)
     beam_animation(spec, F)

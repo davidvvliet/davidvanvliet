@@ -12,6 +12,8 @@
     {"name": "controls", "target": [0.153, -0.167, 0.14], "look": [-0.3, 1, -0.1], "radius": 0.095},
     {"name": "boards", "target": [0.108, -0.04, 0.132], "look": [-1, -0.43, -0.42], "radius": 0.152, "internal": true},
     {"name": "yoke", "target": [-0.0475, 0.013, 0.181], "look": [1, -0.36, -0.46], "radius": 0.107, "internal": true},
+    {"name": "walnut", "target": [0.2255, -0.078, 0.195], "look": [-1, 0.46, -0.23], "radius": 0.194},
+    {"name": "mitre", "target": [0.2, -0.158, 0.321], "look": [-1, 1, -0.65], "radius": 0.065},
     {"name": "tube", "target": [-0.03, -0.01, 0.17], "look": [1, 0.51, -0.22], "radius": 0.272, "internal": true}
   ],
   "viewer": {
@@ -327,6 +329,13 @@
       "source": "kahaku_00063",
       "quote": "Estimated from the front rectified to 451 by 345 mm. Thin silver strips bound both raised panels. A black index stays above the dial. The two red trim knobs and power have pale metallic centres, two sockets have dark bores, and the black handle has a full-length foot and inset silver cap. Small moulding profiles, knurling, depths and edge radii are illustrative."
     },
+    "sleeve_finish": {
+      "value": {"corner": 0.00155, "edge": 0.00065, "pitch": 0.004, "relief": 0.000042},
+      "source": [
+        "kahaku_00063: fine highlight at the top front edge. Outer corner and edge radii estimated at 1.55 mm and 0.65 mm against the 9 mm sleeve wall. Grain runs across the top and down the sides.",
+        "yahoo_kv1310_rear: photos 4 and 7. The diagonal joint is visible at lower right. A broad arch below the handle runs into dark, straighter bands near the back. Growth band pitch, hue variation and pore relief are artistic estimates, as is the wrap on the unseen underside."
+      ]
+    },
     "panel_recess": {
       "value": 0.008,
       "source": "kahaku_00063",
@@ -406,8 +415,8 @@
     "walnut": {
       "hex": "#533d38",
       "metallic": 0.0,
-      "roughness": 0.45,
-      "source": "kahaku_00063: median of the top, two patches clear of the handle's shadow (#543d37, 3,479 px; #523d39, 969 px); the sides read greyer (#5a4f4d) because their sheen reflects the grey backdrop, which the render adds itself; the backdrop's grey shows little cast (gains 1.01, 1.02, 0.97)"
+      "roughness": 0.36,
+      "source": "kahaku_00063: median of the top, two patches clear of the handle's shadow (#543d37, 3,479 px; #523d39, 969 px); the sides read greyer (#5a4f4d) under reflected grey light. The backdrop shows little cast (gains 1.01, 1.02, 0.97). Satin sheen and warmer grain highlights estimated."
     },
     "trim_silver": {
       "hex": "#e2d5bf",
