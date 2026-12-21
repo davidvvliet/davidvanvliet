@@ -69,7 +69,8 @@
 }
 .explode:hover, .explode.active { color: #ededed; }
 /* "play": {"note"}: shown beside the buttons while the animation plays. */
-.playNote { align-self: center; color: #bbb; }
+.playNote, .bayNote { align-self: center; color: #bbb; }
+.bayNote { background: #090909df; padding: 0.2rem 0.35rem; }
 /* Info for the hovered or focused part: fixed under the Explode button, never over the part. */
 .partLabel {
   position: absolute; top: 2.75rem; left: 0.75rem; z-index: 1; pointer-events: none;
@@ -80,6 +81,11 @@
   .tools[data-stage] { gap: 0.3rem; }
   .tools[data-stage] .explode { padding-inline: 0.25rem; }
   .tools[data-stage] ~ .partLabel, .tools[data-receiver] ~ .partLabel { top: auto; bottom: 0.75rem; }
+}
+/* Keep the B-29 camera bank above the panel on short and narrow screens. */
+@container (max-width: 420px) or (max-height: 460px) {
+  .tools[data-probe="b29"] { left: 0.5rem; right: 4.25rem; gap: 0.25rem; font-size: 0.6875rem; }
+  .tools[data-probe="b29"] .explode { padding: 0.15rem 0.25rem; }
 }
 .statusCell { padding: 0.75rem; overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: 0.5rem; }
 .statusLine { display: flex; align-items: center; gap: 0.5rem; }

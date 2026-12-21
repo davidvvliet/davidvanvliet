@@ -221,6 +221,7 @@ def grid_command(probe):
     # At card scale the rover's bolt heads and lens rings are subpixel.
     ratio, error, size = {
         "superheavy": ("0.16", "0.011", "384"),
+        "b29": ("0.103", "0.012", "256"),
         "perseverance": ("0.14", "0.009", "368"),
     }.get(probe, ("0.25", "0.002", "512"))
     return ["optimize", "--compress", "meshopt", "--simplify-ratio", ratio, "--simplify-error", error,
@@ -243,7 +244,14 @@ def prepare(probe, entry, spec, stage):
     for rel, (src, command) in outputs.items():
         if src:
             dst = os.path.join(stage, rel)
-            compress(src, dst, command)
+            if command is grid and spec.get("grid_omit"):
+                # Keep the review export intact. Only the gallery copy drops the
+                # named assemblies inside a closed or very small compartment.
+                card = packing.card_source(src, os.path.join(stage, "card-input.glb"), spec["grid_omit"])
+                compress(card, dst, command)
+                os.remove(card)
+            else:
+                compress(src, dst, command)
             stats = packing.validate(src, dst, grid=command is grid)
             print(f"  {rel}: {stats}")
     # The /models grid shows this image until the live model has loaded. Rendered from the

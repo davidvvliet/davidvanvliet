@@ -1,7 +1,7 @@
 {
   "title": "B-29 Superfortress Enola Gay",
   "viewer": {"explore": false},
-  "note": "Exterior study of the Smithsonian aircraft on its wheels. Metres, +X forward, +Y port, +Z up. Positions along the body are distances aft from the nose at X = 12. The forward bay is an illustrative museum display with a static exterior of Little Boy.",
+  "note": "Museum study of the Smithsonian aircraft on its wheels with an open flight deck, crew stations, visible wells and forward bay. Metres, +X forward, +Y port, +Z up. Positions along the body are distances aft from the nose at X = 12. The forward bay is an illustrative museum display with a static exterior of Little Boy.",
   "sources": [
     {
       "id": "dayton",
@@ -27,6 +27,28 @@
       "licence": "Work of the US Gov. Public Use Permitted.",
       "saved": "refs/b29/sources/naca.txt",
       "credit": "National Advisory Committee for Aeronautics, RM L50D11, Figure 4, B-29 three-view. https://ntrs.nasa.gov/citations/20050019337"
+    },
+    {
+      "id": "aaf",
+      "title": "US Army Air Forces, Pilot’s Training Manual for the Superfortress, 15 December 1945",
+      "url": "https://www.docdroid.net/file/download/jrcnDR8/boeing-b-29-superfortress-flight-manual-pdf.pdf",
+      "licence": "US government document. Geometry reference only.",
+      "read": "2026-12-20",
+      "credit": "US Army Air Forces, Pilot’s Training Manual for the Superfortress (1945), pp. 20 and 23. Landing gear."
+    },
+    {
+      "id": "ibcc",
+      "title": "International Bomber Command Centre Digital Archive, B-29 wheel assembly",
+      "url": "https://ibccdigitalarchive.lincoln.ac.uk/collections/document/15849",
+      "licence": "Visual reference only. No photo pixels redistributed.",
+      "read": "2026-12-20"
+    },
+    {
+      "id": "cochran",
+      "title": "Calvin Cochran, B-29 Superfortress walkaround 801, FIFI, July 1988, photos 23, 24, 27, 28",
+      "url": "https://arcair.com/awa01/801-900/awa801-B-29-Cochran/00.shtm",
+      "licence": "Visual reference only. No photo pixels redistributed.",
+      "read": "2026-12-20"
     }
   ],
   "reference_model": {"url": "", "note": "Original geometry from the NACA drawing and museum photographs."},
@@ -36,7 +58,8 @@
     "height": {"object": "*", "value": 9, "measure": "z", "source": "nasm, Dimensions", "quote": "Overall: 900 x 3020cm, 32580kg, 4300cm"}
   },
   "ground": {"contacts": ["tire_*"]},
-  "budget": {"triangles": 50000, "glb_bytes": 1500000},
+  "budget": {"triangles": 85000, "glb_bytes": 3500000},
+  "grid_omit": ["flight_deck", "bay_interior", "little_boy"],
   "from_drawing": {
     "source": "naca, PDF p.20, Fig. 4. Page rendered to refs/b29/three-view.png. At 870px page height the profile is 326px nose to tail, span 465px. Scaled independently to museum length and span. Estimates between sampled stations.",
     "note": "Fuselage maximum diameter 9 ft 6 in, horizontal tail spans 43 ft. Wing root chord about 5.25 m at the center. Engine centers 4.3 and 9.45 m from center. Nose and main axles roughly 1.1 and 11.4 m aft. Control surfaces, fillets, tire and propeller sections are estimates.",
@@ -45,15 +68,30 @@
   },
   "from_photos": {
     "source": "nasm, NASM-SI-2005-6303 (port nose), -6309 (port side), -6295 (tail and starboard wing), NASM-SI-2004-57996-028B (forward quarter) and -58021-D (front)",
-    "note": "Lettering drawn by eye. Display photographs -6295 and -6309 show the Circle R, with no legible tail serial. The catalogue mentions one, so the model follows the visible markings. Name spans about half the body diameter. Circle R, 82, star and bars sized against fin height and cabin diameter. Surface seams and rivets are illustrative. Glazing uses a reflective tint for the view into the dark cockpit. Interior, small stencils and exact panel patterns omitted."
+    "note": "Lettering drawn by eye. Display photographs -6295 and -6309 show the Circle R, with no legible tail serial. The catalogue mentions one, so the model follows the visible markings. Name spans about half the body diameter. Circle R, 82, star and bars sized against fin height and cabin diameter. Surface seams and rivets are illustrative. Small stencils, fastener counts and exact panel patterns are estimates."
+  },
+  "from_interior": {
+    "source": ["nasm, NASM-SI-2009-12464-000001 and -12500-000001 (pilot panels), -12465 to -12469 (nose, engineer, navigation and radio stations), -12471 (luminous instruments)", "nasm, NASM-SI-2009-12457, forward bay, door linings, pierced sills and tunnel"],
+    "note": "The glass tint, controls, gauge artwork, seat sizes, cabin and bay structure, routing and lighting are visual estimates. Dial readings are illustrative. The museum display remains fixed. The detail budget covers both interiors and the wells. The closed grid model omits the seats, instruments and hidden display assemblies."
+  },
+  "from_gear": {
+    "source": ["aaf, pp. 20 and 23, tread and strut profiles", "nasm, NASM-SI-2005-6303 and NASM-SI-2004-58021-D, nose wheels and front view", "ibcc, main wheel casting and leg", "cochran, photos 23, 24, 27 and 28, exposed hardware on a surviving B-29"],
+    "note": "Tire spacing, tread pitch, hubs, linkage, wells and finishes are estimates. Museum appearance and period tread photos take precedence over the later operator's aircraft."
   },
   "materials": {
+    "zinc": {"hex": "#b3af59", "metallic": 0.22, "roughness": 0.51, "source": "nasm, NASM-SI-2009-12457, yellow-green primer estimated on bulkhead channels."},
+    "interior": {"hex": "#66764b", "metallic": 0.28, "roughness": 0.51, "source": "nasm, NASM-SI-2009-12464-000001 and -12500-000001. Estimated olive green framing and side quadrants."},
+    "enamel": {"hex": "#375851", "metallic": 0.25, "roughness": 0.43, "source": "nasm, NASM-SI-2009-12500-000001. Estimated dark green enamel from the seat pan, pedals and panel cases."},
+    "webbing": {"hex": "#cfb082", "metallic": 0.05, "roughness": 0.73, "source": "nasm, NASM-SI-2009-12500-000001. Estimated tan cotton lap belts and loom wraps."},
+    "leather": {"hex": "#644236", "metallic": 0.03, "roughness": 0.68, "source": "nasm, NASM-SI-2009-12464-000001. Estimated brown arm pads and hoses. Similar tone used for wood from -12476."},
+    "sky": {"hex": "#4b9dbc", "metallic": 0.17, "roughness": 0.32, "source": "nasm, NASM-SI-2009-12500-000001. Estimated blue throttle handles."},
     "olive": {"hex": "#696449", "metallic": 0.32, "roughness": 0.45, "source": "dayton, exterior paint and proportions estimated from the replica"},
 
     "clad": {"hex": "#d6d7d6", "metallic": 0.86, "roughness": 0.26, "source": "nasm, -6303, 750px wide, median-tone patch at 465,175. Finish estimated."},
     "alloy": {"hex": "#b0b2b6", "metallic": 0.77, "roughness": 0.33, "source": "nasm, -6303, 750px wide, patch at 535,284"},
     "satin": {"hex": "#a5a7a6", "metallic": 0.48, "roughness": 0.46, "source": "nasm, -6295, duller walk surfaces estimated"},
     "chrome": {"hex": "#eaeced", "metallic": 0.87, "roughness": 0.18, "source": "nasm, -6303, bright reflections on trim estimated"},
+    "canopy_glass": {"hex": "#526f82", "alpha": 0.235, "metallic": 0.17, "roughness": 0.105, "source": "nasm, -57996-028B, light blue-green tint and effective opacity estimated from the nose glazing."},
     "glass": {"hex": "#28414c", "metallic": 0.45, "roughness": 0.14, "source": "nasm, -6303, 196,245, darkened and cool tinted to suggest interior depth"},
     "rubber": {"hex": "#1f1f1f", "metallic": 0.01, "roughness": 0.67, "source": "nasm, -6303, patch at 155,583"},
     "ink": {"hex": "#101319", "metallic": 0.1, "roughness": 0.4, "source": "nasm, -6295, black markings estimated"},
@@ -65,6 +103,12 @@
     "liner": {"hex": "#525c4c", "metallic": 0.32, "roughness": 0.53, "source": "nasm, -57996-028B, shadowed inner metal estimated"}
   },
   "closeups": [
+    {"name": "panels", "target": [10.43,0.633,3.151], "look": [0.82,0.338,-0.338], "radius": 0.285, "note": "Pilot instruments and control column"},
+    {"name": "aisle", "target": [10.4,0,3.116], "look": [1,0,-0.391], "radius": 0.687, "note": "Flight deck and overhead arches"},
+    {"name": "engineer", "target": [7.2,-0.52,3.18], "look": [-1,-0.33,-0.19], "radius": 0.53, "note": "Aft-facing station"},
+    {"name": "bay", "target": [3.29,0.743,2.614], "look": [-1,0.19,-0.26], "radius": 0.708, "note": "Bay sidewall and sill, inside closed doors"},
+    {"name": "nose_well", "target": [10.45,0,0.943], "look": [-0.8,-1,0.12], "radius": 1.113, "note": "Twin wheels and forward linkage"},
+    {"name": "main_well", "target": [0.48,4.31,1.055], "look": [1,-0.53,0.2], "radius": 1.34, "note": "Port main truck and exposed strut"},
     {"name": "greenhouse", "target": [10.6,0,2.7], "look": [-0.8,-1,-0.22], "radius": 2.05, "note": "Canopy, port name and framed nose"},
     {"name": "powerplant", "target": [5.2,9.45,3.25], "look": [-1,-0.5,-0.22], "radius": 2.8, "note": "Port outboard nacelle"},
     {"name": "fin", "target": [-13.8,0,5.4], "look": [0.12,-1,-0.1], "radius": 5.1, "note": "Tail and fuselage markings"},

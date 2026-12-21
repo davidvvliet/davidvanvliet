@@ -1,6 +1,35 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+
+export const bayView = (shot?: string) => shot === "Bomb bay" || shot === "Bay detail";
+
+// The flight deck has one emissive atlas. Keep the existing environment
+// capture and change exposure only while this detail view is mounted.
+export function NightLighting({ scene }: { scene: THREE.Group }) {
+  const { gl, invalidate } = useThree();
+  useLayoutEffect(() => {
+    const previous = gl.toneMappingExposure;
+    const dials = new Map<THREE.MeshStandardMaterial, number>();
+    gl.toneMappingExposure = 0.086;
+    scene.traverse(node => {
+      if (!(node instanceof THREE.Mesh)) return;
+      for (const mat of [node.material].flat()) {
+        if (!mat.emissiveMap || mat.name !== "b29_instruments" || dials.has(mat)) continue;
+        dials.set(mat, mat.emissiveIntensity);
+        const base = Math.max(0.01, mat.emissive.r, mat.emissive.g, mat.emissive.b);
+        mat.emissiveIntensity = 2.4 / (gl.toneMappingExposure * base);
+      }
+    });
+    invalidate();
+    return () => {
+      gl.toneMappingExposure = previous;
+      for (const [mat, strength] of dials) mat.emissiveIntensity = strength;
+      invalidate();
+    };
+  }, [scene, gl, invalidate]);
+  return null;
+}
 
 // Only the display doors move. The exhibit stays fixed in the forward bay.
 export function BayDoors({ scene, open, reduced }: { scene: THREE.Group; open: boolean; reduced: boolean }) {

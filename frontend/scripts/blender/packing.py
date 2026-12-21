@@ -13,6 +13,28 @@ def document(path):
         return json.loads(f.read(length))
 
 
+def card_source(src, dest, omit):
+    """Detach detail-only meshes before the grid optimizer prunes unused data.
+    Keep every transform and child reference intact, including nested pivots.
+    The binary chunk and all accessor offsets within it are unchanged."""
+    doc = document(src)
+    missing = set(omit)
+    for node in doc["nodes"]:
+        group = node.get("extras", {}).get("assembly")
+        if group in omit and "mesh" in node:
+            del node["mesh"]
+            missing.discard(group)
+    if missing:
+        raise ValueError(f"Unknown grid exclusions: {sorted(missing)}")
+    data = Path(src).read_bytes()
+    end = 20 + struct.unpack_from("<I", data, 12)[0]
+    meta = json.dumps(doc, separators=(",", ":")).encode()
+    meta += b" " * (-len(meta) % 4)
+    header = struct.pack("<4sIII4s", b"glTF", 2, 20 + len(meta) + len(data) - end, len(meta), b"JSON")
+    Path(dest).write_bytes(header + meta + data[end:])
+    return dest
+
+
 def roles(doc):
     nodes = doc.get('nodes', [])
     # glTF JSON treats 1 and 1.0 as the same value. Preserve array order

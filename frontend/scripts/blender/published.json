@@ -27,7 +27,7 @@
   }
  },
  "b29": {
-  "approved": "2026-12-20 21:44",
+  "approved": "2026-12-20 22:19",
   "inputs": {
    "blender.json": "7bbc071b6e396ec4",
    "build.py": "0a12b6dc0f17d4e0",
@@ -47,9 +47,9 @@
    "lib/sources.py": "425a2fcd692532e6",
    "lib/textures.py": "7daa18205cf41859",
    "lib/tiling.py": "b0228efca9931442",
-   "probes/b29.py": "e9a6b7341c9e2aec",
+   "probes/b29.py": "045d39352a21b341",
    "refs/b29/three-view.png": "344e9bac011fb048",
-   "specs/b29.json": "ff369190c7b0f519"
+   "specs/b29.json": "6c51f445f9a1ea08"
   }
  },
  "cassini": {

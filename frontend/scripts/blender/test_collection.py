@@ -61,6 +61,20 @@ class PublishedModels(unittest.TestCase):
         self.assertNotIn("light_path", groups("hubble"))
         self.assertTrue({"beam_1", "beam_2", "beam_3"} <= {n.get("name") for n in nodes("internal/gg1320")})
 
+    def test_b29_glazing_and_grid(self):
+        plane = document(MODELS / "b29.glb")
+        materials = {m["name"]: m for m in plane["materials"]}
+        pane = materials["canopy_glass"]
+        self.assertEqual(pane["alphaMode"], "BLEND")
+        self.assertTrue(0 < pane["pbrMetallicRoughness"]["baseColorFactor"][3] < .4)
+        self.assertIn("emissiveTexture", materials["b29_instruments"])
+        detail = {"b29_instruments", "b29_luminous", "cabin_tones"}
+        self.assertTrue(detail <= {i["name"] for i in plane["images"]})
+        grid = document(MODELS / "grid/b29.glb")
+        self.assertTrue(detail.isdisjoint({i.get("name") for i in grid["images"]}))
+        self.assertLess((MODELS / "grid/b29.glb").stat().st_size, 220_000)
+        self.assertLess((MODELS / "b29.glb").stat().st_size, 1_250_000)
+
     def test_framing(self):
         presets = json.loads((ROOT / "app/models/views.json").read_text())
         for name, preset in presets.items():
@@ -75,6 +89,10 @@ class PublishedModels(unittest.TestCase):
                     self.assertTrue(any(view["direction"]))
                     self.assertGreater(view.get("radius", 1), 0)
                     self.assertGreater(view.get("scale", 1), 0)
+                    if "station" in view:
+                        self.assertIn("target", view)
+                        self.assertGreater(view["station"]["distance"], 0)
+                        self.assertTrue(0 < view["station"]["fov"] < 120)
                     if "target" in view:
                         self.assertEqual(len(view["target"]), 3)
 

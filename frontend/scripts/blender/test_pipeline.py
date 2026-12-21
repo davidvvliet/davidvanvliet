@@ -1,6 +1,7 @@
 """Regression cases for the publish guard. Run from scripts/blender with python3 -m unittest."""
 from pathlib import Path
 import json
+import struct
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -51,6 +52,23 @@ class Inputs(unittest.TestCase):
         self.assertNotEqual(published.snapshot("ship"), seen)
         self.assertEqual(published.since_build("ship", built), ["specs/jet.json"])
         self.assertIn("refs/pod/meshes/strut_2.json", built)
+
+    def test_card_source_keeps_child_transforms_and_binary(self):
+        src, dst = self.root / "full.glb", self.root / "card.glb"
+        node = {"mesh": 0, "extras": {"assembly": "cabin"}, "children": [1], "translation": [1, 2, 3]}
+        doc = {"nodes": [node, {"mesh": 1}]}
+        meta = json.dumps(doc).encode()
+        meta += b" " * (-len(meta) % 4)
+        chunk = struct.pack("<I4s", 4, b"BIN\0") + b"data"
+        header = struct.pack("<4sIII4s", b"glTF", 2, 20 + len(meta) + len(chunk), len(meta), b"JSON")
+        src.write_bytes(header + meta + chunk)
+        packing.card_source(src, dst, ["cabin"])
+        self.assertEqual(packing.document(src), doc)
+        del node["mesh"]
+        self.assertEqual(packing.document(dst), doc)
+        self.assertTrue(dst.read_bytes().endswith(chunk))
+        with self.assertRaises(ValueError):
+            packing.card_source(src, dst, ["renamed"])
 
     def test_stale_export(self):
         files = {k: self.put(k) for k in ("sheet", "glb", "glb_internal")}

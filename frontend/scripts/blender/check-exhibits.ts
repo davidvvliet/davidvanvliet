@@ -40,9 +40,41 @@ function cameras(scene: THREE.Group) {
     assert(Math.abs(baseline - (pair === "rear" ? .934 : .248)) < .001);
   }
 }
+// Cast through the centres of the glazing on the compressed model. This
+// catches an intact backing skin even when the panes themselves are transparent.
+function airframe(scene: THREE.Group) {
+  const meshes = (names: string[]) => names.map(name => {
+    const node = scene.getObjectByName(name);
+    assert(node, name);
+    return node;
+  });
+  const frame = meshes(["pressure_shell", "cockpit_lining", "window_reveals", "nose_ribs", "nose_rim"]);
+  const panes = meshes(["cockpit_glazing", "nose_glass"]);
+  const sight = (origin: THREE.Vector3, dir: THREE.Vector3) => {
+    const ray = new THREE.Raycaster(origin, dir);
+    assert.equal(ray.intersectObjects(frame).length, 0, "Blocked pane");
+    assert(ray.intersectObjects(panes).length > 0, "Missing pane");
+  };
+  for (const side of [-1, 1]) {
+    for (const d of [.594, 1.12, 1.68, 2.26, 4.95]) {
+      for (const a of d > 4 ? [.19] : d > 2 ? [.37] : [.37, .774, 1.278]) {
+        sight(new THREE.Vector3(12-d, 2.82, 0), new THREE.Vector3(0, Math.sin(a), -side*Math.cos(a)));
+      }
+    }
+  }
+  for (const [y, z] of [[.1, .14], [0, -.34], [.64, .01], [-.64, .01], [.33, .48], [-.33, .48], [.41, -.46], [-.41, -.46]]) {
+    sight(new THREE.Vector3(10.25, 2.88+z, -y), new THREE.Vector3(1, 0, 0));
+  }
+  for (const truck of ["nose", "port", "starboard"]) {
+    for (const side of ["l", "r"]) {
+      const wheel = bounds(meshes([`tire_${truck}_${side}`])[0]);
+      assert(Math.abs(wheel.min.y) < .001 && wheel.max.y > .8, "Tire lost ground contact");
+    }
+  }
+}
 async function check(probe: string) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  loader.register(() => ({ name: "NoImages", loadMaterial: async () => new THREE.MeshBasicMaterial() }));
+  loader.register(() => ({ name: "NoImages", loadMaterial: async () => new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }) }));
   const bytes = Uint8Array.from(readFileSync(`public/models/${probe}.glb`));
   const { scene } = await loader.parseAsync(bytes.buffer, "");
   const packed = packExhibit(scene, probe);
@@ -83,6 +115,7 @@ async function check(probe: string) {
       assert(Math.abs(span - 2.5908) < .005, "Blade did not turn around the shaft");
     }
   } else {
+    airframe(scene);
     for (const [leaf, sign] of [["bay_port", 1], ["bay_starboard", -1]] as const) {
       const door = pivot(leaf), hinge = position(door);
       door.rotation.x = sign * Math.PI / 2;

@@ -5,7 +5,7 @@ import { Canvas, ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { OrbitControls, useGLTF } from "@react-three/drei";
 import { isExhibit, packExhibit } from "./batches";
-import { BayDoors, Propellers } from "./ExhibitMotion";
+import { BayDoors, NightLighting, Propellers, bayView } from "./ExhibitMotion";
 import { installedPart, inspectionGap, interfaceHeight, isStage, packStage } from "./stack";
 import { engineAt, engineFrame, InstalledEngine } from "./InstalledEngine";
 import { compose, presentation } from "./presentation";
@@ -222,8 +222,8 @@ type TVMount = { pan: boolean; tilt: boolean; toggle: (axis: "pan" | "tilt") => 
 // rest and appears t seconds into the play (a TV's phosphor lighting as the beam passes).
 // `onEnd`: called once when a play reaches the end of the longest clip or fade.
 // `playPart`: the part that starts the animation when clicked (`onPlay`), the camera's shutter button.
-function Model({ probe, mount, spinning = false, receiver, shot, released, selected, inspect, url, title, exploded, focus, setFocus, onLabel, onReady, explore = true, focusable = NONE, explodable = NO_PARTS, ghost = false, inner = false, hide = NO_PARTS, playStart = null, playPart = null, onPlay, onEnd }: {
-  probe: string; mount?: TVMount; spinning?: boolean; receiver?: Receiver; shot?: string; released?: boolean; selected?: string; inspect?: (name?: string) => void; url: string; title?: string; exploded: boolean; focus: string | null; setFocus: (f: string | null) => void; explore?: boolean;
+function Model({ probe, mount, night, spinning = false, receiver, shot, released, selected, inspect, url, title, exploded, focus, setFocus, onLabel, onReady, explore = true, focusable = NONE, explodable = NO_PARTS, ghost = false, inner = false, hide = NO_PARTS, playStart = null, playPart = null, onPlay, onEnd }: {
+  probe: string; mount?: TVMount; night?: boolean; spinning?: boolean; receiver?: Receiver; shot?: string; released?: boolean; selected?: string; inspect?: (name?: string) => void; url: string; title?: string; exploded: boolean; focus: string | null; setFocus: (f: string | null) => void; explore?: boolean;
   focusable?: Focusable[]; explodable?: string[]; ghost?: boolean; inner?: boolean; hide?: string[]; playStart?: number | null; playPart?: string | null; onPlay?: () => void; onEnd?: () => void;
   onLabel: (label: { name: string; size: THREE.Vector3 } | null) => void; onReady?: () => void;
 }) {
@@ -295,11 +295,21 @@ function Model({ probe, mount, spinning = false, receiver, shot, released, selec
   const sphere = useMemo(() => new THREE.Box3().setFromObject(scene).getBoundingSphere(new THREE.Sphere()), [scene]);
   const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
   const opening = presentation(probe);
-  const preset = inner ? opening.sections?.find(v => v.label === shot) ?? opening.interior
-    : opening.views?.find(v => v.label === shot);
+  const detail = inner ? undefined : opening.views?.find(v => v.label === shot);
+  const preset = inner ? opening.sections?.find(v => v.label === shot) ?? opening.interior : detail;
   const separation = released ? opening.released : exploded && (!isStage(probe) || stack) ? opening.separated : undefined;
   const engine = useMemo(() => selected ? engineAt(gltf.scene, selected) : null, [gltf.scene, selected]);
   const frame = compose(engine ? engineFrame(engine) : separation ?? preset ?? opening, sphere, camera.fov, aspect);
+  const station = detail?.station;
+  if (station) frame.dist = station.distance;
+  useEffect(() => {
+    if (!station) return;
+    const half = THREE.MathUtils.degToRad(station.fov) / 2;
+    camera.zoom = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / Math.tan(half)
+      * THREE.MathUtils.clamp(aspect, 0.56, 1);
+    camera.updateProjectionMatrix();
+    return () => { camera.zoom = 1; camera.updateProjectionMatrix(); };
+  }, [camera, aspect, station]);
   const previousAspect = useRef<number | null>(null);
 
   useEffect(() => {
@@ -314,7 +324,7 @@ function Model({ probe, mount, spinning = false, receiver, shot, released, selec
       // Only the active scene may move the shared camera.
       if (ghost) return;
       const scale = (width: number) => Math.sin(Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * Math.min(1, width)));
-      const ratio = scale(old) / scale(aspect);
+      const ratio = station ? 1 : scale(old) / scale(aspect);
       camera.position.sub(controls.target).multiplyScalar(ratio).add(controls.target);
       camera.far = dist * 10;
       homeNear.current *= ratio;
@@ -365,10 +375,20 @@ function Model({ probe, mount, spinning = false, receiver, shot, released, selec
 
   // An explicit shot resets orientation too, even after free orbit. The interior
   // has its own fit. On closing it restore the exterior instead of leaving it clipped.
-  const previous = useRef({ shot, ghost, selected, separation });
+  const previous = useRef({ shot, ghost, selected, separation, station });
   useEffect(() => {
     const moved = previous.current.shot !== shot || previous.current.ghost !== ghost || previous.current.selected !== selected || previous.current.separation !== separation;
-    previous.current = { shot, ghost, selected, separation };
+    // Cut straight to and from enclosed spaces. An orbital flight would pass
+    // through the skin and across the instrument panel.
+    const cut = station || previous.current.station;
+    previous.current = { shot, ghost, selected, separation, station };
+    if (cut && controls && moved && !ghost) {
+      flight.current = null;
+      controls.target.copy(frame.target);
+      camera.position.copy(frame.target).addScaledVector(frame.dir, frame.dist);
+      controls.update();
+      return;
+    }
     if (!ghost && controls && moved && (!focus || whole)) flight.current = { dir: frame.dir, home: true };
   }, [shot, ghost, inner, controls, selected, separation]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -656,7 +676,11 @@ function Model({ probe, mount, spinning = false, receiver, shot, released, selec
     </Suspense>}
     {inner && probe === "gg1320" && !hide.includes("laser_path") && !focus && <RingBeams scene={scene} reduced={reduced} />}
     {probe === "flyer" && <Propellers scene={scene} running={spinning} />}
-    {probe === "b29" && <BayDoors scene={scene} open={shot === "Bomb bay"} reduced={reduced} />}
+    {probe === "b29" && <>
+      <BayDoors scene={scene} open={bayView(shot)} reduced={reduced} />
+      {night && <NightLighting scene={scene} />}
+      <pointLight position={[9.8, 3.71, -0.12]} color={night ? "#ef6936" : "#ffeed9"} intensity={night ? 9 : 1.05} distance={2.8} />
+    </>}
     {engine && <Suspense fallback={null}><InstalledEngine engine={engine} stage={scene} /></Suspense>}
   </>;
 }
@@ -781,6 +805,8 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
   const [section, setSection] = useState<string>();
   const [shot, setShot] = useState(initialShot);
   const [spinning, setSpinning] = useState(false);
+  const [night, setNight] = useState(false);
+  const cabin = probe === "b29" && ["Cockpit", "Flight deck", "Instruments", "Crew stations"].includes(shot ?? "");
   const [aim, setAim] = useState({ pan: false, tilt: false });
   const mount: TVMount | undefined = probe === "lrv" ? {
     ...aim, toggle(axis) { setAim(p => ({ ...p, [axis]: !p[axis] })); },
@@ -817,6 +843,7 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
   useEffect(() => {
     setShot(initialShot);
     setSpinning(false);
+    setNight(false);
     setAim({ pan: false, tilt: false });
     setDetached(false);
     setQueued(false);
@@ -867,7 +894,7 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
   }, []);
   return (
     <ViewerBoundary resetKey={url}>
-      <div className={styles.tools} data-receiver={receiver ? "" : undefined} data-stage={isStage(probe) || isExhibit(probe) ? "" : undefined}>
+      <div className={styles.tools} data-probe={probe} data-receiver={receiver ? "" : undefined} data-stage={isStage(probe) || isExhibit(probe) ? "" : undefined}>
         {selected && (
           <>
             <button className={styles.explode} onClick={() => inspect()}>← Engine bay</button>
@@ -895,8 +922,13 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
           <button className={styles.explode} aria-pressed={mount.pan} onClick={() => mount.toggle("pan")}>Pan</button>
           <button className={styles.explode} aria-pressed={mount.tilt} onClick={() => mount.toggle("tilt")}>Tilt</button>
         </>}
-        {probe === "b29" && shot === "Bomb bay" && (
-          <span className={styles.playNote}>Little Boy · museum replica</span>
+        {cabin && (
+          <button className={styles.explode} aria-pressed={night} onClick={() => setNight(n => !n)}>
+            {night ? "Day lighting" : "Night lighting"}
+          </button>
+        )}
+        {probe === "b29" && bayView(shot) && (
+          <span className={styles.bayNote}>Little Boy · museum replica</span>
         )}
         {probe === "flyer" && (
           <button className={styles.explode} aria-pressed={spinning} onClick={() => setSpinning(s => !s)}>
@@ -998,7 +1030,7 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
         <FlipGroup key={url} flipped={inside && insideFlip === "x"}>
           <Suspense fallback={null}>
             <HeldGroup held={held}>
-              <Model probe={probe} mount={mount} spinning={spinning} receiver={receiver} shot={shot} released={huygens && detached} inspect={bay ? inspect : undefined} selected={selected} key={url} url={url} title={title} exploded={exploded} focus={inside ? innerFocus : focus} setFocus={inside ? setInnerFocus : setFocus} onLabel={setLabel}
+              <Model probe={probe} mount={mount} spinning={spinning} night={cabin && night} receiver={receiver} shot={shot} released={huygens && detached} inspect={bay ? inspect : undefined} selected={selected} key={url} url={url} title={title} exploded={exploded} focus={inside ? innerFocus : focus} setFocus={inside ? setInnerFocus : setFocus} onLabel={setLabel}
                 onReady={onReady} explore={explore} focusable={focusable} explodable={explodable} ghost={inside} playStart={playStart}
                 playPart={play?.part ?? null} onPlay={start} onEnd={internalUrl ? undefined : () => setNoting(false)} />
               {!exploded && children}

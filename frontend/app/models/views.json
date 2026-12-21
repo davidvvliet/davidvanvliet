@@ -148,10 +148,16 @@
   "b29": {
     "direction": [1.29, 0.85, -1], "target": [-0.64, 3.2, 0], "radius": 19.35, "rim": true,
     "views": [
-      { "label": "Cockpit", "direction": [0.71, 0.19, -1], "target": [10.39, 2.8, -0.52], "radius": 1.96 },
+      { "label": "Cockpit", "direction": [0.62, 0.276, -1], "target": [10.435, 3.036, -0.56], "radius": 1.74 },
+      { "label": "Flight deck", "direction": [-1, 0.391, 0], "target": [10.4, 3.116, 0], "station": { "distance": 1.518, "fov": 69 } },
+      { "label": "Instruments", "direction": [-0.82, 0.338, 0.52], "target": [10.46, 3.151, -0.64], "station": { "distance": 1.029, "fov": 53 } },
+      { "label": "Crew stations", "direction": [1, 0.294, -0.194], "target": [7.23, 3.075, 0.081], "station": { "distance": 1.932, "fov": 68 } },
+      { "label": "Nose gear", "direction": [0.851, -0.134, -1], "target": [10.443, 0.975, 0], "radius": 1.156 },
+      { "label": "Main gear", "direction": [-1, -0.20, -0.53], "target": [0.48, 1.055, -4.31], "radius": 1.29 },
       { "label": "Engine", "direction": [1, 0.2, -0.58], "target": [5.07, 3.03, -9.45], "radius": 2.61 },
       { "label": "Tail", "direction": [-0.18, 0.19, -1], "target": [-12.23, 5.24, 0], "radius": 5.35 },
-      { "label": "Bomb bay", "direction": [0.09, -1, -0.23], "target": [3.9, 2.31, 0], "radius": 1.85 }
+      { "label": "Bomb bay", "direction": [0.09, -1, -0.23], "target": [3.9, 2.31, 0], "radius": 1.85 },
+      { "label": "Bay detail", "direction": [0.971, -0.496, 0.21], "target": [2.612, 2.637, -0.614], "station": { "distance": 3.64, "fov": 61 } }
     ]
   },
   "lrv": {

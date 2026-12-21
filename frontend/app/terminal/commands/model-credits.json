@@ -6,7 +6,8 @@
   "b29": [
     "Little Boy exterior estimated from a photograph of the museum replica in Dayton. The bay is an illustrative display.",
     "Smithsonian National Air and Space Museum, Boeing B-29 Superfortress Enola Gay, dimensions and museum photography. https://airandspace.si.edu/collection-objects/boeing-b-29-superfortress-enola-gay/nasm_A19500100000",
-    "National Advisory Committee for Aeronautics, RM L50D11, Figure 4, B-29 three-view. https://ntrs.nasa.gov/citations/20050019337"
+    "National Advisory Committee for Aeronautics, RM L50D11, Figure 4, B-29 three-view. https://ntrs.nasa.gov/citations/20050019337",
+    "US Army Air Forces, Pilot’s Training Manual for the Superfortress (1945), pp. 20 and 23. Landing gear."
   ],
   "cassini": [
     "NASA 3D Resources, Cassini-Huygens model (layout reference): https://github.com/nasa/NASA-3D-Resources; NASA 3D Resources, Cassini-Huygens (A): propulsion module blanket and black panels copied into refs/cassini/meshes/",

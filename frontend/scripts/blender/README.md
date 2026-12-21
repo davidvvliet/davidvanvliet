@@ -472,6 +472,15 @@ a **Full span** view without a radius. Add named close-ups to `views`. An `inter
 have its own opening shot and `sections`. A `cutaway` names a Blender close-up to package
 as a 224px gallery inset. Reapprove the affected model after changing its opening shot or inset.
 
+For a camera inside a cabin, supply a `target`, `direction` and
+`"station": {"distance": 1.5, "fov": 65}` in a named view. Distance is in metres.
+The vertical field of view in degrees widens on portrait screens. The camera
+cuts directly to these positions to avoid flying through solid walls.
+
+A spec can list `grid_omit` assembly names to leave out of the rotating card.
+Only use this for details hidden at card scale. The optimizer drops unreferenced
+geometry and textures. Missing names fail the pack. Full models retain all parts.
+
 Run `python3 -m unittest test_pipeline test_collection` here with Pillow installed. This also
 checks the published nozzle names, the Eagle and Huygens assemblies, the light-path nodes,
 camera definitions and correspondence between the landing-page and Voyager record maps.
