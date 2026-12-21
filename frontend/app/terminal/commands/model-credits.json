@@ -111,6 +111,13 @@
     "SpaceX, photo of Raptor 1, 2 and 3 (measured, not reproduced)",
     "SpaceX, render of the Block 3 ship's aft end (engine layout, flap hinges)"
   ],
+  "rs25": [
+    "Space Shuttle Main Engine, NASA and Historic American Engineering Record. Exterior elevations and isometric view, sheet 2. https://www.nasa.gov/wp-content/uploads/2024/12/space-shuttle-main-engine-drawings.pdf",
+    "NASA / Dimitri Gerondidakis, Kennedy Space Center, 2011-7418. Engine exterior and colours. https://images.nasa.gov/details/2011-7418",
+    "NASA / Tim Jacobs, KSC-2012-1911. Upper housings, wiring looms and silver jackets. https://images.nasa.gov/details/KSC-2012-1911",
+    "NASA Stennis Space Center, SSC-20041004-S04407. Nozzle finish, warning stencil and controller. https://images.nasa.gov/details/SSC-20041004-S04407",
+    "NASA Kennedy Space Center, KSC-04pd1640. Duct details. https://images.nasa.gov/details/KSC-04pd1640"
+  ],
   "saturn-v": [
     "Stack stations and separation planes from the Saturn V/Apollo configuration drawing, NASA NTRS 19730060772, Fig. 2-3.",
     "Engine supports and envelope cross-check from NASA NTRS 19700022502.",

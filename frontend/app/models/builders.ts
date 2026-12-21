@@ -74,6 +74,7 @@ const credits: Record<string, Roles> = {
   },
   cassini: { nasa: "Cassini-Huygens", jpl: "Cassini orbiter", asi: "High-gain antenna", ...huygens },
   huygens,
+  rs25: { nasa: "Space Shuttle program", rocketdyne: "Block II Space Shuttle Main Engine" },
   voyager: { nasa: "Voyager program", jpl: "Spacecraft", ge: "Onboard computers" },
   perseverance: { nasa: "Mars 2020", jpl: "Rover", aerojet: "MMRTG power system" },
   x15: { nasa: "Flight research", naa: "Airframe", thiokol: "Reaction Motors, XLR99 engine" },

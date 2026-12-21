@@ -109,7 +109,7 @@ async function check(probe: string) {
   const before = count(scene), after = count(packed);
   assert.equal(before.triangles, after.triangles);
   // Instruments sharing a finish may already be packed in Blender.
-  assert(after.draws <= 64 && (probe.startsWith("internal/") ? after.draws <= before.draws : after.draws < before.draws), "Unexpected draw cost");
+  assert(after.draws <= 64 && (probe.startsWith("internal/") || probe === "rs25" ? after.draws <= before.draws : after.draws < before.draws), "Unexpected draw cost");
   console.log(probe, after.triangles, "triangles,", before.draws, "draws to", after.draws);
   const pivot = (name: string) => {
     const src = scene.getObjectByName(name)!, dst = packed.getObjectByName(name)!;
@@ -118,7 +118,15 @@ async function check(probe: string) {
     sameBox(bounds(src), bounds(dst));
     return dst;
   };
-  if (probe === "perseverance" || probe.endsWith("voyager")) {
+  if (probe === "perseverance" || probe.endsWith("voyager") || probe === "rs25") {
+    if (probe === "rs25") {
+      assert(bytes.length <= 750_000);
+      assert(readFileSync("public/models/grid/rs25.glb").length <= 210_000);
+      assert.equal(packed.children.length, 9);
+      assert.equal(packed.getObjectByName("powerhead")?.userData.core, true);
+      assert(Math.abs(bounds(packed).getSize(new THREE.Vector3()).y - 4.27) < .001);
+      assert(Math.abs(bounds(scene.getObjectByName("bell_interior")!).getSize(new THREE.Vector3()).x - 2.29) < .001);
+    }
     if (probe === "perseverance") cameras(scene);
     if (probe === "voyager") {
       assert(bytes.length <= 1_290_000);
@@ -169,6 +177,6 @@ async function check(probe: string) {
   }
 }
 async function main() {
-  for (const probe of ["flyer", "lrv", "b29", "perseverance", "voyager", "internal/voyager"]) await check(probe);
+  for (const probe of ["flyer", "lrv", "b29", "perseverance", "voyager", "internal/voyager", "rs25"]) await check(probe);
 }
 void main();

@@ -1,0 +1,13 @@
+Space Transportation System, Space Shuttle Main Engine
+NASA / Historic American Engineering Record, sheet 2 of 2
+https://www.nasa.gov/wp-content/uploads/2024/12/space-shuttle-main-engine-drawings.pdf
+
+Selected exterior labels from the elevations, saved at ../elevations.png.
+
+LOW PRESSURE OXYGEN TURBOPUMP ELEVATION
+LOW PRESSURE FUEL TURBOPUMP ELEVATION
+14'-0" [4.27 m.]
+7'-6" [2.29 m.]
+
+The accompanying major component isometric is cropped to its assembled
+view in ../quarter.png. Only the exterior silhouettes are used here.

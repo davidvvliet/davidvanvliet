@@ -1,0 +1,112 @@
+{
+  "title": "RS-25",
+  "logos": ["nasa", "rocketdyne"],
+  "viewer": {
+    "explore": true,
+    "focus": [
+      {"part": "nozzle", "label": "Nozzle"},
+      {"part": "powerhead", "label": "Powerhead"},
+      {"part": "gimbal", "label": "Gimbal bearing"},
+      {"part": "fuel_turbopump", "label": "Fuel turbopump"},
+      {"part": "oxidizer_turbopump", "label": "Oxidizer turbopump"},
+      {"part": "fuel_duct", "label": "Fuel duct"},
+      {"part": "oxidizer_duct", "label": "Oxidizer duct"},
+      {"part": "controller", "label": "Engine controller"},
+      {"part": "harness", "label": "Wiring harness"}
+    ]
+  },
+  "note": "Late Shuttle Block II Space Shuttle Main Engine (SSME), shown on its own before the Space Launch System adaptations. Exterior display model in metres with the lip at z = 0. The camera on the negative Y axis sees the low-pressure oxygen pump elevation. No handling stand, sling, transport frame, safety caps or transport ties.",
+  "sources": [
+    {
+      "id": "haer",
+      "title": "NASA and Historic American Engineering Record, Space Transportation System, Space Shuttle Main Engine, sheet 2",
+      "url": "https://www.nasa.gov/wp-content/uploads/2024/12/space-shuttle-main-engine-drawings.pdf",
+      "licence": "US government documentation, public domain",
+      "read": "2026-12-20",
+      "saved": "refs/rs25/sources/haer.txt",
+      "credit": "Space Shuttle Main Engine, NASA and Historic American Engineering Record. Exterior elevations and isometric view, sheet 2. https://www.nasa.gov/wp-content/uploads/2024/12/space-shuttle-main-engine-drawings.pdf"
+    },
+    {
+      "id": "msfc",
+      "title": "NASA Marshall Space Flight Center, Space Shuttle Main Engine (SSME) Enhancements, March 2002, FS-2002-03-60-MSFC",
+      "url": "https://www.nasa.gov/wp-content/uploads/2016/08/174534main_ssme.pdf",
+      "licence": "NASA fact sheet, US government work",
+      "read": "2026-12-20",
+      "saved": "refs/rs25/sources/msfc.txt"
+    },
+    {
+      "id": "shop",
+      "title": "Kennedy Space Center, Shuttle main engines in the engine shop, 2011-7418",
+      "url": "https://images-assets.nasa.gov/image/2011-7418/2011-7418~medium.jpg",
+      "licence": "NASA photograph used as reference only",
+      "read": "2026-12-20",
+      "credit": "NASA / Dimitri Gerondidakis, Kennedy Space Center, 2011-7418. Engine exterior and colours. https://images.nasa.gov/details/2011-7418"
+    },
+    {
+      "id": "head",
+      "title": "Kennedy Space Center, SSME in the Processing Facility, KSC-2012-1911",
+      "url": "https://images-assets.nasa.gov/image/KSC-2012-1911/KSC-2012-1911~medium.jpg",
+      "licence": "NASA photograph used as reference only",
+      "read": "2026-12-20",
+      "credit": "NASA / Tim Jacobs, KSC-2012-1911. Upper housings, wiring looms and silver jackets. https://images.nasa.gov/details/KSC-2012-1911"
+    },
+    {
+      "id": "ship",
+      "title": "Stennis Space Center, Space Shuttle main engine for Discovery STS-114, SSC-20041004-S04407",
+      "url": "https://images-assets.nasa.gov/image/SSC-20041004-S04407/SSC-20041004-S04407~medium.jpg",
+      "licence": "NASA photograph used as reference only",
+      "read": "2026-12-20",
+      "credit": "NASA Stennis Space Center, SSC-20041004-S04407. Nozzle finish, warning stencil and controller. https://images.nasa.gov/details/SSC-20041004-S04407"
+    },
+    {
+      "id": "workstand",
+      "title": "Kennedy Space Center, SSME 2058 at the work stand, KSC-04pd1640",
+      "url": "https://images-assets.nasa.gov/image/KSC-04pd1640/KSC-04pd1640~medium.jpg",
+      "licence": "NASA photograph used as reference only",
+      "read": "2026-12-20",
+      "credit": "NASA Kennedy Space Center, KSC-04pd1640. Duct details. https://images.nasa.gov/details/KSC-04pd1640"
+    }
+  ],
+  "reference_model": {"url": "", "note": "No standalone SSME was listed in nasa/NASA-3D-Resources at 11ebb4ee (checked 2026-12-20, including Space Shuttle Parts). Original geometry from HAER exterior silhouettes and NASA photography. No CAD geometry or photographed textures used."},
+  "dimensions": {
+    "height": {"object": "*", "measure": "z", "value": 4.27, "source": "haer, sheet 2, right elevation", "quote": "14'-0\" [4.27 m.]", "also": [{"source": "msfc, p.1", "quote": "14 feet (4.2 meters) long"}]},
+    "exit": {"object": "bell_interior", "measure": "diameter", "value": 2.29, "source": "haer, sheet 2, diameter across the opening inside the rim", "quote": "7'-6\" [2.29 m.]", "also": [{"source": "msfc, p.1", "quote": "7.5 feet (2.25 meters) in diameter at the end of its nozzle"}]}
+  },
+  "facts": {
+    "variant": {"value": "Shuttle Block II", "source": "haer, sheet 2, history below the drawing", "quote": "Block II first flew on STS-104."},
+    "display": {"value": "Upper ducts and controller use the Shuttle arrangement. The individual engine and its serial number are unspecified.", "source": ["shop", "ship", "head", "workstand"]}
+  },
+  "from_drawing": {
+    "source": "haer, sheet 2, refs/rs25/elevations.png and quarter.png",
+    "note": "365 px overall height. The top of the bell is at y = 195, the lower edge at y = 413. Eight raised bands. Small fairings, cable jackets, fittings and their placement are sculptural estimates. Size checks apply to the complete height and visible exit, excluding the projecting outer cuff.",
+    "ribs": [0.38, 0.71, 1.02, 1.29, 1.55, 1.83, 2.10, 2.39],
+    "profile": [[0.0,1.171],[0.19,1.16],[0.38,1.14],[0.71,1.10],[1.02,1.046],[1.29,0.982],[1.55,0.917],[1.83,0.826],[2.10,0.721],[2.39,0.603],[2.55,0.523]]
+  },
+  "from_photos": {
+    "source": ["shop", "ship", "head", "workstand"],
+    "note": "Plate marks, tubing striations, cable colours and fasteners suggest photographic detail, with no implied part counts. The photographs show varied discoloration and some handling accessories. The display retains red collars and protective accents. No hidden internals are reconstructed."
+  },
+  "materials": {
+    "graphite": {"hex": "#74797b", "metallic": 0.53, "roughness": 0.48, "source": "shop, bell skin at (340,515) in 760px-high view"},
+    "carbon": {"hex": "#474443", "metallic": 0.44, "roughness": 0.57, "source": "shop, insulation at (205,486) in 760px-high view, cool shift estimated"},
+    "smoke": {"hex": "#535458", "metallic": 0.42, "roughness": 0.51, "source": "ship, dark bell interior estimated"},
+    "cast": {"hex": "#797b7d", "metallic": 0.69, "roughness": 0.43, "source": "ship, gray housing estimated near (474,225) in 760px-wide view"},
+    "nickel": {"hex": "#a69c92", "metallic": 0.75, "roughness": 0.34, "source": "head, upper curved line (231,238) in 760px-high view"},
+    "bright": {"hex": "#d1d3d3", "metallic": 0.76, "roughness": 0.27, "source": "workstand, silver collar highlights estimated"},
+    "jacket": {"hex": "#d8d7cf", "metallic": 0.71, "roughness": 0.34, "source": "shop, upper silver wrap highlight estimated"},
+    "anodized": {"hex": "#a72c27", "metallic": 0.46, "roughness": 0.39, "source": "ship, red collar midtones estimated"},
+    "ochre": {"hex": "#c28a45", "metallic": 0.59, "roughness": 0.36, "source": "workstand, gold tone at the upper clamps estimated"},
+    "dark": {"hex": "#2d3035", "metallic": 0.48, "roughness": 0.44, "source": "ship, controller sidewall shade estimated"},
+    "wire": {"hex": "#d9cfb3", "metallic": 0.32, "roughness": 0.46, "source": "head, pale cable sheaths in front of the pump estimated"},
+    "safety": {"hex": "#ecd078", "metallic": 0.0, "roughness": 0.62, "source": "ship, yellow CAUTION legend on the bell estimated"}
+  },
+  "budget": {"triangles": 70000, "glb_bytes": 2500000},
+  "closeups": [
+    {"name": "Crown", "target": [0,0,3.74], "look": [0.37,1,-0.74], "radius": 1.46},
+    {"name": "Harness", "target": [-0.18,-0.43,3.38], "look": [-0.14,1,-0.13], "radius": 1.08},
+    {"name": "Controller", "target": [0.21,0.61,3.19], "look": [0.1,-1,-0.3], "radius": 0.84},
+    {"name": "Insulation", "target": [0.15,-0.82,1.38], "look": [-0.44,1,-0.21], "radius": 0.98},
+    {"name": "Nozzle", "target": [0,0,0.41], "look": [0.12,0.32,1], "radius": 1.5},
+    {"name": "Ducting", "target": [0.71,0,3.41], "look": [-1,0.23,-0.16], "radius": 1.03}
+  ]
+}

@@ -1,0 +1,12 @@
+NASA Facts, Marshall Space Flight Center
+Space Shuttle Main Engine (SSME) Enhancements
+FS-2002-03-60-MSFC, March 2002
+https://www.nasa.gov/wp-content/uploads/2016/08/174534main_ssme.pdf
+
+Exterior size excerpts, page 1, opening paragraph.
+
+14 feet (4.2 meters) long
+7.5 feet (2.25 meters) in diameter at the end of its nozzle.
+
+The fact sheet rounds the metric values. For the same dimensions in feet,
+the HAER elevations give 4.27 m and 2.29 m, used in the model.

@@ -224,6 +224,7 @@ def grid_command(probe):
         "b29": ("0.103", "0.012", "256"),
         "perseverance": ("0.14", "0.009", "368"),
         "voyager": ("0.17", "0.006", "416"),
+        "rs25": ("0.12", "0.012", "288"),
     }.get(probe, ("0.25", "0.002", "512"))
     return ["optimize", "--compress", "meshopt", "--simplify-ratio", ratio, "--simplify-error", error,
             "--texture-size", size, "--texture-compress", "webp", "--instance", "false"]

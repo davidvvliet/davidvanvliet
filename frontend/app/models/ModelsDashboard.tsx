@@ -1069,7 +1069,7 @@ export function Viewer({ children, panel, probe, initialShot, initialInside = fa
           if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) <= 4) { setFocus(null); setInnerFocus(null); }
         }}>
         <color attach="background" args={["#090909"]} />
-        <StudioLights rim={opening.rim} steel={isStage(probe)} />
+        <StudioLights rim={opening.rim} steel={isStage(probe) || probe === "rs25"} />
         <FlipGroup key={url} flipped={inside && insideFlip === "x"}>
           <Suspense fallback={null}>
             {!bus && <HeldGroup held={held}>

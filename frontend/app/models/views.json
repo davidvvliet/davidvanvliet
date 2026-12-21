@@ -139,6 +139,18 @@
       { "label": "Full span", "direction": [0.66, 0.31, 0.87] }
     ]
   },
+  "rs25": {
+    "direction": [0.60, 0.38, 1], "target": [0, 2.12, 0], "radius": 2.34, "rim": true,
+    "separated": { "direction": [0.52, 0.27, 1], "target": [0, 2.50, 0], "radius": 4.14 },
+    "views": [
+      { "label": "Powerhead", "direction": [-0.37, 0.67, 1], "target": [0, 3.52, 0], "radius": 1.29 },
+      { "label": "Gimbal", "direction": [-0.38, 1, 0.61], "target": [0, 3.88, 0], "radius": 0.98 },
+      { "label": "Turbopump", "direction": [1, 0.16, 0.23], "target": [0.71, 3.41, 0], "radius": 0.91 },
+      { "label": "Controller", "direction": [-0.12, 0.29, -1], "target": [0.24, 3.19, -0.63], "radius": 0.88 },
+      { "label": "Harness", "direction": [0.14, 0.13, 1], "target": [-0.18, 3.38, 0.43], "radius": 0.9 },
+      { "label": "Nozzle", "direction": [0.44, 0.21, 1], "target": [0.10, 1.42, 0.46], "radius": 1.49 }
+    ]
+  },
   "f1": {
     "direction": [-0.7, 0.13, 0.8], "scale": 0.85, "rim": true,
     "views": [{ "label": "Turbopump", "direction": [1, 0.38, 0.45], "target": [1.1, 4.86, 0], "radius": 1.35 }]
