@@ -69,6 +69,11 @@
     "Japanese KV-1310 rear and terminal measurements from Mercari m28581718509, photos 12–15",
     "Sony KV-1310 cabinet details and colours measured from Yahoo Auctions Japan p1234703988"
   ],
+  "lrv": [
+    "Dimensions from NASA's Apollo 15 press kit, pp. 78–101.",
+    "Surface details and colors from NASA photos AS15-88-11901, AS15-85-11411 and AS15-85-11471.",
+    "Flight vehicle references from NASA photos S71-30542 and KSC-71PC-311."
+  ],
   "mpu6050": [
     "MEMS die traced from and textured with ZeptoBars' MPU-6050 die photo (CC BY 3.0, Wikimedia Commons)",
     "MPU-6050 package marking traced from a photo by Raimond Spekking (CC BY-SA 4.0, Wikimedia Commons)"

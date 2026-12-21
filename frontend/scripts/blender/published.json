@@ -362,6 +362,31 @@
    "specs/kv1310.json": "0d9419fec29cde17"
   }
  },
+ "lrv": {
+  "approved": "2026-12-20 21:39",
+  "inputs": {
+   "blender.json": "7bbc071b6e396ec4",
+   "build.py": "0a12b6dc0f17d4e0",
+   "lib/__init__.py": "e3b0c44298fc1c14",
+   "lib/bake.py": "74d319683d9c87d6",
+   "lib/checks.py": "f4647a39597eec71",
+   "lib/engines.py": "955b02f762f4370f",
+   "lib/includes.py": "1ac417da5ce8750a",
+   "lib/livery.py": "fe683f8f6dfc9308",
+   "lib/materials.py": "7f1ec57b22c0d1b5",
+   "lib/parts.py": "8c1e4b2e2f77cf08",
+   "lib/parts_aero.py": "3f33c19b46511f0f",
+   "lib/parts_core.py": "93c2b1c891166bd9",
+   "lib/parts_shapes.py": "afd2a71c76b0502b",
+   "lib/parts_skin.py": "a9832566d73151b3",
+   "lib/rig.py": "79f2cbaffbed5b5b",
+   "lib/sources.py": "425a2fcd692532e6",
+   "lib/textures.py": "7daa18205cf41859",
+   "lib/tiling.py": "b0228efca9931442",
+   "probes/lrv.py": "bcb570802cb0df3b",
+   "specs/lrv.json": "e901fae38260644f"
+  }
+ },
  "mpu6050": {
   "approved": "2026-12-19 20:37",
   "inputs": {

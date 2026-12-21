@@ -1,0 +1,83 @@
+{
+  "title": "Apollo 15 Lunar Roving Vehicle",
+  "logos": ["nasa"],
+  "viewer": {"explore": false},
+  "note": "LRV-1 on level terrain, +Y forward, -X commander's left, Z up. Uncrewed chassis datum with surface equipment fitted. TV camera and S-band dish deployed for a stop.",
+  "sources": [
+    {"id": "kit", "saved": "refs/lrv/sources/kit.txt", "title": "NASA Apollo 15 press kit, pp.78–101", "url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/a/Apollo_15-1.pdf", "licence": "NASA public domain", "read": "2026-12-20", "credit": "Dimensions from NASA's Apollo 15 press kit, pp. 78–101."},
+    {"id": "surface", "title": "NASA AS15-88-11901, deployed LRV-1", "url": "https://www.apollojournals.org/alsj/a15/AS15-88-11901HR.jpg", "licence": "NASA public domain", "read": "2026-12-20", "credit": "Surface details and colors from NASA photos AS15-88-11901, AS15-85-11411 and AS15-85-11471."},
+    {"id": "front", "title": "NASA S71-30542, front of LRV-1", "url": "https://www.apollojournals.org/alsj/a15/ap15-S71-30542HR.jpg", "licence": "NASA public domain", "read": "2026-12-20", "credit": "Flight vehicle references from NASA photos S71-30542 and KSC-71PC-311."},
+    {"id": "dac", "title": "NASA AS15-92-12435, 16 mm camera and map holder", "url": "https://www.apollojournals.org/alsj/a15/AS15-92-12435HR.jpg", "licence": "NASA public domain", "read": "2026-12-20"},
+    {"id": "journal", "title": "Apollo Lunar Surface Journal, Apollo 15 Image Library, KSC-71PC-309 caption", "url": "https://www.apollojournals.org/alsj/a15/images15.html#KSC71PC309", "licence": "Reference only, no image or text reused", "read": "2026-12-20"},
+    {"id": "side", "title": "NASA KSC-71PC-311, rear three-quarter view", "url": "https://www.apollojournals.org/alsj/a15/ap15-KSC-71PC-311.jpg", "licence": "NASA public domain", "read": "2026-12-20"},
+    {"id": "rear", "title": "NASA AS15-85-11411 and AS15-85-11471, rear and right side", "url": "https://www.nasa.gov/history/50-years-ago-apollo-15-on-the-moon-at-hadley-apennine/", "licence": "NASA public domain", "read": "2026-12-20"}
+  ],
+  "reference_model": {"note": "No LRV found in NASA-3D-Resources 3D Models. Rebuilt from the dimensioned elevations, wheel section, console drawing and flight photos."},
+  "dimensions": {
+    "wheel_diameter": {"quote": "32.19", "value": 0.817626, "object": "tire_lf", "measure": "diameter", "source": "kit, p.84 LRV Wheel, 32.19 in detailed section"},
+    "wheel_width": {"quote": "9", "value": 0.2286, "object": "tire_lf", "measure": "x", "source": "kit, p.80 plan view, 9 in"},
+    "stop_diameter": {"quote": "25.5", "value": 0.6477, "object": "stop_lf", "measure": "diameter", "source": "kit, p.84 inner frame, 25.5 in"},
+    "track": {"quote": "72", "value": 1.8288, "measure": "distance", "from": {"object": "tire_lf"}, "to": {"object": "tire_rf"}, "axis": "x", "source": "kit, p.80 end view, 72 in"},
+    "wheelbase": {"quote": "90", "value": 2.286, "measure": "distance", "from": {"object": "tire_lf"}, "to": {"object": "tire_lr"}, "axis": "y", "source": "kit, p.80 side view, 90 in"},
+    "rolling_length": {"quote": "122", "value": 3.0988, "object": ["tire_lf", "tire_lr"], "measure": "y", "source": "kit, p.80 side view, 122 in across nominal 32 in tires"},
+    "clearance": {"quote": "17", "value": 0.4318, "measure": "distance", "from": {"object": "chevrons_lf", "at": "bottom"}, "to": {"object": "floor", "at": "bottom"}, "axis": "z", "source": "kit, p.80 chassis datum, 17 in no load"},
+    "seat_height": {"quote": "27", "value": 0.6858, "measure": "distance", "from": {"object": "chevrons_lf", "at": "bottom"}, "to": {"object": "seat_left_seat_canvas", "at": "top"}, "axis": "z", "source": "kit, p.80 seat pan, 27 in no load"},
+    "seat_top": {"quote": "44.8", "value": 1.13792, "measure": "distance", "from": {"object": "chevrons_lf", "at": "bottom"}, "to": {"object": "seat_left_alloy", "at": "top"}, "axis": "z", "source": "kit, p.80 rear elevation, 44.8 in empty"},
+    "handhold_diameter": {"quote": "1", "value": 0.0254, "object": "inboard_grip", "measure": "diameter", "source": "kit, p.90, 1 in aluminum tubing"},
+    "panel_width": {"quote": "10", "value": 0.254, "object": "dashboard", "measure": "x", "source": "kit, p.87, 10 in"},
+    "panel_height": {"quote": "12", "value": 0.3048, "object": "console_case", "measure": "length", "source": "kit, p.87, 12 in along tilted face"},
+    "lcru_width": {"quote": "22", "value": 0.5588, "object": "lcru", "measure": "x", "source": "kit, p.97, 22 in"},
+    "lcru_length": {"quote": "16", "value": 0.4064, "object": "lcru", "measure": "y", "source": "kit, p.97, 16 in"},
+    "lcru_depth": {"quote": "6", "value": 0.1524, "object": "lcru", "measure": "z", "source": "kit, p.97, 6 in"},
+    "dish_diameter": {"quote": "3 ft", "value": 0.9144, "object": "s_band", "measure": "diameter", "source": "kit, p.98, 3 ft rib-mesh antenna"},
+    "camera_width": {"quote": "6.7", "value": 0.17018, "object": "camera_cover", "measure": "length", "source": "kit, p.101 color TV camera, 6.7 in"},
+    "camera_length": {"quote": "18.1", "value": 0.45974, "object": ["tv_camera", "optics_lens"], "measure": "length", "source": "kit, p.101 color TV camera, 18.1 in"},
+    "camera_height": {"quote": "10.13", "value": 0.257302, "object": ["optics_alloy", "optics_steel"], "measure": "z", "source": "kit, p.101 color TV camera, 10.13 in"}
+  },
+  "estimates": [
+    {"source": ["kit, pp.79–80, 84", "surface", "side"], "note": "Scaled frame bays, seat curvature, handholds, hub profiles, fender angles, damper pivots and guards by the tire diameter. Mesh weave, fasteners and tread count simplified for web viewing."},
+    {"source": ["journal", "dac", "kit, p.90"], "note": "Flight arrangement puts low-gain antenna on commander’s side and 16 mm camera on pilot’s side. Estimated from the side view with blank map sleeves."},
+    {"source": ["kit, p.87", "side"], "note": "Console slope and position, dial graphics, switch states and belt paths approximate."},
+    {"source": ["kit, pp.81 and 100, relay case and tool rack orientation", "front", "surface", "rear"], "note": "Equipment mounting points, camera pose, cable routing, dish depth, strut sizes and fabric folds estimated. Representative field kit on rear pallet. Flag on left rear extension as in AS15-85-11411."}
+  ],
+  "ground": {"z": 0, "contacts": ["tire_*", "chevrons_*"]},
+  "joints": {
+    "gcta_pan": {"angle": -21, "min": -170, "max": 170, "move_to": 70, "source": "kit, p.99, 340 degrees between stops. Symmetric neutral estimated."},
+    "gcta_tilt": {"angle": 0, "min": -45, "max": 85, "move_to": 42, "source": "kit, p.99, upward 85 and downward 45 degrees"}
+  },
+  "materials": {
+    "alloy": {"hex": "#c6c9ca", "metallic": 0.64, "roughness": 0.42, "source": "surface, hub highlight #fcfcf0 and rim #888b91, estimated midpoint"},
+    "porcelain": {"hex": "#fcfcf0", "metallic": 0.13, "roughness": 0.47, "source": "surface, sunlit front hub"},
+    "steel": {"hex": "#888b91", "metallic": 0.65, "roughness": 0.48, "source": "surface, shaded rear rim"},
+    "wire": {"hex": "#65717d", "metallic": 0.56, "roughness": 0.44, "source": ["surface, tire mesh #9facb7", "front, tire shadow #0d1a40, neutralized for open weave"]},
+    "titanium": {"hex": "#a6aeb5", "metallic": 0.78, "roughness": 0.36, "source": "surface, front tire chevron highlights against silver mesh"},
+    "dish": {"hex": "#c1aa82", "metallic": 0.53, "roughness": 0.39, "source": ["surface, dish interior #aca396", "front, warm sunlit mesh"]},
+    "brass": {"hex": "#dcab57", "metallic": 0.74, "roughness": 0.34, "source": ["front, LCRU #805a38 in shadow", "surface, TV blanket #d7bf87 in sunlight, estimated gold finish"]},
+    "webbing": {"hex": "#dbcec0", "metallic": 0.01, "roughness": 0.84, "source": "front, seat straps #c7b6a8, lightened for studio"},
+    "seat_canvas": {"hex": "#e5dacf", "metallic": 0.01, "roughness": 0.84, "source": "surface, light webbing across seat cushions"},
+    "belt": {"hex": "#423b39", "metallic": 0.01, "roughness": 0.8, "source": ["surface, seat strap #76625f in direct sun", "side, dark waist belts"]},
+    "fiberglass": {"hex": "#c5714e", "metallic": 0.09, "roughness": 0.48, "source": "front, fender #a35f49 under hangar light, raised exposure"},
+    "red_trim": {"hex": "#8c4133", "metallic": 0.16, "roughness": 0.46, "source": "front, fender trim #7b3a38"},
+    "shadow": {"hex": "#2d2e2e", "metallic": 0.23, "roughness": 0.52, "source": "surface, dark dish fittings"},
+    "lens": {"hex": "#121735", "metallic": 0.54, "roughness": 0.14, "source": "front, lens #03052e in shade"}
+  },
+  "closeups": [
+    {"name": "front elevation", "target": [0, 0, 1.02], "look": [0, -1, -0.095], "radius": 1.69},
+    {"name": "front three quarter", "target": [0, 0, 1.02], "look": [-1, -0.9, -0.57], "radius": 1.93},
+    {"name": "left elevation", "target": [0, 0, 1.02], "look": [1, 0, -0.15], "radius": 1.84},
+    {"name": "woven tire and hub", "target": [-0.916, 1.143, 0.43], "look": [1, -0.56, -0.18], "radius": 0.53},
+    {"name": "tread", "target": [0.914, 1.49, 0.312], "look": [0.53, -1, -0.09], "radius": 0.30},
+    {"name": "suspension", "target": [0.622, 1.14, 0.44], "look": [-0.12, -1, 0.13], "radius": 0.37},
+    {"name": "console", "target": [0, 0.167, 0.958], "look": [0, 0.576, -0.817], "radius": 0.25},
+    {"name": "crew stations", "target": [0, -0.31, 0.78], "look": [-0.56, -1, -0.65], "radius": 0.8},
+    {"name": "batteries", "target": [0, 0.962, 0.56], "look": [0, 0.34, -1], "radius": 0.58},
+    {"name": "TV camera", "target": [0.35, 1.31, 1.06], "look": [-1, -0.84, -0.46], "radius": 0.35},
+    {"name": "antenna mesh", "target": [-0.42, 1.31, 1.94], "look": [0.42, -1, -0.72], "radius": 0.57},
+    {"name": "film camera", "target": [0.259, 0.098, 1.18], "look": [-1, 0.68, -0.26], "radius": 0.36},
+    {"name": "low gain", "target": [-0.245, 0.044, 1.56], "look": [0.8, 1, -0.36], "radius": 0.31},
+    {"name": "relay unit", "target": [0, 1.706, 0.46], "look": [0.38, -1, -0.12], "radius": 0.4},
+    {"name": "rear tools", "target": [0, -1.376, 0.935], "look": [0, 1, -0.17], "radius": 0.56},
+    {"name": "fender extension", "target": [-0.916, -1.556, 0.547], "look": [0.49, 1, -0.52], "radius": 0.35}
+  ],
+  "budget": {"triangles": 50000, "glb_bytes": 1500000}
+}

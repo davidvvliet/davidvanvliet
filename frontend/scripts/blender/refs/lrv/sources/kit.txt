@@ -1,0 +1,35 @@
+NASA, Apollo 15 Press Kit, release 71-119K, 15 July 1971
+Selected measurement labels from the drawings, transcribed in inches.
+Page numbers refer to printed pages (add four for PDF pages).
+
+p. 80   LRV Components and Dimensions
+44.8" MAX     structural height
+72"           tread, tire center to tire center
+9"            tire width
+14" / 17"     ground clearance, loaded / no load
+24" / 27"     seat height, loaded / no load
+90"           wheelbase
+122"          overall length on nominal 32-inch wheels
+
+p. 84   LRV Wheel
+32.19 DIA.    outer frame
+25.5 DIA.     inner radial stop
+
+p. 87   Control and Display Console
+10" x 12"     rectangular front plate
+
+p. 90   Crew station
+1"            inboard handhold tubing
+
+p. 97   LCRU
+22 x 16 x 6   case, excluding antennas
+
+p. 98   Communications
+3 ft          S-band rib-mesh reflector diameter
+
+p. 99   GCTA
++85 / -45     tilt in degrees
+340           pan arc in degrees
+
+p. 101  Color TV camera
+18.1 / 6.7 / 10.13   length / width / height
