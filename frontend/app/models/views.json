@@ -136,11 +136,44 @@
     "direction": [0.48, 0.42, 0.92], "scale": 0.86, "rim": true,
     "views": [{ "label": "Canopy", "direction": [0.24, 0.19, 1], "target": [12.13, 0.73, 0.29], "radius": 0.69 }]
   },
+  "flyer": {
+    "direction": [0.83, 0.54, 1], "target": [0.04, 1.34, 0.19], "radius": 5.69,
+    "views": [
+      { "label": "Engine", "direction": [-1, 0.52, 0.31], "target": [0.4, 0.81, 0.4], "radius": 0.445 },
+      { "label": "Propellers", "direction": [0.47, 0.19, -1], "target": [0, 1.4, -0.55], "radius": 2.18 },
+      { "label": "Controls", "direction": [-0.21, 0.88, -1], "target": [-0.35, 0.695, 0.4], "radius": 0.44 },
+      { "label": "Canard", "direction": [0.72, 0.42, 1], "target": [0, 1.08, 3.08], "radius": 1.66 }
+    ]
+  },
+  "b29": {
+    "direction": [1.29, 0.85, -1], "target": [-0.64, 3.2, 0], "radius": 19.35, "rim": true,
+    "views": [
+      { "label": "Cockpit", "direction": [0.71, 0.19, -1], "target": [10.39, 2.8, -0.52], "radius": 1.96 },
+      { "label": "Engine", "direction": [1, 0.2, -0.58], "target": [5.07, 3.03, -9.45], "radius": 2.61 },
+      { "label": "Tail", "direction": [-0.18, 0.19, -1], "target": [-12.23, 5.24, 0], "radius": 5.35 },
+      { "label": "Bomb bay", "direction": [0.09, -1, -0.23], "target": [3.9, 2.31, 0], "radius": 1.85 }
+    ]
+  },
+  "lrv": {
+    "direction": [1, 0.57, -0.9], "target": [0, 1.02, 0], "radius": 1.96, "rim": true,
+    "views": [
+      { "label": "Console", "direction": [0, 0.82, 0.57], "target": [0, 0.958, -0.167], "radius": 0.325 },
+      { "label": "Wheel", "direction": [-1, 0.25, -0.52], "target": [-0.9144, 0.409, -1.143], "radius": 0.6 },
+      { "label": "TV camera", "direction": [0.88, 0.33, -1], "target": [0.35, 1.11, -1.31], "radius": 0.39 },
+      { "label": "Antenna", "direction": [-0.72, 0.61, -1], "target": [-0.42, 1.84, -1.31], "radius": 0.62 },
+      { "label": "Tools", "direction": [0.32, 0.234, 1], "target": [0, 1.01, 1.285], "radius": 0.76 }
+    ]
+  },
   "perseverance": {
+    "separated": { "direction": [0.59, 0.36, 0.89], "target": [0, 1.1, 0], "radius": 3.35 },
     "direction": [0.59, 0.25, 0.89], "scale": 0.84, "rim": true,
     "views": [
       { "label": "Mast", "direction": [0.2, 0.11, 1], "target": [-0.557, 2.06, 0.81], "radius": 0.32 },
-      { "label": "Arm", "direction": [0.18, 0.54, 1], "target": [0.05, 1.06, 1.04], "radius": 0.93 }
+      { "label": "Arm", "direction": [0.18, 0.54, 1], "target": [0.05, 1.06, 1.04], "radius": 0.93 },
+      { "label": "Hazcams", "direction": [0.075, -0.33, 1], "target": [-0.054, 0.746, 1.115], "radius": 0.254 },
+      { "label": "Suspension", "direction": [1, 0.29, 0.38], "target": [0.95, 0.57, 0.64], "radius": 0.98 },
+      { "label": "Deck", "direction": [0.47, 1, 0.18], "target": [0, 1.24, 0.06], "radius": 1.14 },
+      { "label": "Power", "direction": [0.56, 0.22, -1], "target": [0, 1.18, -1.32], "radius": 0.72 }
     ]
   },
   "orion": {
