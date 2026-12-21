@@ -1,5 +1,5 @@
-"""Draws the KV-1310's front labels as masks (white = print), one PNG per label, each covering
-its plate exactly. Every label's box, letter height and spacing were measured on the front of
+"""Draws the KV-1310's labels as masks (white = print), one PNG per label, each covering
+its plate exactly. Each front label's box, letter height and spacing were measured on the front of
 kahaku_00063, rectified to 2 px/mm (specs/kv1310.json, from_photos.layout); the letters are
 even strokes along each character's centre line as seen there (a wide sans for the small
 labels, a serif for SONY). The photo itself can't be reproduced, so nothing is copied from it.
@@ -198,4 +198,53 @@ for n in range(1, 13):
         x = cx - tot / 2 + i * (dw + 0.35)
         c.strokes(DIG[ch], x, cy - cap / 2, dw, cap, sw, rot=(cx, cy, -a))
 c.save("dial_numbers.png")
+
+# 6. Japanese KV-1310. Rear lettering drawn from the plates on two sets
+# (yahoo_kv1310_rear 8 and mercari_kv1310_rear 14). Leave the serial
+# field blank. The stamped serial belongs to the individual receiver.
+SANS.update(DIG)
+SANS.update({
+    "V": [[(0,0),(.5,1),(1,0)]],
+    "W": [[(0,0),(.23,1),(.5,.32),(.77,1),(1,0)]],
+    "H": [[(0,0),(0,1)],[(0,.5),(1,.5)],[(1,0),(1,1)]],
+    "F": [[(0,1),(0,0),(1,0)],[(0,.5),(.8,.5)]],
+    "J": [[(0,.71)] + arc(.5,.71,.5,.29,180,0) + [(1,0)]],
+    "Y": [[(0,0),(.5,.55),(1,0)],[(.5,.55),(.5,1)]],
+    "K": [[(0,0),(0,1)],[(1,0),(0,.62)],[(.4,.42),(1,1)]],
+    "M": [[(0,1),(0,0),(.5,.61),(1,0),(1,1)]],
+    "z": [[(0,.34),(1,.34),(0,1),(1,1)]],
+    ".": [[(.5,1),(.5,1)]],
+    ",": [[(.5,.95),(0,1.17)]],
+})
+
+
+def legend(text, cx, top, width, cap, stroke):
+    # Fit the observed line width while keeping the narrow letters.
+    widths = [(.3 if ch in " .," else .16 if ch == "I" else 1) for ch in text]
+    unit = width / (sum(widths) + .27*(len(text)-1))
+    x = cx-width/2
+    for ch, w in zip(text, widths):
+        c.strokes(SANS[ch], x, top, w*unit, cap, stroke)
+        x += (w+.27)*unit
+
+
+PX = 10
+c = Canvas(76, 27)
+legend("SONY", 38, 1.65, 32, 3.5, .76)
+legend("TRINITRON COLOR TV RECEIVER", 38, 6.0, 64, 2.45, .44)
+legend("MODEL", 23, 9.4, 17, 2.45, .46)
+legend("KV-1310", 51.5, 9.4, 19, 2.45, .46)
+legend("SER. NO.", 24, 12.9, 19, 2.35, .44)
+c.rect(37.8, 15.35, 60.8, 15.63)
+legend("AC 50,60Hz 100V 75W", 38, 16.85, 44, 1.94, .39)
+legend("SONY CORPORATION", 38, 19.75, 60, 1.94, .46)
+legend("TOKYO    JAPAN", 38, 22.6, 34, 1.94, .38)
+c.save("rating.png")
+
+PX = 6
+c = Canvas(58, 75)
+legend("DISTANT", 15, 18.1, 18, 2.7, .48)
+legend("LOCAL", 43, 18.1, 14, 2.7, .48)
+legend("VHF", 29, 58, 10, 3, .53)
+c.save("terminal.png")
 print("written", sorted(os.listdir(OUT)))

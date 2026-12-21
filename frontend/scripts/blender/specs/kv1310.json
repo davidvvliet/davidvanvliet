@@ -8,6 +8,8 @@
     {"name": "face", "target": [-0.048, -0.164, 0.182], "look": [0.19, 1, -0.06], "radius": 0.162},
     {"name": "panel", "target": [0.153, -0.172, 0.222], "look": [0.34, 1, -0.14], "radius": 0.157},
     {"name": "handle", "target": [0, -0.08, 0.36], "look": [-0.45, 1, -0.55], "radius": 0.134},
+    {"name": "terminal and plate", "target": [0.114, 0.125, 0.151], "look": [-0.1, -1, -0.07], "radius": 0.08},
+    {"name": "roof and grip", "target": [0, -0.023, 0.304], "look": [0.1, 0.22, -1], "radius": 0.254},
     {"name": "rear", "target": [0, 0.15, 0.174], "look": [-0.45, -1, -0.18], "radius": 0.271},
     {"name": "terminal block", "target": [0.114, 0.122, 0.155], "look": [-0.23, -1, -0.09], "radius": 0.074},
     {"name": "rear grilles", "target": [0.002, 0.05, 0.282], "look": [-0.36, -0.85, -1], "radius": 0.218},
@@ -337,7 +339,7 @@
     "trim_detail": {
       "value": {"rail": 0.002, "dial_index": [380, 225, 231], "hub_radius_fraction": 0.55},
       "source": "kahaku_00063",
-      "quote": "Estimated from the front rectified to 451 by 345 mm. Thin silver strips bound both raised panels. A black index stays above the dial. The two red trim knobs and power have pale metallic centres, two sockets have dark bores, and the black handle has a full-length foot and inset silver cap. Small moulding profiles, knurling, depths and edge radii are illustrative."
+      "quote": "Estimated from the front rectified to 451 by 345 mm. Thin silver strips bound both raised panels. A black index stays above the dial. The two red trim knobs and power have pale metallic centres, two sockets have dark bores, and the black handle has an inset silver cap on two posts. Small moulding profiles, knurling, depths and edge radii are illustrative."
     },
     "sleeve_finish": {
       "value": {"corner": 0.00155, "edge": 0.00065, "pitch": 0.004, "relief": 0.000042},
@@ -398,6 +400,9 @@
     },
     "chassis_kv7010": {
       "value": {
+        "tray_depth": 0.255,
+        "tray_half_width": 0.171,
+        "tray_floor": 0.037,
         "sd_board": [
           0.13,
           0.2
@@ -418,7 +423,7 @@
         ]
       },
       "source": "sams_1085_2",
-      "quote": "estimated: the parts' places follow the Sams views (fact chassis_kv7010), their sizes fit the KV-1310's space behind the tube; the Sams top view is a sketch, not to scale. sd_board [along y, height], pt [x, y, z], rectifier [diameter, glass length], hot [x, y, z]"
+      "quote": "estimated: the parts' places follow the Sams views (fact chassis_kv7010), the tray edge reference stays 255 mm from the front of the wood as previously estimated, independent of the sleeve. The rear tray is stepped up to 37 mm and narrowed to 342 mm between the louvres of the revised rear enclosure. Brackets and relocated boards are illustrative. Their sizes fit the KV-1310's space behind the tube; the Sams top view is a sketch, not to scale. sd_board [along y, height], pt [x, y, z], rectifier [diameter, glass length], hot [x, y, z]"
     }
   },
   "materials": {
@@ -740,10 +745,10 @@
     "handle": {
       "value": {
         "length": 212,
-        "from_front": 0.35
+        "from_front": 0.6
       },
-      "source": "kahaku_00063",
-      "quote": "handle spans 0.47 of the front's width; its posts stand about a third of the way back on the top"
+      "source": "mercari_kv1310_rear",
+      "quote": "Photo 12. Handle length is about 410/870 of the 450.85 mm width (also kahaku_00063). Across the top its axis lies at x351 in x138–496, about 60% back. Width about 23 mm. Strip thickness, corner radii and collars estimated from photos 11 and 16."
     },
     "speaker_holes": {
       "value": {
@@ -752,6 +757,11 @@
       },
       "source": "kahaku_00063",
       "quote": "about 36 hole columns across 64 mm of the speaker panel (square grid); hole size by eye"
+    },
+    "rear_markings": {
+      "value": "rating.png and terminal.png",
+      "source": "yahoo_kv1310_rear",
+      "quote": "Plate text and spacing from photo 8 and mercari_kv1310_rear 14. Individual serial omitted. The lettering beside the switch and terminals is faint. DISTANT, LOCAL and VHF are inferred. Letterforms drawn in refs/kv1310/markings-draw.py."
     },
     "back_layout": {
       "value": {

@@ -28,7 +28,12 @@
   },
   "kv1310": {
     "direction": [0.38, 0.27, 1], "scale": 0.805,
-    "views": [{ "label": "Tuner", "direction": [0.28, 0.1, 1], "target": [0.153, 0.16, 0.167], "radius": 0.146 }],
+    "views": [
+      { "label": "Tuner", "direction": [0.28, 0.1, 1], "target": [0.153, 0.16, 0.167], "radius": 0.146 },
+      { "label": "Cabinet", "direction": [1, 0.38, 0.28], "target": [0.09, 0.184, 0.017], "radius": 0.235 },
+      { "label": "Back", "direction": [0.52, 0.46, -1], "target": [0, 0.174, -0.046], "radius": 0.267 },
+      { "label": "Terminals", "direction": [0.13, 0.07, -1], "target": [0.114, 0.157, -0.12], "radius": 0.087 }
+    ],
     "interior": { "direction": [1, 0.58, 0.43], "target": [-0.01, 0.17, 0.01], "radius": 0.295 },
     "sections": [{ "label": "Tube", "direction": [-1, 0.225, 0.56], "target": [-0.046, 0.18, -0.008], "radius": 0.217 }]
   },

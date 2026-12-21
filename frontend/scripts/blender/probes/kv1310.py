@@ -351,23 +351,28 @@ def screen(F):
 
 
 def handle(F, spec):
-    """Black carry handle with a silver top strip; posts about a third of the way back."""
+    """Silver inset in a black grip with a collar around each post."""
     P = spec["from_photos"]["handle"]["value"]
     hh = spec["estimates"]["handle_height"]["value"]
     L = P["length"] / 1000
     top = F.feet + F.H
     y = F.y_front + P["from_front"] * (F.sleeve_back - F.y_front)
     with parts.assembly("handle"):
-        soften(parts.box("handle_base", (L, .019, .003), location=(0, y, top + .0015),
-                         material="knob_black"), .00085)
-        soften(parts.box("handle_bar", (L, .020, .012), location=(0, y, top + hh - .0067),
-                         material="knob_black"), .0014)
-        soften(parts.box("handle_strip", (L - .005, .015, .001), location=(0, y, top + hh - .0005),
-                         material="trim_silver"), .00036)
-        for s in (-1, 1):
-            x = s * (L/2 - .015)
-            parts.cylinder(f"handle_post_{'l' if s < 0 else 'r'}", .0067, hh - .0157,
-                           location=(x, y, top + .003), material="knob_black", segments=24)
+        # The top views show wood between the two feet. The dark band
+        # below the bar is its shadow, not a second full-width rail.
+        soften(parts.box("handle_bar", (L, .023, .012), location=(0, y, top + hh - .00665),
+                         material="knob_black"), .00115)
+        soften(parts.box("handle_strip", (L - .003, .020, .00095), location=(0, y, top + hh - .000475),
+                         material="trim_silver"), .00032)
+        for s, side in ((-1, "l"), (1, "r")):
+            pos = (s * (L/2 - .012), y, top)
+            parts.lathe("handle_collar_" + side,
+                        [(.0105, 0), (.0105, .001), (.009, .002), (.006, .002)],
+                        location=pos, material="trim_silver", segments=24)
+            parts.lathe("handle_post_" + side,
+                        [(.0065, .0015), (.0065, .004), (.0057, .005), (.0057, hh-.015),
+                         (.0085, hh-.013), (.0085, hh-.012)],
+                        location=pos, material="knob_black", segments=24)
 
 
 def vented_return(name, width, y, z, start, stop, counts, pitch, upper=True):
@@ -1038,22 +1043,28 @@ def chassis(spec, F):
     L = F.L
     W, t, z0, H = F.W, F.wall, F.feet, F.H
     yf = F.y_front + F.recess + 0.004       # behind the front panel
-    yb = F.sleeve_back - 0.035              # in front of the back panel
+    # The tray extends into the rear shell beyond the wood sleeve.
+    yb = F.y_front + spec["estimates"]["chassis_kv7010"]["value"]["tray_depth"]
     sx, sz, sw, sh = F.box(L["screen_opening"])
-    x_col = F.x((L["column"][0] + L["column"][2]) / 2)
-    with parts.assembly("chassis", internal=True):
-        # A steel tray on the cabinet floor carries everything.
-        parts.box("chassis_tray", (W - 2 * t - 0.004, yb - yf - 0.01, 0.0015),
-                  location=(0, (yf + yb) / 2, z0 + t + 0.00075), material="dark_metal")
-    # Estimated folded brackets from the base tray to the upright boards and
-    # the shelf over the power transformer. The rear two cards share their rails.
     C = spec["estimates"]["chassis_kv7010"]["value"]
-    floor = z0 + t + .0015
+    # The high and low vent banks narrow the usable space. Step the tray
+    # above the lower bank and inset the boards inside the sloped walls.
+    half, floor = C["tray_half_width"], C["tray_floor"]
+    x_col, sd_x = half-.061, -half+.008
+    fold = F.sleeve_back - .014
+    bottom = z0 + t
+    with parts.assembly("chassis", internal=True):
+        parts.box("chassis_front", (W-2*t-.004, fold-yf-.005, .0015),
+                  (0, (yf+.005+fold)/2, bottom+.00075), material="dark_metal")
+        parts.box("chassis_fold", (2*half, .0015, floor-bottom),
+                  (0, fold, (floor+bottom)/2), material="dark_metal")
+        parts.box("chassis_tray", (2*half, yb-fold-.005, .0015),
+                  (0, (fold+yb-.005)/2, floor-.00075), material="dark_metal")
     with parts.assembly("chassis", internal=True):
         bw = C["sd_board"][0]
         for label, x, y, width, end in (
-            ("sd", -W/2 + t + .012, yb-bw/2-.005, bw, z0+t+.010),
-            ("cv", x_col-.045, yf+.13, .16, z0+t+.025)
+            ("sd", sd_x, yb-bw/2-.005, bw, floor+.008),
+            ("cv", x_col-.008, yf+.114, .16, floor+.012)
         ):
             parts.box(label+"_shoe", (.007, width, end-floor), (x,y,(end+floor)/2), material="dark_metal")
         for side in (-1,1):
@@ -1069,20 +1080,20 @@ def chassis(spec, F):
     with parts.assembly("board_sd", internal=True):
         # Upright on the left, beside the tube's cone, parts facing the tube (Sams side view).
         bw, bh = C["sd_board"]
-        board("board_sd", -W / 2 + t + 0.012, yb - bw / 2 - 0.005, z0 + t + 0.01 + bh / 2, bw, bh, "zy", 1, 60)
+        board("board_sd", sd_x, yb - bw / 2 - 0.005, floor + 0.008 + bh / 2, bw, bh, "zy", 1, 60)
     with parts.assembly("power_transformer", internal=True):
         # PT under the HV section at the back (Sams top and bottom views).
         px_, py_, pz_ = C["pt"]
-        x, y, z = sx + 0.107, yb - 0.045, z0 + t + 0.0015
+        x, y, z = sx + 0.107, yb - 0.045, floor
         parts.box("pt_core", (px_, py_, pz_), location=(x, y, z + pz_ / 2), material="dark_metal")
         parts.box("pt_winding", (px_ * 0.5, py_ + 0.008, pz_ * 0.7), location=(x, y, z + pz_ * 0.45), material="yoke_copper")
         parts.box("pt_clamp", (px_ + 0.006, py_ * 0.3, 0.003), location=(x, y, z + pz_ + 0.0015), material="gun_metal")
     with parts.assembly("board_cv", internal=True):
-        board("board_cv", x_col - 0.045, yf + 0.13, z0 + t + 0.11, 0.16, 0.17, "zy", 2, 45)
+        board("board_cv", x_col - .008, yf + .114, floor + .097, 0.16, 0.17, "zy", 2, 45)
     with parts.assembly("board_power", internal=True):
-        board("board_power", x_col, yb - 0.04, z0 + t + 0.07, 0.10, 0.11, "xz", 3, 25)
+        board("board_power", x_col, yb - 0.04, floor + 0.065, 0.10, 0.11, "xz", 3, 25)
     with parts.assembly("board_rv", internal=True):
-        board("board_rv", x_col, yb - 0.04, z0 + t + 0.20, 0.10, 0.09, "xz", 4, 18)
+        board("board_rv", x_col, yb - 0.04, floor + 0.189, 0.10, 0.09, "xz", 4, 18)
     with parts.assembly("board_n", internal=True):
         # The tube socket board on the neck's end.
         T = spec["estimates"]["tube"]["value"]
@@ -1190,6 +1201,37 @@ def label(name, layers, F, box, y, metallic=0.17):
     mat = materials.image(name, img, metallic=metallic, roughness=roughness, cutout=cutout)
     cx, cz, w, h = F.box(box)
     return quad(name, cx - w / 2, cz - h / 2, w, h, y, mat)
+
+
+def rear_markings():
+    """Map the two plates directly, with lettering facing +Y (image right is -X)."""
+    stock = SPEC[0]["materials"]
+    layout = SPEC[0]["from_photos"]["back_layout"]["value"]
+    for obj, key, colour, file in (
+        ("nameplate", "nameplate", "nameplate_brass", "rating"),
+        ("aerial_panel", "aerial", "back_knob", "terminal"),
+    ):
+        cx, cz, w, h = layout[key]
+        mask = textures._load_gray(os.path.join(LABELS, file + ".png"))
+        entry = stock[colour]
+        base = np.array(materials.colour(entry), dtype=np.float32)
+        normal = None
+        if file == "terminal":
+            # Moulded lettering on the antenna panel, estimated 0.24 mm proud.
+            normal = tiling.relief("kv1310", "terminal_relief", mask*.00024, w, h)
+            ink = base * 1.45
+        else:
+            ink = np.array(materials.colour(stock["letter_silver"]))
+        image = textures._save(file, base + (ink-base)*mask[..., None], TEX, "sRGB")
+        mat = materials.image(file, image, normal, metallic=entry["metallic"], roughness=entry["roughness"])
+        part = parts.collection().objects[obj]
+        mesh = part.data
+        mesh.materials[0] = mat
+        uv = mesh.uv_layers.new(name="UVMap")
+        for poly in mesh.polygons:
+            for i in poly.loop_indices:
+                v = part.matrix_world @ mesh.vertices[mesh.loops[i].vertex_index].co
+                uv.data[i].uv = (.5-(v.x-cx)/w, .5+(v.z-cz)/h) if poly.normal.y > .99 else (.002, .002)
 
 
 def labels(F):
@@ -1323,6 +1365,7 @@ def build(spec):
     picture_tube(spec, F)
     chassis(spec, F)
     labels(F)
+    rear_markings()
     dial_joint(F)
     speaker_holes(spec, F)
     beam_animation(spec, F)

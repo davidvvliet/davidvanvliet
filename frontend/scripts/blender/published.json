@@ -299,7 +299,7 @@
   }
  },
  "kv1310": {
-  "approved": "2026-12-20 01:12",
+  "approved": "2026-12-20 21:24",
   "inputs": {
    "blender.json": "7bbc071b6e396ec4",
    "build.py": "0a12b6dc0f17d4e0",
@@ -319,7 +319,7 @@
    "lib/sources.py": "425a2fcd692532e6",
    "lib/textures.py": "7daa18205cf41859",
    "lib/tiling.py": "b0228efca9931442",
-   "probes/kv1310.py": "9ac9e81439003ae4",
+   "probes/kv1310.py": "3a3df6b1ed4b165d",
    "refs/kv1310/labels/badge_blue.png": "ba6c559603d02c30",
    "refs/kv1310/labels/badge_green.png": "041e22cdcb39049c",
    "refs/kv1310/labels/badge_red.png": "96ce4e949fafdf82",
@@ -328,8 +328,10 @@
    "refs/kv1310/labels/dial_numbers.png": "f29c5860a75105ab",
    "refs/kv1310/labels/front_text.png": "8a418ed4a271948a",
    "refs/kv1310/labels/pull_on.png": "09997e80f2fb7909",
+   "refs/kv1310/labels/rating.png": "d85dffec3d70bb31",
    "refs/kv1310/labels/sony_plate.png": "35f284a8d0c391b2",
-   "specs/kv1310.json": "ecaee21919cac539"
+   "refs/kv1310/labels/terminal.png": "0ab9319abbd3d04f",
+   "specs/kv1310.json": "0d9419fec29cde17"
   }
  },
  "mpu6050": {
