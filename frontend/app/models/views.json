@@ -92,7 +92,8 @@
     "direction": [1, -0.16, 0.21], "target": [0, 36.15, 0], "radius": 35.4, "rim": true,
     "views": [
       { "label": "Engine bay", "direction": [-0.27, -1, 0.21], "target": [0, 1, 0], "radius": 5.32 },
-      { "label": "Grid fins", "direction": [0.88, 0.84, 1], "target": [0, 66.7, 0], "radius": 9.1 },
+      { "label": "Aft skirt", "direction": [-1, -0.26, 0.32], "target": [-3.63, 3.45, 0], "radius": 3.52 },
+      { "label": "Grid fins", "direction": [0.8, 1, 0.67], "target": [6.5, 65.4, 0], "radius": 3.25 },
       { "label": "Hot stage", "direction": [-0.87, 0.62, 0.45], "target": [0, 70, 0], "radius": 5.55 },
       { "label": "Full stack", "direction": [-1, -0.1, 0.39], "target": [0, 62.2, 0], "radius": 60.8 }
     ]
