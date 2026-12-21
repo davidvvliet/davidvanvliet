@@ -218,7 +218,11 @@ COMPRESS = ["meshopt",
 def grid_command(probe):
     # The booster card is only a few dozen pixels across. Its 33 sets of
     # engine plumbing can shed much more geometry at that scale.
-    ratio, error, size = ("0.16", "0.011", "384") if probe == "superheavy" else ("0.25", "0.002", "512")
+    # At card scale the rover's bolt heads and lens rings are subpixel.
+    ratio, error, size = {
+        "superheavy": ("0.16", "0.011", "384"),
+        "perseverance": ("0.14", "0.009", "368"),
+    }.get(probe, ("0.25", "0.002", "512"))
     return ["optimize", "--compress", "meshopt", "--simplify-ratio", ratio, "--simplify-error", error,
             "--texture-size", size, "--texture-compress", "webp", "--instance", "false"]
 

@@ -4,6 +4,27 @@
   "note": "Frame: the NASA reference model's. z up, ground (wheel bottoms) at z = 0, forward -y (arm end; the RTG is at +y), left (port) +x. NAIF rover frame (naif_fk) M2020_ROVER is +X forward, +Y right, +Z down, origin between the middle wheels on their axle: ours x = -Y, y = -X, z = -Z + 0.263 m, with the middle axle at y = 0.09 here.",
   "sources": [
     {
+      "id": "pia23461",
+      "title": "Rover Rotisserie",
+      "url": "https://science.nasa.gov/photojournal/rover-rotisserie/",
+      "read": "2026-12-20",
+      "licence": "NASA/JPL-Caltech, photo reference only"
+    },
+    {
+      "id": "pia23269",
+      "title": "Mars 2020 Gets Its Wheels",
+      "url": "https://science.nasa.gov/photojournal/mars-2020-gets-its-wheels/",
+      "read": "2026-12-20",
+      "licence": "NASA/JPL-Caltech, photo reference only"
+    },
+    {
+      "id": "pia24421",
+      "title": "Navcam View of Perseverance’s Rover Deck",
+      "url": "https://science.nasa.gov/photojournal/navcam-view-of-perseverances-rover-deck/",
+      "read": "2026-12-20",
+      "licence": "NASA/JPL-Caltech, photo reference only"
+    },
+    {
       "id": "nasa_components",
       "title": "NASA Science: Perseverance rover components",
       "url": "https://science.nasa.gov/mission/mars-2020-perseverance/rover-components/",
@@ -1451,6 +1472,9 @@
     }
   },
   "closeups": [
+    { "name": "front hazard cameras", "look": [0, 1, 0.35], "target": [-0.054, -1.115, 0.738], "radius": 0.28 },
+    { "name": "sample carousel", "look": [0, 0.15, -1], "target": [-0.032, -0.809, 1.4], "radius": 0.35 },
+    { "name": "rear hazard cameras", "look": [0, -1, 0.5], "target": [0, 1.246, 0.793], "radius": 0.71 },
     {
       "name": "left suspension",
       "target": [
@@ -1730,6 +1754,24 @@
       "on": "body"
     }
   },
+  "hardware": {
+    "source": [
+      "maki2020, table 2 and pp. 19–21, figs. 13–15. Interleaved A and B pairs in front, single pair behind. Angles in degrees below horizontal and out from centre. Heights and baselines in metres.",
+      "pia23269, suspension, electronics bay fittings and wiring",
+      "pia23461, external lines on the radiator panels",
+      "pia24421, sample carousel cover and harnesses"
+    ],
+    "note": "The lens profiles, shift between redundant pairs, visor sizes, panel profiles, fastener patterns, plumbing routes and colours are visual estimates.",
+    "value": {
+      "front_baseline": 0.248,
+      "front_down": 28,
+      "toe_out": 10,
+      "front_height": 0.73,
+      "rear_baseline": 0.934,
+      "rear_down": 45,
+      "palette": ["#b6b5af", "#494748", "#bc8445", "#eeeae2", "#211e1d"]
+    }
+  },
   "mast_finishes": {
     "source": [
       "nasa_3d_perseverance, mast_head_parts measurements define the optical surfaces. Machined finishes, colour and coating falloff are artistic estimates, independent of the projected housing texture.",
@@ -1750,7 +1792,7 @@
       "Icosphere"
     ],
     "normal_size": 2048,
-    "jpeg_quality": 92,
+    "jpeg_quality": 90,
     "passes": [
       {
         "extrusion_m": 0.015,

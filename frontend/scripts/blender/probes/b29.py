@@ -225,7 +225,13 @@ def body(stations, skin, art, panes):
             door.grid([d - .024, d + .024], edge, lambda u, a: point(u, a, -.06, side),
                       "alloy", flip=side > 0)
         with parts.assembly("bay_" + tag):
-            door.finish("bay_" + tag, (3.9, side * 1.13, 1.88))
+            # Meshopt recentres the mesh during quantization. Retain a
+            # separate transform at the edge, independent of the leaf bounds.
+            edge_pivot = (3.9, side * 1.13, 1.88)
+            hinge = parts.joint("bay_" + tag, edge_pivot)
+            leaf = door.finish("leaf_" + tag, edge_pivot)
+            leaf.parent = hinge
+            leaf.matrix_parent_inverse = hinge.matrix_world.inverted()
         # Outline of aft, closed panels.
         line("rear_joints_" + tag,
              [[point(d, a, .001, side) for a in edge] for d in (11, 15.2)] +

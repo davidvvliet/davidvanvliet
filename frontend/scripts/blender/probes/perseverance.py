@@ -67,9 +67,8 @@ def camera_finishes(cfg):
     return result
 
 
-def mast_optics(hp, cfg, at, look, side, el):
+def mast_optics(hp, finish, at, look, side, el):
     """The five apertures in the raised head's frame, moving together in elevation."""
-    finish = camera_finishes(cfg)
 
     def turn(name, station, s, u, profile, material, closed=True, segments=40):
         o = parts.lathe(name, profile, location=at(station, s, u), direction=tuple(look),
@@ -160,7 +159,180 @@ def mast_optics(hp, cfg, at, look, side, el):
             uv.data[loop.index].uv = (.5 + y / width, .5 + z / .08)
 
 
+# Separate UVs for details on top of the projected colour and normal maps. All
+# fittings on a given rigid part share a draw, including the differently plated
+# surfaces. Keep the six optical faces separate for their clear-coat finish.
+SILVER, DARK, BRASS, CERAMIC, RUBBER = range(5)
+
+
+def fittings_finish(palette):
+    y, x = np.mgrid[0:1:32j, 0:1:128j]
+    gain = .96 + .024 * np.sin(79 * y) + .016 * np.sin(38*x + 19*y)
+    strips = np.concatenate([gain[..., None] * tiling.srgb(c) for c in palette])
+    img = tiling.image("perseverance", "fittings", strips.astype(np.float32), "sRGB")
+    return materials.image("fittings", img, metallic=.48, roughness=.41)
+
+
+class Fittings:
+    def __init__(self, finish):
+        self.bm = bmesh.new()
+        self.uv = self.bm.loops.layers.uv.new("strip")
+        self.finish = finish
+        self.start = 0
+
+    def shade(self, strip, smooth=False):
+        bm = self.bm
+        bm.faces.ensure_lookup_table()
+        for i in range(self.start, len(bm.faces)):
+            face = bm.faces[i]
+            face.smooth = smooth and len(face.verts) <= 4
+            for loop in face.loops:
+                x, y, z = loop.vert.co
+                loop[self.uv].uv = (x + .7*y + .33*z, (strip + .5 + .28*math.sin(80*(z-y))) / 5)
+        self.start = len(bm.faces)
+
+    def box(self, strip, size, xyz, axes=None):
+        pose = _frame_from(xyz, *axes) if axes else Matrix.Translation(xyz)
+        parts._box(self.bm, size, pose)
+        self.shade(strip)
+
+    def disc(self, strip, xyz, axis, r, depth, n=16):
+        parts._cyl(self.bm, r, depth, n, parts.frame(xyz, axis))
+        self.shade(strip)
+
+    def pipe(self, strip, pts, r, bend=.035):
+        path = parts._round_corners([Vector(p) for p in pts], bend, 3)
+        parts._tube(self.bm, path, r, 7)
+        self.shade(strip, True)
+
+    def seal(self, name, parent=None):
+        parts._object(name, self.bm, self.finish, Matrix(), parent)
+
+
+def hazard_cameras(h, finish, glass):
+    """Place the entrance pupils first. Toe-out must not change the stereo baseline."""
+    kit = Fittings(finish)
+    c = -.054
+    for sign, side in parts.sides():
+        down = math.radians(h["front_down"])
+        toe = sign * math.radians(h["toe_out"])
+        axis = Vector((math.sin(toe)*math.cos(down), -math.cos(toe)*math.cos(down), -math.sin(down)))
+        for pair, shift in (("a", -.04), ("b", .04), ("rear", 0)):
+            rear = pair == "rear"
+            if rear:
+                pitch = math.radians(h["rear_down"])
+                axis = Vector((0, math.cos(pitch), -math.sin(pitch)))
+                eye = Vector((sign * h["rear_baseline"]/2, 1.246, .793))
+            else:
+                eye = Vector((c + sign * h["front_baseline"]/2 + shift, -1.127, h["front_height"]))
+            kit.disc(SILVER, eye - .094*axis, axis, .036, .067, 20)
+            kit.disc(DARK, eye - .048*axis, axis, .037, .029, 20)
+            kit.disc(SILVER, eye - .023*axis, axis, .031, .006, 20)
+            kit.disc(RUBBER, eye - .018*axis, axis, .029, .016, 20)
+            kit.disc(BRASS, eye - .006*axis, axis, .026, .005, 20)
+            kit.disc(DARK, eye - .002*axis, axis, .023, .002, 20)
+            lens = parts.lathe(f"hazcam_{pair}_{side}_glass",
+                               [(.019, -.002), (.018, .002), (.011, .006), (0, .008)],
+                               location=eye, direction=axis, segments=20, material=glass)
+            uv = lens.data.uv_layers.new(name="radial")
+            for loop in lens.data.loops:
+                x, y, _ = lens.data.vertices[loop.vertex_index].co
+                uv.data[loop.index].uv = (.5+x/.038, .5+y/.038)
+        # Visors over the two forward pairs only, plus their folded edges.
+        x = c + sign * h["front_baseline"]/2
+        kit.box(DARK, (.168, .11, .008), (x, -1.113, .821))
+        kit.box(SILVER, (.168, .008, .011), (x, -1.166, .819))
+        for edge in (-.079, .079):
+            kit.box(DARK, (.006, .092, .035), (x+edge, -1.107, .802))
+            kit.disc(SILVER, (x+edge, -1.066, .693), (0, -1, 0), .007, .007, 6)
+    kit.seal("hazcam_visor_and_mounts")
+
+
+def chassis_fittings(finish):
+    kit = Fittings(finish)
+    for sign, side in parts.sides():
+        def pt(x, y, z):
+            return (sign*x, y, z)
+        # Flanged side covers with clipped cable looms, backing rails and
+        # recessed panel. Cover lengths differ around the shoulder and base.
+        a, b = -.884, -.328 if sign == 1 else -.599
+        length, mid = b-a, (a+b)/2
+        kit.box(DARK, (.009, length, .486), pt(.777, mid, .935))
+        kit.box(CERAMIC, (.012, length-.014, .467), pt(.787, mid, .935))
+        for z in (.719, 1.15):
+            kit.box(SILVER, (.01, length-.025, .024), pt(.796, mid, z))
+            for y in np.linspace(a+.026, b-.026, 6):
+                kit.disc(DARK, pt(.8, y, z), (sign, 0, 0), .006, .005, 6)
+        for y in (a+.022, b-.022):
+            kit.box(SILVER, (.01, .016, .412), pt(.796, y, .934))
+            for z in (.804, .94, 1.06):
+                kit.disc(DARK, pt(.8, y, z), (sign, 0, 0), .006, .005, 6)
+        for z, strip in ((1.088, RUBBER), (1.064, BRASS)):
+            kit.pipe(strip, [pt(.75, a+.052, z-.053), pt(.818, a+.052, z-.053),
+                             pt(.818, a+.09, z), pt(.818, b-.048, z), pt(.75, b-.048, z)], .01)
+        for y in np.linspace(a+.11, b-.085, 3):
+            kit.box(SILVER, (.045, .014, .052), pt(.81, y, 1.076))
+        for i, strip in enumerate((BRASS, RUBBER)):
+            z = 1.066 + i*.024
+            kit.pipe(strip, [pt(.56, -.19, z), pt(.603, -.19, z), pt(.603, .62, z),
+                             pt(.645, .737, z+.06), pt(.645, .848, 1.235), pt(.585, .848, 1.235)], .011)
+        for y in (-.12, .095, .32, .54):
+            kit.box(SILVER, (.048, .019, .065), pt(.593, y, 1.077))
+        for z in (.708, 1.024):
+            kit.box(SILVER, (.018, .94, .026), pt(.579, .334, z))
+            for y in np.linspace(-.1, .78, 8):
+                kit.disc(DARK, pt(.587, y, z), (sign, 0, 0), .006, .005, 6)
+        for y in (.163, .485):
+            kit.box(SILVER, (.018, .013, .32), pt(.58, y, .866))
+    # Stowed sample carousel cover, with concentric steps and two service lines.
+    up = (0, 0, 1)
+    for z, r, d, colour in ((1.395, .21, .01, SILVER), (1.405, .185, .01, DARK),
+                             (1.415, .173, .008, CERAMIC)):
+        kit.disc(colour, (-.032, -.809, z), up, r, d, 32)
+    for i in range(16):
+        t = math.tau*i/16
+        kit.disc(DARK, (-.032+.198*math.cos(t), -.809+.198*math.sin(t), 1.404), up, .006, .005, 6)
+    for i, colour in enumerate((BRASS, DARK)):
+        x = -.037+.017*i
+        kit.pipe(colour, [(x, -.843, 1.422), (x, -.843, 1.437), (x+.071, -.843, 1.437),
+                          (x+.09, -.706, 1.437), (x+.09, -.654, 1.409),
+                          (x+.09, -.596, 1.409), (x+.09, -.596, 1.39)], .007)
+    kit.seal("side_panels_and_deck")
+
+
+def cover(finish, name, centre, axis, r, parent):
+    """Inset face and six captive bolts, in the local frame of each moving hub."""
+    kit = Fittings(finish)
+    m = parts.frame(centre, axis)
+    def at(x, y, z):
+        return m @ Vector((r*x, r*y, r*z))
+    kit.disc(DARK, at(0, 0, -.06), axis, r, r*.10, 20)
+    kit.disc(SILVER, at(0, 0, .03), axis, r*.94, r*.09, 20)
+    kit.disc(RUBBER, at(0, 0, .11), axis, r*.67, r*.04, 20)
+    kit.disc(BRASS, at(0, 0, .14), axis, r*.28, r*.05, 12)
+    for i in range(6):
+        a = i*math.pi/3
+        kit.disc(DARK, at(.8*math.cos(a), .8*math.sin(a), .11), axis, r*.081, r*.075, 6)
+    kit.seal(name, parent)
+
+
+def heat_exchanger(finish, centre, axis, normal, sign, side):
+    kit = Fittings(finish)
+    def at(t, h):
+        return centre + Vector((sign*.391, 0, 0)) + axis*t + normal*h
+    for h in (-.185, .02, .185):
+        kit.pipe(BRASS, [at(-.24, h) - Vector((sign*.02, 0, 0)), at(-.24, h),
+                         at(.316, h), at(.316, h-.071), at(-.24, h-.071),
+                         at(-.24, h-.071) - Vector((sign*.02, 0, 0))], .009, .026)
+        for t in (-.12, .167):
+            kit.box(SILVER, (.02, .108, .026), at(t, h-.036), (axis, normal))
+    kit.seal("exchanger_lines_" + side)
+
+
 def build(spec):
+    hardware = spec["hardware"]["value"]
+    finish = fittings_finish(hardware["palette"])
+    optics = camera_finishes(spec["mast_finishes"]["value"])
     ref = spec["from_reference_model"]
     d = {k: v["value"] for k, v in spec["dimensions"].items()}
 
@@ -193,6 +365,9 @@ def build(spec):
             parts.box(f"hazcam_rear_{side}", (0.09, 0.21, 0.13), location=(sign * 0.49, 1.095, 0.83),
                       material="black")
 
+        hazard_cameras(hardware, finish, optics["glass"])
+        chassis_fittings(finish)
+
     # --- Mobility: rocker-bogie suspension, steering, six wheels ------------------------------
     wc = ref["wheel_centres"]["value"]
     axle_z = wc["axle_z"]
@@ -218,6 +393,7 @@ def build(spec):
             rocker = parts.joint(f"rocker_{side}_j", rp, axis=(1, 0, 0))
             parts.cylinder(f"rocker_hub_{side}", 0.08, 0.14, location=(x(0.73), -0.214, 0.894),
                            direction=(sign, 0, 0), material=BLACK, parent=rocker)
+            cover(finish, "rocker_cap_" + side, (x(.87), -.214, .894), (sign, 0, 0), .08, rocker)
             # Front arm to the front steering actuator; rear arm to the bogie pivot.
             parts.tube(f"rocker_{side}", [(x(1.035), -1.0, 0.73), (x(0.93), -0.66, 0.80), rp, bp],
                        0.04, bend_radius=0.1, material=BLACK, parent=rocker)
@@ -229,6 +405,7 @@ def build(spec):
             parts.cylinder(f"bogie_axle_{side}", 0.06, 0.24, location=(x(0.75), 0.54, 0.664),
                            direction=(sign, 0, 0), material=BLACK)
             bogie = parts.joint(f"bogie_{side}_j", bp, axis=(1, 0, 0), parent=rocker)
+            cover(finish, "bogie_cap_" + side, (x(.99), .54, .664), (sign, 0, 0), .061, bogie)
             parts.tube(f"bogie_{side}", [(x(1.05), wc["middle_y"], axle_z), (x(0.98), 0.107, 0.343),
                        (x(0.92), 0.2, 0.47), bp, (x(0.987), 0.836, 0.698), (x(1.055), 1.12, 0.73)],
                        0.032, bend_radius=0.08, material=BLACK, parent=bogie)
@@ -244,6 +421,7 @@ def build(spec):
                                    material=BLACK, parent=steer)
                     parts.tube(f"leg_{side}_{pos}", [(x(wx), y, 0.63), (x(0.83), y, 0.60), (x(0.83), y, axle_z),
                                (x(0.97), y, axle_z)], 0.035, bend_radius=0.06, material=BLACK, parent=steer)
+                    cover(finish, f"steering_cap_{side}_{pos}", (x(wx), y, .86), (0, 0, 1), .081, steer)
                     carrier = steer
                 parts.wheel(f"wheel_{side}_{pos}", wheel_d - 2 * cleat, wheel_w, location=(x(wx), y, axle_z),
                             axle=(sign, 0, 0), rim=0.02, cleats=48, cleat_height=cleat, cleat_width=0.006,
@@ -263,6 +441,8 @@ def build(spec):
                   location=tuple(centre - axis * d["rtg_length"] / 2), direction=tuple(axis), material="dark_metal")
         for sign, side in parts.sides():
             oriented_box(f"rtg_panel_{side}", (0.75, 0.52, 0.09), (sign * 0.336, 1.276, 1.209), axis, normal, BODY)
+
+            heat_exchanger(finish, centre, axis, normal, sign, side)
 
     # --- Telecom: high-gain antenna on its gimbal, UHF can, X-band low-gain -----------------
     hga = ref["hga"]["value"]
@@ -322,7 +502,7 @@ def build(spec):
             hd = hp["mastcam_z_hood"]
             span_box(f"mastcam_z_{tag}_barrel", {**hd, "l": [hd["l"][0], hd["lens_station"]]},
                      mirrored(hd), BODY)
-        mast_optics(hp, spec["mast_finishes"]["value"], at, look, side, el)
+        mast_optics(hp, optics, at, look, side, el)
         parts.cylinder("mast_neck", 0.05, 0.09, location=(mx, my, ez), material=BODY, parent=el)
 
     # --- Robotic arm, stowed across the front (arm_stowed) ----------------------------------
