@@ -206,11 +206,15 @@ function umbilicals(group: THREE.Group, box: THREE.BoxGeometry, finish: THREE.Ma
     const arm = parts.mesh(box, finish);
     arm.position.set(...position);
     group.add(arm);
-    moves.push(t => { arm.rotation[axis] = angle * THREE.MathUtils.smoothstep(t, when, when + .78); });
+    moves.push(t => {
+      // Withdraw the quick disconnect first so the inside corner clears the stage.
+      if (axis === 'y') arm.position.z = position[2] - .24 * THREE.MathUtils.smoothstep(t, when - .12, when);
+      arm.rotation[axis] = angle * THREE.MathUtils.smoothstep(t, when, when + .78);
+    });
   }
   // Deck level, interface elevation on the model, radius, swing and estimated release beat.
   for (const [level, height, radius, angle, release] of [
-    [140, 46.4, 4.2, -1.43, -.08], [180, 63.3, 4.2, 1.43, -.4], [240, 75, 2.54, -1.43, -.66],
+    [140, 46.4, 4.205, -1.43, -.08], [180, 63.3, 4.205, 1.43, -.4], [240, 75, 2.54, -1.43, -.66],
   ]) {
     const arm = new Parts(), y = deck + level * ft, rise = height - y, span = -front - radius - .56;
     arm.box(0, 0, span / 2, 2.8, .6, span, slate);
@@ -222,12 +226,12 @@ function umbilicals(group: THREE.Group, box: THREE.BoxGeometry, finish: THREE.Ma
       arm.rod([s * .47, rise, 0], [s * .47, 0, 0], .44, steel);
     }
     arm.box(0, rise, span, 2.5, 1.45, 1.12, slate);
-    arm.box(0, rise, span + .42, 1.63, 1.16, .33, ochre);
+    arm.box(0, rise, span + .395, 1.63, 1.16, .33, ochre);
     pivot(arm, [0, y, front], 'y', angle, release);
   }
-  // Vehicle stabilizer drops, Orion service module umbilical folds up.
+  // Vehicle stabilizer drops, Orion service module umbilical tilts back toward the tower.
   for (const [level, height, radius, angle, release] of [
-    [200, 61, 4.2, 1.19, 0], [280, 81.5, 2.7, -1.25, -.81],
+    [200, 61, 4.22, 1.19, 0], [280, 81.5, 2.7, .78, -.81],
   ]) {
     const arm = new Parts(), y = deck + level * ft, tip = -front - radius - .48;
     for (const s of signs) {
