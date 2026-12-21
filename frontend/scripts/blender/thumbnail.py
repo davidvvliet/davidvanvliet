@@ -41,6 +41,7 @@ if pivot:
 
 views = Path(__file__).resolve().parents[2] / "app/models/views.json"
 view = json.loads(views.read_text()).get(Path(out).stem, {})
+steel = Path(out).stem in ("starship", "superheavy")
 def blender_xyz(v):
     x, y, z = v
     return Vector((x, -z, y))
@@ -68,9 +69,50 @@ world.use_nodes = True
 world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.25, 0.25, 0.25, 1)  # ambient + studio fill
 world.node_tree.nodes["Background"].inputs["Strength"].default_value = 1.0
 
+if steel:
+    # Use the same studio cards as the live viewer. Project the nearest
+    # rectangle along each ray into a small, in-memory linear panorama.
+    import numpy as np
+    studio = json.loads(views.with_name("steel.json").read_text())
+    def linear(colour):
+        rgb = np.array(list(bytes.fromhex(colour[1:]))) / 255
+        return np.where(rgb <= .04045, rgb / 12.92, ((rgb + .055) / 1.055) ** 2.4)
+
+    w, h = 512, 256
+    lat, lon = np.mgrid[0:h, 0:w]
+    lat = math.pi * ((lat + .5) / h - .5)
+    lon = math.tau * (.5 - (lon + .5) / w)
+    rays = np.stack([np.cos(lat)*np.cos(lon), np.sin(lat), -np.cos(lat)*np.sin(lon)], axis=-1)
+    pixels = np.ones((h, w, 4), dtype=np.float32)
+    pixels[:, :, :3] = linear(studio["background"])
+    nearest = np.full((h, w), np.inf)
+    for card in studio["cards"]:
+        pos = np.array(card["position"])
+        normal = pos / np.linalg.norm(pos)
+        right = np.cross(normal, [0, 1, 0]) if abs(normal[1]) < 1 else np.array([1, 0, 0])
+        right = right / np.linalg.norm(right)
+        up = np.cross(right, normal)
+        distance = np.linalg.norm(pos) / np.maximum(rays @ normal, 1e-6)
+        width, height = card["size"]
+        hit = ((distance < nearest) & (np.abs(rays @ right)*distance < width/2)
+               & (np.abs(rays @ up)*distance < height/2))
+        pixels[hit, :3] = linear(card["color"]) * card["intensity"]
+        nearest[hit] = distance[hit]
+    texture = bpy.data.images.new("Studio", width=w, height=h, float_buffer=True)
+    texture.pixels.foreach_set(pixels.ravel())
+    nodes = world.node_tree.nodes
+    env = nodes.new("ShaderNodeTexEnvironment")
+    env.image = texture
+    # Keep the highlights inside the Standard colour transform used for thumbnails.
+    nodes["Background"].inputs["Strength"].default_value = .67
+    world.node_tree.links.new(env.outputs[0], nodes["Background"].inputs["Color"])
+    LIGHTS = [(blender_xyz(lamp["position"]), lamp["intensity"]) for lamp in studio["lights"]]
+
 for i, (pos, energy) in enumerate(LIGHTS):
     light = bpy.data.objects.new(f"Sun{i}", bpy.data.lights.new(f"Sun{i}", "SUN"))
     light.data.energy = energy
+    if steel:
+        light.data.color = linear(studio["lights"][i]["color"])
     light.rotation_euler = (-Vector(pos)).to_track_quat("-Z", "Y").to_euler()
     scene.collection.objects.link(light)
 

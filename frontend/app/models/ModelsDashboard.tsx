@@ -4,7 +4,8 @@ import { Component, ReactNode, Suspense, lazy, useEffect, useMemo, useRef, useSt
 import { Canvas, ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { OrbitControls, useGLTF } from "@react-three/drei";
-import { engineAt, engineFrame, installedPart, InstalledEngine } from "./InstalledEngine";
+import { installedPart, inspectionGap, interfaceHeight, isStage, packStage } from "./stack";
+import { engineAt, engineFrame, InstalledEngine } from "./InstalledEngine";
 import { compose, presentation } from "./presentation";
 import RingBeams from "./RingBeams";
 import StudioLights from "./StudioLights";
@@ -225,7 +226,21 @@ function Model({ probe, receiver, shot, released, selected, inspect, url, title,
   const gltf = useGLTF(url, "/draco/"); // compressed models (the /circuit boards) decode with the copy in public/draco
   // A copy per mount (geometry is shared): explode, fades and Suspense hiding change the
   // objects, and useGLTF's cached scene is reused by the next mount and the /models grid.
-  const scene = useMemo(() => gltf.scene.clone(true), [gltf.scene]);
+  // The dashboard needs the individual parts for labels and exploded views.
+  const stage = isStage(probe) && !explore;
+  const scene = useMemo(() => stage ? packStage(gltf.scene) : gltf.scene.clone(true), [stage, gltf.scene]);
+  const stack = isStage(probe) && shot === "Full stack";
+  const companion = useRef<THREE.Group>(null);
+  const invalidate = useThree(s => s.invalidate);
+  useEffect(() => () => {
+    if (stage) scene.traverse(o => {
+      if (o instanceof THREE.Mesh) {
+        o.geometry.dispose();
+        // useParts gives each mesh its own copy of the material.
+        o.material.dispose();
+      }
+    });
+  }, [scene, stage]);
   const { parts, units, boxes, inside: seen } = useParts(scene, probe);
   const readyRef = useRef(onReady);
   readyRef.current = onReady;
@@ -268,8 +283,8 @@ function Model({ probe, receiver, shot, released, selected, inspect, url, title,
   const opening = presentation(probe);
   const preset = inner ? opening.sections?.find(v => v.label === shot) ?? opening.interior
     : opening.views?.find(v => v.label === shot);
-  const separation = released ? opening.released : exploded ? opening.separated : undefined;
-  const engine = useMemo(() => selected ? engineAt(scene, selected) : null, [scene, selected]);
+  const separation = released ? opening.released : exploded && (!isStage(probe) || stack) ? opening.separated : undefined;
+  const engine = useMemo(() => selected ? engineAt(gltf.scene, selected) : null, [gltf.scene, selected]);
   const frame = compose(engine ? engineFrame(engine) : separation ?? preset ?? opening, sphere, camera.fov, aspect);
   const previousAspect = useRef<number | null>(null);
 
@@ -343,6 +358,9 @@ function Model({ probe, receiver, shot, released, selected, inspect, url, title,
     if (!ghost && controls && moved && (!focus || whole)) flight.current = { dir: frame.dir, home: true };
   }, [shot, ghost, inner, controls, selected, separation]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The two static stages use demand rendering. Keep drawing until the
+  // camera finishes its transition, including changes triggered by the UI.
+  useEffect(() => { if (stage) invalidate(); }, [stage, invalidate, controls, shot, exploded, selected, focus, hover, aspect]);
   // A focused part that isn't in this build (renamed or removed) clears the focus.
   // (Not while the inside is shown: the outside and inside files share one focus.)
   useEffect(() => { if (focus && focus !== WHOLE && !boxes.has(focus) && !ghost && !inner) setFocus(null); }, [focus, boxes, setFocus, ghost, inner]);
@@ -472,13 +490,21 @@ function Model({ probe, receiver, shot, released, selected, inspect, url, title,
   });
 
   useFrame((_, dt) => {
+    // The first frame after an idle spell includes the time spent at rest.
+    if (stage) dt = Math.min(dt, 1 / 12);
     const goal = exploded ? 1 : 0;
     if (reduced || Math.abs(goal - t.current) < 1e-4) { t.current = goal; } else t.current += (goal - t.current) * Math.min(1, dt * 5);
     const k = smooth(t.current);
+    // Open a display gap about the staging plane. Keep the
+    // selected vehicle fixed so its part coordinates never change.
+    if (companion.current) {
+      companion.current.position.y = (probe === "superheavy" ? 1 : -1) * (interfaceHeight + inspectionGap * k);
+      if (stage && t.current !== goal) invalidate();
+    }
     // While the model's animation plays, it places the parts.
     travel.current = THREE.MathUtils.damp(travel.current, released ? 1 : 0, 6, reduced ? 10 : dt);
     if (playStart === null) for (const u of units) {
-      u.node.position.copy(u.rest).addScaledVector(u.local, explore || explodable.includes(u.group) ? k : 0);
+      u.node.position.copy(u.rest).addScaledVector(u.local, !stack && (explore || explodable.includes(u.group)) ? k : 0);
       if (u.release) u.node.position.addScaledVector(u.release, smooth(travel.current));
     }
     if (ghost) { flight.current = null; return; }
@@ -505,6 +531,7 @@ function Model({ probe, receiver, shot, released, selected, inspect, url, title,
       controls.update();
       // Done once there and the part has stopped moving.
       if (t.current === goal && camera.position.distanceTo(goalPos) < dist * 0.002 && controls.target.distanceTo(goalTarget) < dist * 0.002) flight.current = null;
+      else if (stage) invalidate();
     }
     // The pivot stays a little ahead of the camera, so zooming keeps going instead of slowing to
     // a stop at it (zoom heads for the cursor and takes the pivot along).
@@ -564,7 +591,7 @@ function Model({ probe, receiver, shot, released, selected, inspect, url, title,
   const onMove = (e: ThreeEvent<PointerEvent>) => {
     if (engine) return;
     if (powerKnob(e.object)) { e.stopPropagation(); setHover(null); gl.domElement.style.cursor = "pointer"; return; }
-    if (inspect && installedPart(e.object)) { e.stopPropagation(); setHover(null); gl.domElement.style.cursor = "pointer"; return; }
+    if (inspect && installedPart(e.object, e.faceIndex)) { e.stopPropagation(); setHover(null); gl.domElement.style.cursor = "pointer"; return; }
     if (onPlayPart(e)) { e.stopPropagation(); setHover(null); gl.domElement.style.cursor = "pointer"; return; }
     // Seen through the faded outside, the inside file's parts behind it get the event.
     if (ghost) { const g = pick(e); setHover(g); if (g) { e.stopPropagation(); gl.domElement.style.cursor = "pointer"; } return; }
@@ -577,7 +604,7 @@ function Model({ probe, receiver, shot, released, selected, inspect, url, title,
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     if (e.delta > 4) return; // the end of an orbit drag, not a click
     if (engine) return;
-    const part = inspect && installedPart(e.object);
+    const part = inspect && installedPart(e.object, e.faceIndex);
     if (part) { e.stopPropagation(); gl.domElement.style.cursor = ""; setHover(null); inspect?.(part); return; }
     if (onPlayPart(e)) { e.stopPropagation(); onPlay?.(); return; }
     if (ghost) { const g = pick(e); if (g) { e.stopPropagation(); setFocus(g === focus ? null : g); } return; }
@@ -592,14 +619,17 @@ function Model({ probe, receiver, shot, released, selected, inspect, url, title,
     setFocus(g === focus ? null : g); // another part moves the focus to it
   };
   // The label is drawn by the Viewer in a fixed panel, so it never covers the part.
-  const label = engine ? null : explore ? hover ?? focus : (hover && canFocus(hover) ? hover : null) ?? focus;
+  const label = engine || stack ? null : explore ? hover ?? focus : (hover && canFocus(hover) ? hover : null) ?? focus;
   useEffect(() => {
     const box = label === WHOLE ? new THREE.Box3().setFromObject(scene) : label ? boxes.get(label) : undefined;
     const name = label === WHOLE ? title ?? "Whole model" : focusable.find((f) => f.part === label)?.label ?? label;
     onLabel(label && box ? { name: name!, size: box.getSize(new THREE.Vector3()) } : null);
   }, [label, boxes, onLabel, focusable]); // eslint-disable-line react-hooks/exhaustive-deps
   return <>
-    <primitive object={scene} onPointerMove={onMove} onClick={onClick}
+    {stack && <group ref={companion}>
+      <Suspense fallback={null}><OtherStage ship={probe === "superheavy"} /></Suspense>
+    </group>}
+    <primitive object={scene} onPointerMove={stack ? undefined : onMove} onClick={stack ? undefined : onClick}
       onPointerOut={() => { setHover(null); gl.domElement.style.cursor = ""; }} />
     {inner && probe === "kv1310" && <Suspense fallback={null}>
       <Sweep scene={scene} start={playStart} />
@@ -610,6 +640,17 @@ function Model({ probe, receiver, shot, released, selected, inspect, url, title,
     {inner && probe === "gg1320" && !hide.includes("laser_path") && !focus && <RingBeams scene={scene} reduced={reduced} />}
     {engine && <Suspense fallback={null}><InstalledEngine engine={engine} stage={scene} /></Suspense>}
   </>;
+}
+
+// Only the combined view requests the second GLB. Both stages stay in
+// the existing canvas and retain the same camera and orbit controls.
+function OtherStage({ ship }: { ship: boolean }) {
+  const { scene } = useGLTF(ship ? "/models/starship.glb" : "/models/superheavy.glb", "/draco/");
+  const other = useMemo(() => packStage(scene), [scene]);
+  useEffect(() => () => {
+    for (const mesh of other.children) if (mesh instanceof THREE.Mesh) mesh.geometry.dispose();
+  }, [other]);
+  return <primitive object={other} />;
 }
 
 export type Focusable = { part: string; label: string };
@@ -721,7 +762,8 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
   const [detached, setDetached] = useState(false);
   const huygens = probe === "cassini" && shot === "Huygens";
   const opening = presentation(probe);
-  const staged = probe === "eagle" || probe === "saturn-v" || probe === "sls";
+  const stack = isStage(probe) && shot === "Full stack";
+  const staged = stack || probe === "eagle" || probe === "saturn-v" || probe === "sls";
   const [exploded, setExploded] = useState(false);
   const [inside, setInside] = useState(initialInside);
   const [powered, setPowered] = useState(false);
@@ -787,7 +829,7 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
   const [label, setLabel] = useState<{ name: string; size: THREE.Vector3 } | null>(null);
   const [innerLabel, setInnerLabel] = useState<{ name: string; size: THREE.Vector3 } | null>(null);
   const shownLabel = inside ? innerLabel ?? label : label;
-  const bay = shot === "Engine bay" && (probe === "starship" || probe === "superheavy");
+  const bay = shot === "Engine bay" && isStage(probe);
   const inspect = (name?: string) => { setFocus(null); setSelected(name); };
   const down = useRef<{ x: number; y: number } | null>(null);
   useEffect(() => {
@@ -797,7 +839,7 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
   }, []);
   return (
     <ViewerBoundary resetKey={url}>
-      <div className={styles.tools} data-receiver={receiver ? "" : undefined}>
+      <div className={styles.tools} data-receiver={receiver ? "" : undefined} data-stage={isStage(probe) ? "" : undefined}>
         {selected && (
           <>
             <button className={styles.explode} onClick={() => inspect()}>← Engine bay</button>
@@ -840,11 +882,11 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
         {probe === "x15" && exploded && <a className={styles.explode} href="/models?probe=xlr99">XLR99 ↗</a>}
         {/* Without explore, only the spec's listed parts move; its focusable parts are clicked on the model. */}
         {/* A model with an inside (internal.glb) shows that instead of exploding. */}
-        {!huygens && !internalUrl && (explore || explodable.length > 0) && (
+        {!huygens && !internalUrl && (stack || explore || explodable.length > 0) && (
           <button className={`${styles.explode} ${exploded ? styles.active : ""}`} aria-pressed={exploded}
             onClick={() => {
               const span = opening.views?.some(v => v.label === "Full span");
-              if (span || opening.separated) {
+              if (!stack && (span || opening.separated)) {
                 setFocus(null);
                 setShot(!exploded && span ? "Full span" : undefined);
               }
@@ -904,7 +946,7 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
         <PartLabel name={shownLabel.name} size={shownLabel.size} row={breakdown?.families[shownLabel.name]}
           hasBreakdown={!!breakdown} stale={stale} />
       )}
-      <Canvas camera={{ fov: 35, position: [6, 4, 8] }} dpr={[1, 2]}
+      <Canvas frameloop={isStage(probe) && !explore ? "demand" : "always"} camera={{ fov: 35, position: [6, 4, 8] }} dpr={[1, 2]}
         onPointerDown={(e) => { down.current = { x: e.clientX, y: e.clientY }; }}
         onPointerMissed={(e) => {
           // A click on empty space unfocuses; the end of an orbit drag doesn't.
@@ -912,7 +954,7 @@ export function Viewer({ children, probe, initialShot, initialInside = false, ti
           if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) <= 4) { setFocus(null); setInnerFocus(null); }
         }}>
         <color attach="background" args={["#090909"]} />
-        <StudioLights rim={opening.rim} />
+        <StudioLights rim={opening.rim} steel={isStage(probe)} />
         <FlipGroup key={url} flipped={inside && insideFlip === "x"}>
           <Suspense fallback={null}>
             <HeldGroup held={held}>

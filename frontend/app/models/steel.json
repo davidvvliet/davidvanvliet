@@ -1,0 +1,18 @@
+{
+  "background": "#252c37",
+  "lights": [
+    { "color": "#fff3df", "intensity": 2.38, "position": [5, 4, 3] },
+    { "color": "#b7d5ff", "intensity": 2.2, "position": [-3, 1, -4] },
+    { "color": "#ffeddc", "intensity": 1.1, "position": [-3, -4, 2] }
+  ],
+  "cards": [
+    { "color": "#e6efff", "intensity": 0.75, "position": [0, 6, 0], "size": [11, 10] },
+    { "color": "#ffe7c9", "intensity": 0.93, "position": [-1, -5, 2], "size": [8, 5] },
+    { "color": "#ffffff", "intensity": 2.4, "position": [4, 1, 2], "size": [1.25, 12] },
+    { "color": "#eef5ff", "intensity": 1.25, "position": [-4, 0, 2], "size": [2.7, 13] },
+    { "color": "#ffdfbb", "intensity": 2.2, "position": [-3, 1, -4], "size": [1.4, 10] },
+    { "color": "#bedbff", "intensity": 1.94, "position": [1, 1, -5], "size": [2.7, 13] },
+    { "color": "#accaff", "intensity": 0.79, "position": [0, 1, 4], "size": [1.2, 11] },
+    { "color": "#e6ecf5", "intensity": 0.79, "position": [5, -1, -3], "size": [2.3, 8] }
+  ]
+}

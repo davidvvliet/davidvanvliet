@@ -75,9 +75,11 @@
   position: absolute; top: 2.75rem; left: 0.75rem; z-index: 1; pointer-events: none;
   display: flex; flex-direction: column; gap: 0.15rem; white-space: nowrap;
 }
-/* The receiver controls wrap to two rows on a phone. */
+/* These controls wrap to several rows on phones. Keep part labels clear. */
 @container (max-width: 530px) {
-  .tools[data-receiver] ~ .partLabel { top: auto; bottom: 0.75rem; }
+  .tools[data-stage] { gap: 0.3rem; }
+  .tools[data-stage] .explode { padding-inline: 0.25rem; }
+  .tools[data-stage] ~ .partLabel, .tools[data-receiver] ~ .partLabel { top: auto; bottom: 0.75rem; }
 }
 .statusCell { padding: 0.75rem; overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: 0.5rem; }
 .statusLine { display: flex; align-items: center; gap: 0.5rem; }

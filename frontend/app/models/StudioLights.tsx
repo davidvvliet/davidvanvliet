@@ -1,5 +1,7 @@
 "use client";
 
+import studio from "./steel.json";
+import { memo } from "react";
 import { Environment, Lightformer } from "@react-three/drei";
 
 // Lights and local studio reflections for the model viewers (no HDR download), so foil and
@@ -10,7 +12,20 @@ const RING = [0, 1, 2, 3].map((k) => {
   return [Math.cos(a) * 8, 0, Math.sin(a) * 8] as [number, number, number];
 });
 
-export default function StudioLights({ rim = false }: { rim?: boolean }) {
+function StudioLights({ rim = false, steel = false }: { rim?: boolean; steel?: boolean }) {
+  // A single local environment capture for the two stainless vehicles.
+  // Alternate narrow strips with broad skylight. A low, warm card keeps
+  // the underside of the engine bells readable even straight up the axis.
+  if (steel) return <>
+    <hemisphereLight args={["#dceaff", "#bfaca3", 0.52]} />
+    {studio.lights.map(({position, color, intensity}, i) =>
+      <directionalLight key={i} position={position as [number, number, number]} color={color} intensity={intensity} />)}
+    <Environment resolution={128}>
+      <color attach="background" args={[studio.background]} />
+      {studio.cards.map(({position, size, color, intensity}, i) =>
+        <Lightformer key={i} position={position as [number, number, number]} scale={[size[0], size[1], 1]} color={color} intensity={intensity} />)}
+    </Environment>
+  </>;
   return (
     <>
       <ambientLight intensity={rim ? 0.18 : 0.25} />
@@ -31,3 +46,6 @@ export default function StudioLights({ rim = false }: { rim?: boolean }) {
     </>
   );
 }
+
+// A camera preset or pointer event must not recapture the environment.
+export default memo(StudioLights);

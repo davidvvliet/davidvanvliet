@@ -12,13 +12,6 @@ export type Engine = {
   rotation: THREE.Quaternion;
 };
 
-export function installedPart(node: THREE.Object3D | null): string | undefined {
-  for (let o = node; o; o = o.parent) {
-    const match = /^(ship_engine_(?:sl|vac)_\d+|booster_engine_\d+)_/.exec(o.name);
-    if (match) return match[1];
-  }
-}
-
 // Compression can recenter and scale individual meshes. Measure the exit in
 // the assembled scene rather than assuming that the node origin survived.
 export function engineAt(scene: THREE.Object3D, name: string): Engine | null {

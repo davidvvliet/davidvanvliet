@@ -215,9 +215,12 @@ COMPRESS = ["meshopt",
 # The /models grid's copy (public/models/grid/): parts sharing a material joined into one mesh
 # (a few draw calls instead of hundreds), a quarter of the vertices where the shape allows,
 # textures at most 512 px in WebP. A card only spins it, so explode and focus aren't needed.
-GRID = ["optimize", "--compress", "meshopt",
-        "--simplify-ratio", "0.25", "--simplify-error", "0.002", "--texture-size", "512",
-        "--texture-compress", "webp", "--instance", "false"]
+def grid_command(probe):
+    # The booster card is only a few dozen pixels across. Its 33 sets of
+    # engine plumbing can shed much more geometry at that scale.
+    ratio, error, size = ("0.16", "0.011", "384") if probe == "superheavy" else ("0.25", "0.002", "512")
+    return ["optimize", "--compress", "meshopt", "--simplify-ratio", ratio, "--simplify-error", error,
+            "--texture-size", size, "--texture-compress", "webp", "--instance", "false"]
 
 def compress(src, dst, command=COMPRESS):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -229,14 +232,15 @@ def compress(src, dst, command=COMPRESS):
 
 def prepare(probe, entry, spec, stage):
     name = f"{probe}.glb"
+    grid = grid_command(probe)
     outputs = {name: (entry["glb"], COMPRESS),
-               f"grid/{name}": (entry["glb"] if spec.get("listed", True) else None, GRID),
+               f"grid/{name}": (entry["glb"] if spec.get("listed", True) else None, grid),
                f"internal/{name}": (entry.get("glb_internal"), COMPRESS)}
     for rel, (src, command) in outputs.items():
         if src:
             dst = os.path.join(stage, rel)
             compress(src, dst, command)
-            stats = packing.validate(src, dst, grid=command is GRID)
+            stats = packing.validate(src, dst, grid=command is grid)
             print(f"  {rel}: {stats}")
     # The /models grid shows this image until the live model has loaded. Rendered from the
     # build: Blender may not read the compressed copy.

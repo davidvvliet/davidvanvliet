@@ -6,6 +6,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera, View, useGLTF } from "@react-three/drei";
 import { compose, presentation } from "./presentation";
+import { isStage } from "./stack";
 import StudioLights from "./StudioLights";
 import * as THREE from "three";
 import ModelsDashboard, { Viewer, type Focusable } from "./ModelsDashboard";
@@ -295,7 +296,7 @@ function Card({ item, spin, root }: { item: CardItem; spin: boolean; root: React
       )}
       <View className={styles.cardView}>
         <PerspectiveCamera makeDefault fov={FOV} />
-        <StudioLights rim={presentation(item.key).rim} />
+        {seen && <StudioLights rim={presentation(item.key).rim} steel={isStage(item.key)} />}
         {seen && (
           <Suspense fallback={null}>
             <Spinning probe={item.key} url={item.url} pivot={item.pivot ?? null} spin={spin} hover={hover} onReady={() => setReady(true)} />
