@@ -6,6 +6,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera, View, useGLTF } from "@react-three/drei";
 import { compose, presentation } from "./presentation";
+import { builders } from "./builders";
 import { isStage } from "./stack";
 import StudioLights from "./StudioLights";
 import * as THREE from "three";
@@ -34,37 +35,10 @@ export type Board = {
 const FOV = 35;
 const TURN_SECONDS = 20;
 
-// The logos in each card's top right corner (and the detailed view's), from the spec's "logos": who
-// built the real vehicle first (the grid lists models in ORGS order, then anyone else, then LAST), then who else
-// built it, each centred under the first. NASA's and SpaceX's are from Wikimedia Commons (public domain);
-// JPL's red letters too (public domain, trademarked). North American Aviation's (copyright Boeing) and
-// Rocketdyne's 1959 logo are English Wikipedia's fair-use files, recoloured light for the dark cards.
-// Thiokol's 1950-1990 script logo is Wikimedia Commons' ThiokolLogo.PNG (public domain text logo,
-// trademarked), recoloured the same way. ESA's is Wikimedia Commons' ESA_logo.svg (public domain:
-// "simple geometric shapes or text", trademarked), filled light. Honeywell's is Wikimedia Commons'
-// Honeywell_logo.svg (public domain, trademarked), as it is. InvenSense's is Wikimedia Commons' InvenSense_logo.jpg
-// (public domain, trademarked), its white made clear, the navy light and the red brighter. Polaroid's 1960-1991 logo
-// (the Land Camera 1000's) is Wikimedia Commons' Polaroid-1960.svg by Thewritestuff92 (CC BY-SA 4.0,
-// https://creativecommons.org/licenses/by-sa/4.0/), its black letters filled light; that change is shared alike.
-// Sony's is Wikimedia Commons' Sony_logo.svg (public domain: "simple geometric shapes or text", trademarked), filled light.
-// `above`: extra space over a logo, in px, when it sits under another; `after` overrides it under a given logo.
-const LOGOS: Record<string, { name: string; logo: string; height: number; above?: number; after?: Record<string, number> }> = {
-  nasa: { name: "NASA", logo: "/logos/nasa.svg", height: 30 },
-  spacex: { name: "SpaceX", logo: "/logos/spacex.svg", height: 10 },
-  jpl: { name: "Jet Propulsion Laboratory", logo: "/logos/jpl.svg", height: 11 },
-  naa: { name: "North American Aviation", logo: "/logos/north-american.png", height: 30 },
-  rocketdyne: { name: "Rocketdyne", logo: "/logos/rocketdyne.png", height: 24 },
-  thiokol: { name: "Thiokol", logo: "/logos/thiokol.png", height: 14 },
-  esa: { name: "European Space Agency", logo: "/logos/esa.svg", height: 16, above: 6, after: { nasa: 3 } },
-  honeywell: { name: "Honeywell", logo: "/logos/honeywell.svg", height: 12 },
-  invensense: { name: "InvenSense", logo: "/logos/invensense.png", height: 13 },
-  polaroid: { name: "Polaroid", logo: "/logos/polaroid.svg", height: 13 },
-  sony: { name: "Sony", logo: "/logos/sony.svg", height: 11 },
-};
 const ORGS = ["nasa"];
 const LAST = ["spacex"];
-const logosOf = (m: Published) => m.logos.filter((k): k is keyof typeof LOGOS => k in LOGOS)
-  .map((k, i, ks) => { const o = LOGOS[k]; return { ...o, above: (i > 0 ? o.after?.[ks[i - 1]] : undefined) ?? o.above }; });
+// Leave the right edge of even the smallest gallery cards for the builders.
+const cardNames: Record<string, string> = { sls: "SLS · Artemis II", lrv: "Apollo 15 · Lunar Rover" };
 const orgRank = (m: Published) => {
   const i = ORGS.indexOf(m.logos[0]), j = LAST.indexOf(m.logos[0]);
   return j >= 0 ? ORGS.length + 1 + j : i < 0 ? ORGS.length : i;
@@ -108,7 +82,7 @@ export default function PublishedModels({ models, circuit, dashboard }: {
   }
   // Lead with the launch pad, then the vehicles and the first circuit board.
   const card = (m: Published): CardItem => ({
-    key: m.probe, href: m.page ?? `/models?probe=${m.probe}`, url: `/models/${m.grid ? "grid/" : ""}${m.probe}.glb`, title: m.title,
+    key: m.probe, href: m.page ?? `/models?probe=${m.probe}`, url: `/models/${m.grid ? "grid/" : ""}${m.probe}.glb`, title: cardNames[m.probe] ?? m.title,
     cutaway: m.internal && presentation(m.probe).cutaway ? `/models/${m.probe}.inside.webp` : undefined,
     thumb: m.thumb ? `/models/${m.probe}.webp` : undefined, corner: <Logos model={m} />, pivot: m.pivot,
   });
@@ -311,9 +285,11 @@ function Card({ item, spin, root }: { item: CardItem; spin: boolean; root: React
 
 // Who built it, as a column in the top right corner (cards and the detailed view).
 function Logos({ model }: { model: Published }) {
+  const logos = builders(model.probe, model.logos);
+  if (!logos.length) return null;
   return (
-    <span className={styles.cardLogos}>
-      {logosOf(model).map((o) => (
+    <span className={styles.cardLogos} data-compact={logos.length > 4 ? "" : undefined}>
+      {logos.map((o) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img key={o.logo} src={o.logo} alt={o.name} title={o.name} style={{ height: o.height, marginTop: o.above }} />
       ))}
