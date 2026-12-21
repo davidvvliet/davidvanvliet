@@ -6,13 +6,22 @@
   "viewer": {
     "explore": false
   },
-  "note": "SpaceX Starship V3 (Block 3) ship, the upper stage, as first flown on Flight 12 (ship S39; SpaceX photo names), on its own without the booster. Dry, unfuelled (no frost). Frame: z up, the ship's base (aft skirt) at z = 0, the axis on x = y = 0. +x is the windward (heat-shield) side, which faces away from the launch tower; -x faces the tower. y completes a right-handed frame. No reference 3D model exists (see reference_model): the layout comes from the sources below and from SpaceX photos, scaled by the 9 m diameter. The booster is its own model (superheavy).",
+  "note": "SpaceX Starship V3 (Block 3) ship, the upper stage, as first flown on Flight 12 (ship S39; SpaceX photo names), on its own without the booster. Dry, unfuelled (no frost). Frame: z up, the ship's base (aft skirt) at z = 0, the axis on x = y = 0. +x is the windward (heat-shield) side, which faces away from the launch tower; -x faces the tower. y completes a right-handed frame. No official reference 3D model was found (see reference_model): the layout comes from the sources below and from SpaceX photos, scaled by the 9 m diameter. The booster is its own model (superheavy).",
   "sources": [
+    {
+      "id": "summary",
+      "title": "SpaceX · Vehicle Summary, V3 column. T. Tyson, National Academies Space Studies Board, 4 June 2026, slide 20.",
+      "url": "https://www.nationalacademies.org/cdn/materials/a1f3af75-9ea8-40f0-a966-3ae70c7112e0#page=20",
+      "read": "2026-12-20",
+      "licence": "SpaceX table, dimensions only",
+      "saved": "",
+      "credit": "SpaceX Vehicle Summary, reproduced in T. Tyson’s National Academies presentation, 4 June 2026, slide 20. Ship height and engine counts."
+    },
     {
       "id": "spacex_v3",
       "title": "SpaceX, \"Introducing Starship V3\" (update, 2026-05-12)",
       "url": "https://www.spacex.com/updates",
-      "read": "2026-10-28",
+      "read": "2026-12-20",
       "licence": "SpaceX copyright; quoted only",
       "saved": "",
       "note": "Read through SpaceX's content API (https://content.spacex.com/api/spacex-website/updates, updateId starship-v3); the page itself renders client-side.",
@@ -69,8 +78,8 @@
     {
       "id": "photo_pad_f13",
       "title": "SpaceX, Flight 13 stack on Pad 2 at sunset (Flight_13_Website_Desktop_6.jpg, 2600 x 1200; near-side view from a distance)",
-      "url": "https://sxcontent9668.azureedge.us/cms-assets/assets/Flight_13_Website_Desktop_6_c571da0ca7.jpg",
-      "read": "2026-10-28",
+      "url": "https://content.spacex.com/cms-assets/assets/Flight_13_Website_Desktop_6_c571da0ca7.jpg",
+      "read": "2026-12-20",
       "licence": "SpaceX copyright (licence not stated); used for measuring only, not in the repo",
       "saved": "",
       "credit": "SpaceX, photo of the Flight 13 Starship stack on Pad 2 (proportions, flaps, hot-stage ring)"
@@ -78,16 +87,16 @@
     {
       "id": "photo_wdr",
       "title": "SpaceX, Flight 12 wet dress rehearsal, leeward side (20260511_Wet_Dress_Actual-2.jpg, 5272 x 3948)",
-      "url": "https://sxcontent9668.azureedge.us/cms-assets/assets/20260511_Wet_Dress_Actual_2_259bcb3ae9.jpg",
-      "read": "2026-10-28",
+      "url": "https://content.spacex.com/cms-assets/assets/20260511_Wet_Dress_Actual_2_259bcb3ae9.jpg",
+      "read": "2026-12-20",
       "licence": "SpaceX copyright (licence not stated); used for measuring only",
       "saved": ""
     },
     {
       "id": "photo_s39_fire",
       "title": "SpaceX, S39 six-engine static fire, windward side (S39_6-Engine_Static_Fire_04142600114.jpg, 3607 x 2029)",
-      "url": "https://sxcontent9668.azureedge.us/cms-assets/assets/S39_6_Engine_Static_Fire_04142600114_d9f1acc588.jpg",
-      "read": "2026-10-28",
+      "url": "https://content.spacex.com/cms-assets/assets/S39_6_Engine_Static_Fire_04142600114_d9f1acc588.jpg",
+      "read": "2026-12-20",
       "licence": "SpaceX copyright (licence not stated); used for measuring only",
       "saved": "",
       "credit": "Material colours sampled from SpaceX photos of Ship 39 and the Flight 12 wet dress rehearsal"
@@ -95,11 +104,11 @@
     {
       "id": "photo_f12_ascent",
       "title": "SpaceX, Flight 12 ascent (Flight_12_Website_Mobile_3.jpg)",
-      "url": "https://sxcontent9668.azureedge.us/cms-assets/assets/Flight_12_Website_Mobile_3_fba489c895.jpg",
-      "read": "2026-10-28",
-      "licence": "SpaceX copyright (licence not stated); used for looking only",
+      "url": "https://content.spacex.com/cms-assets/assets/Flight_12_Website_Mobile_3_fba489c895.jpg",
+      "read": "2026-12-20",
+      "licence": "SpaceX copyright (licence not stated); used for measurement only",
       "saved": "",
-      "credit": "SpaceX, photo of the Flight 12 ascent (ship height, engines)"
+      "credit": "SpaceX, Flight 12 ascent photograph (hull proportions and control surfaces)"
     },
     {
       "id": "faa_plume",
@@ -121,9 +130,9 @@
     {
       "id": "photo_s36",
       "title": "SpaceX, Ship 36 on the Massey's test stand (Ship_36_a2506190485.jpg, 3775 x 2123; a Version 2 ship)",
-      "url": "https://sxcontent9668.azureedge.us/cms-assets/assets/Ship_36_a2506190485_d5e0f8b811.jpg",
-      "read": "2026-10-28",
-      "licence": "SpaceX copyright (licence not stated); used for looking only",
+      "url": "https://content.spacex.com/cms-assets/assets/Ship_36_a2506190485_d5e0f8b811.jpg",
+      "read": "2026-12-20",
+      "licence": "SpaceX copyright (licence not stated); used for measurement only",
       "saved": ""
     },
     {
@@ -139,7 +148,7 @@
       "title": "Onboard camera inside the hot-stage ring before launch (T-00:31:23), looking up at a V3 ship's six engines; screenshot supplied by David, 2026-10-29",
       "url": "supplied by David as a screenshot; original link not known",
       "read": "2026-10-29",
-      "licence": "SpaceX webcast frame; used for looking only, not in the repo",
+      "licence": "SpaceX webcast frame; used for measurement only, not in the repo",
       "saved": ""
     },
     {
@@ -161,16 +170,16 @@
   ],
   "reference_model": {
     "url": "",
-    "note": "Searched gh api repos/nasa/NASA-3D-Resources on 2026-10-28: no SpaceX vehicle. No official 3D model. NASA's 3D Resources has no Starship; the models online are third-party marketplace models, not sources."
+    "note": "NASA 3D Resources checked 2026-12-20. No official model for this ship. Measured from SpaceX views of the vehicle."
   },
   "dimensions": {
     "height": {
       "value": 52.1,
       "object": "ship_body",
       "measure": "z",
-      "tolerance": 0.02,
-      "source": "wiki_starship, derived: stack_height - booster_height = 124.4 - 72.3",
-      "quote": "No source states the V3 ship's height. wiki_starship gives the Block 2 ship as \"Block 2 : 52.1 m (171 ft)\", the same number; the derivation assumes the ship sits on top of the booster without overlap.",
+      "tolerance": 0.001,
+      "source": "summary, Vehicle Summary, V3 (2025/26)",
+      "quote": "SHIP HEIGHT (m) 50.3 52.1 52.1 61",
       "conflict": [
         {
           "source": "photo_pad_f13",
@@ -178,7 +187,7 @@
           "quote": "measured: nose tip to the top of the hot-stage ring 427 px against an 80.5 px body width (9 m). photo_pad_f13_close gives 49.4 m. Both are likely shortened by perspective (see open_questions)."
         },
         {
-          "source": "photo_f12_ascent (Flight_12_Website_Desktop_3.jpg)",
+          "source": "photo_f12_ascent (Flight_12_Website_Mobile_3.jpg)",
           "value": 52.6,
           "quote": "measured: nose tip (y 184) to the top of the hot-stage ring (y 496.5), 312.5 px, against the ship's width of 53.5 px (9 m), which stays the same along the ship, so perspective doesn't change the scale over it. Agrees with 52.1 m within 1%."
         }
@@ -215,7 +224,7 @@
       "value": 9.0,
       "object": "ship_body",
       "measure": "diameter",
-      "tolerance": 0.01,
+      "tolerance": 0.001,
       "source": "faa_39a",
       "quote": "Diameter (m) 9 9 (Starship, Super Heavy)",
       "also": [
@@ -224,6 +233,40 @@
           "quote": "Diameter 9 m (30 ft)"
         }
       ]
+    },
+    "aft_span": {
+      "value": 16.0,
+      "object": [
+        "ship_aft_left",
+        "ship_aft_right"
+      ],
+      "measure": "y",
+      "tolerance": 0.035,
+      "source": "photo_f12_ascent. The aft pair spans 95 px at y 482, body diameter 53.5 px. This puts each tip about 3.5 m beyond the barrel. The closer view in photo_s39_fire agrees to within 0.6 m overall."
+    },
+    "forward_span": {
+      "value": 14.3,
+      "object": [
+        "ship_forward_left",
+        "ship_forward_right"
+      ],
+      "measure": "y",
+      "tolerance": 0.035,
+      "source": "photo_f12_ascent. The forward pair spans 85 px at y 235 against 53.5 px across the shell. The tip projects about 2.7 m beyond the barrel. The hinge moves in as the shell tapers."
+    },
+    "sea_level_exit": {
+      "value": 1.321,
+      "object": "ship_engine_sl_0_nozzle",
+      "measure": "diameter",
+      "tolerance": 0.015,
+      "source": "faa_plume. Exit profile from the installed sea level engine, including its wall."
+    },
+    "vacuum_exit": {
+      "value": 2.474,
+      "object": "ship_engine_vac_0_nozzle",
+      "measure": "diameter",
+      "tolerance": 0.015,
+      "source": "raptor3vac_spec. Nozzle lip diameter from the aft view, including its wall."
     }
   },
   "facts": {
@@ -232,7 +275,10 @@
         "sea_level": 3,
         "vacuum": 3
       },
-      "source": "nsf_block3_mars",
+      "source": [
+        "summary, V3 column",
+        "nsf_block3_mars"
+      ],
       "quote": "Block 3 Ship will not have nine engines right away, but will stick with six, meaning three Raptor Vacuum (RVACs) and three Raptor Sea Level or Center (RC) engines.",
       "also": "SpaceX's photo of S39 is named \"S39_6-Engine_Static_Fire\"; wiki_starship: \"The three sea level engines are mounted on the thrust puck, which forms the bottom of the aft dome.\"",
       "note": "wiki_starship_ship (secondary) says the six engines \"are housed within a dedicated shielding compartment\": inside the skirt, as render_aft_b3 shows."
@@ -249,7 +295,7 @@
       "also": "spacex_v3: \"The aft flap actuation system has also been upgraded from two actuators per flap to a single actuator with three motors.\""
     },
     "heat_shield": {
-      "value": "black hexagonal tiles on the windward side (+x), the top of the nose and round the forward flaps' roots; the rest of the leeward side is bare stainless steel (layout in from_photos.tile_layout)",
+      "value": "Hex tile field across the windward half, wrapping the foreplanes and peak. Isolated leeward patches, steel back to the forward flaps and perforated kick panels at the rear flaps.",
       "source": [
         "wiki_starship",
         "photo_s39_fire",
@@ -262,13 +308,13 @@
       "unit": "m",
       "source": "wiki_starship",
       "quote": "These cylinders have a height of 1.83 m (6 ft), and a thickness of 3.97 mm (0.156 in).",
-      "note": "Weld lines every 1.83 m show on the steel in every photo: a texture detail, not geometry."
+      "note": "The rolled courses are drawn in the steel normal and colour maps."
     },
     "docking_drogues": {
       "value": 4,
       "source": "spacex_v3",
       "quote": "Four docking drogues have also been added on the leeward side of the vehicles to enable docking with other Starships",
-      "note": "Not visible at site scale; listed only."
+      "note": "Four positions shown schematically. The exact location is unconfirmed."
     },
     "ship_catch_pins": {
       "value": "on the nose cone",
@@ -302,22 +348,25 @@
     },
     "forward_flap": {
       "value": {
-        "span": 2.4,
+        "span": 3.08,
         "root_chord": 6.5,
         "tip_chord": 2.1,
-        "bottom_below_tip": 9.3
+        "bottom_below_tip": 9.3,
+        "sweep_deg": 20,
+        "tip_drop": 1.05
       },
       "unit": "m",
-      "source": "photo_pad_f13: the -y forward flap stands out 20 px from the body (2.2 m), seen about 20 degrees off its plane (flaps 140 degrees apart, viewed from the windward side), so about 2.4 m; root from y 125 to 178, outer edge y 160 to 177; bottom 76 px below the tip. Estimated. Shape: swept leading edge, straight outer edge (photo_wdr)."
+      "source": "photo_f12_ascent. The forward pair spans 85 px at y 235 against 53.5 px across the shell. The tip projects about 2.7 m beyond the barrel. The hinge moves in as the shell tapers. Use the projected span here over the oblique pad view. The sweep is an estimate toward the tower. Earlier measurements from photo_pad_f13: the -y forward flap stands out 20 px from the body (2.2 m), seen about 20 degrees off its plane (flaps 140 degrees apart, viewed from the windward side), so about 2.4 m; root from y 125 to 178, outer edge y 160 to 177; bottom 76 px below the tip. Estimated. Shape: swept leading edge, straight outer edge (photo_wdr). photo_wdr suggests the outer trailing corner hangs about 1 m below the inboard one."
     },
     "aft_flap": {
       "value": {
-        "span": 2.0,
+        "span": 3.55,
         "root_chord": 14.5,
-        "tip_chord": 9.4
+        "tip_chord": 9.4,
+        "sweep_deg": 8
       },
       "unit": "m",
-      "source": "photo_pad_f13: the -y flap stands out 18 px (2.0 m), the +y one 16.5 px (1.85 m); root from y 410 to the ship's base at y 529, outer edge from y 465 down. Estimated. photo_wdr and photo_pad_f13 both show the aft flaps reaching slightly below the ship's base, alongside the hot-stage ring. Tip chord revised: in photo_wdr (aft flap crop x 2400-2760, y 1400-1860) the outer edge is 0.65 of the root (210 px of 325 px), so 0.65 x 14.5 = 9.4 m; the pad photo's 7.6 m read the edge's dark part only."
+      "source": "photo_f12_ascent. The aft pair spans 95 px at y 482, body diameter 53.5 px. This puts each tip about 3.5 m beyond the barrel. The closer view in photo_s39_fire agrees to within 0.6 m overall. Use the projected span here over the oblique pad view. The sweep is an estimate toward the tower. Earlier measurements from photo_pad_f13: the -y flap stands out 18 px (2.0 m), the +y one 16.5 px (1.85 m); root from y 410 to the ship's base at y 529, outer edge from y 465 down. Estimated. photo_wdr and photo_pad_f13 both show the aft flaps reaching slightly below the ship's base, alongside the hot-stage ring. Tip chord revised: in photo_wdr (aft flap crop x 2400-2760, y 1400-1860) the outer edge is 0.65 of the root (210 px of 325 px), so 0.65 x 14.5 = 9.4 m; the pad photo's 7.6 m read the edge's dark part only."
     },
     "aft_flap_housing": {
       "value": {
@@ -476,7 +525,7 @@
         ]
       },
       "unit": "m, brackets as fractions along the root",
-      "source": "render_aft_b3 (full size, 0.0085 m/px; the aft flaps are edge-on there): each aft flap's root edge stands about 60 px (0.5 m) off the body, joined by brackets about 30 px (0.25 m) thick, with a thin rod (about 15 px, 0.13 m across) between flap and body. photo_wdr shows a bracket at the forward flaps' roots too, closer to the nose. Bracket count and spacing estimated (the render shows only the lower end of the aft flap). Sleeve profile is a visual estimate. Each bracket extends one rod radius on either end with a collar up to 1.5 times the radius."
+      "source": "render_aft_b3 (full size, 0.0085 m/px; the aft flaps are edge-on there): each aft flap's root edge stands about 60 px (0.5 m) off the body, joined by brackets about 30 px (0.25 m) thick, with a thin rod (about 15 px, 0.13 m across) between flap and body. photo_wdr shows a bracket at the forward flaps' roots too, closer to the nose. Bracket count and spacing estimated (the render shows only the lower end of the aft flap). Sleeve profile is a visual estimate. Metal sleeves around each bracket are modelled at twice the rod radius."
     },
     "catch_pins": {
       "value": {
@@ -492,7 +541,7 @@
     },
     "tile_edge": {
       "value": "jagged: the tiles stop on whole hexagons, so the edge follows the tiles' sides and steps half a tile every row",
-      "source": "photo_s36 (a V2 ship, the clearest view of the edge): the boundary between the tiles and the bare steel steps along the hexagons on the nose and the barrel. Built on the barrel's two edges (+-90 degrees); the flap-wrap and nose-cap edges stay straight."
+      "source": "photo_s36 (a V2 ship, the clearest view of the edge): the boundary between the tiles and the bare steel steps along the hexagons on the nose and the barrel. Built on the barrel's two edges (+-90 degrees); the flare near the hinges rises in steps, and the tip cap wraps around all sides."
     },
     "raceways": {
       "value": {
@@ -507,7 +556,7 @@
         "point_length": 1.0
       },
       "unit": "m, degrees from +x",
-      "source": "photo_wdr (pipes crop x 2640-2780, y 880-1180, and the aft crop): two steel covers run down the leeward side, flat-faced, about 20 px (0.75 m at 0.0383 m/px across) wide, with pointed tops level with the catch pins (y 905 and 925: 14.9 and 15.7 m below the tip at 0.0428 m/px) and ending just above the aft skirt (about y 1690, 48.5 m below the tip). Across the 235 px body (centre x 2647) they sit 34 px and 98 px right of the axis, 17 and 56 degrees round from the camera; with the camera looking along 143 degrees that puts them at 160 and 200 degrees. How far they stand out is estimated. The clamps that give older ships' raceways a ladder look aren't visible under the frost here, so they aren't modelled. Corrected (2026-10-28): the camera looks along about 143 degrees, not 130. The two raceways, which sit 40 degrees apart in this photo, are mirrored about the tower side (a scale model of the ship seen from the tower side, user's photo), so the camera is at 180 - (17 + 56) / 2 = 143 degrees; every angle read from this photo moves by +13 degrees."
+      "source": "photo_wdr (pipes crop x 2640-2780, y 880-1180, and the aft crop): two steel covers run down the leeward side, flat-faced, about 20 px (0.75 m at 0.0383 m/px across) wide, with pointed tops level with the catch pins (y 905 and 925: 14.9 and 15.7 m below the tip at 0.0428 m/px) and ending just above the aft skirt (about y 1690, 48.5 m below the tip). Across the 235 px body (centre x 2647) they sit 34 px and 98 px right of the axis, 17 and 56 degrees round from the camera; with the camera looking along 143 degrees that puts them at 160 and 200 degrees. How far they stand out is estimated. Slight offsets visible near y=1000, 1130 and 1330 are represented by raised splice sleeves. The number, seams and rearward details are estimates. Corrected (2026-10-28): the camera looks along about 143 degrees, not 130. The two raceways, which sit 40 degrees apart in this photo, are mirrored about the tower side (a scale model of the ship seen from the tower side, user's photo), so the camera is at 180 - (17 + 56) / 2 = 143 degrees; every angle read from this photo moves by +13 degrees."
     },
     "tile_patches": {
       "value": {
@@ -583,7 +632,7 @@
         ]
       },
       "unit": "m, degrees from +x",
-      "source": "photo_wdr: dark round openings on the leeward steel at (x, y) 2727,921 (15 px, 0.57 m); 2658,987 and 2632,986 (a pair, 7 px); 2649,637 on the nose (8 px, 0.3 m); 2600,1210 (6 px, 0.22 m); 2595,1568; 2635,1598; 2571,1746 (7-8 px, 0.26-0.29 m); and a dark square on the nose at 2658,752 (17 px, 0.65 m). Heights at 0.0428 m/px below the tip (y 557). Angles as for the raceways: from each spot's offset from the body's axis in photo_wdr (x 2647 above the flaps, x 2637 at the aft end; half-widths 117.5 and 127 px), with the camera looking along 143 degrees. Only the openings visible in this photo are placed; the far side isn't seen. The lowest sits on the ribbed skirt, so its decal is lifted over the rib sheet. Masks are plain generated shapes (refs/starship/port_round.png, port_square.png). Found by scanning the leeward side for small spots much darker than their surroundings (crops x 2500-2790, y 600-1780), then checking each by eye: the rest were raceway joints, hinge parts, the walkway and frost shadows. This photo shows no more dark openings on the leeward steel. Corrected (2026-10-28): the camera looks along about 143 degrees, not 130. The two raceways, which sit 40 degrees apart in this photo, are mirrored about the tower side (a scale model of the ship seen from the tower side, user's photo), so the camera is at 180 - (17 + 56) / 2 = 143 degrees; every angle read from this photo moves by +13 degrees."
+      "source": "photo_wdr: dark round openings on the leeward steel at (x, y) 2727,921 (15 px, 0.57 m); 2658,987 and 2632,986 (a pair, 7 px); 2649,637 on the nose (8 px, 0.3 m); 2600,1210 (6 px, 0.22 m); 2595,1568; 2635,1598; 2571,1746 (7-8 px, 0.26-0.29 m); and a dark square on the nose at 2658,752 (17 px, 0.65 m). Heights at 0.0428 m/px below the tip (y 557). Angles as for the raceways: from each spot's offset from the body's axis in photo_wdr (x 2647 above the flaps, x 2637 at the aft end; half-widths 117.5 and 127 px), with the camera looking along 143 degrees. Only the openings visible in this photo are placed; the far side isn't seen. The lowest sits on the ribbed skirt, so the machined lip sits over the rib sheet. Found by scanning the leeward side for small spots much darker than their surroundings (crops x 2500-2790, y 600-1780), then checking each by eye: the rest were raceway joints, hinge parts, the walkway and frost shadows. This photo shows no more dark openings on the leeward steel. Corrected (2026-10-28): the camera looks along about 143 degrees, not 130. The two raceways, which sit 40 degrees apart in this photo, are mirrored about the tower side (a scale model of the ship seen from the tower side, user's photo), so the camera is at 180 - (17 + 56) / 2 = 143 degrees; every angle read from this photo moves by +13 degrees."
     },
     "aft_skirt": {
       "value": {
@@ -631,7 +680,10 @@
           3.7
         ],
         "bolt_spacing": 0.12,
-        "texture_px": 1024
+        "texture_px": [
+          216,
+          264
+        ]
       },
       "unit": "m, degrees",
       "source": "photo_ship_underside: the dome is a plate of bolted panels: long straight seams with rows of bolt heads along them (crop x 420-600, y 180-320). Seam layout estimated: radial every 15 degrees and rings at the dome's steps, bolts about 0.12 m apart."
@@ -717,20 +769,52 @@
         "spacex_v3: \"The aft flap actuation system has also been upgraded from two actuators per flap to a single actuator with three motors.\"",
         "photo_ship_underside: no actuator housing can be told apart from the brackets at the flaps' angles; placed inside the skirt behind each flap's root, above the brackets, and sized as a design value."
       ]
+    },
+    "relief": {
+      "value": "Profiled edge seals, hinge fairings, hinge pads, raceway splices, stepped weather covers, annular stiffeners and vent lips. All unlisted lengths, angles, spacing, profiles and edge rounding are visual estimates.",
+      "source": [
+        "photo_wdr, crop x2405..2835, y528..1818, scaled by the 9 m shell. The foreplane skin is steel on the back and black on the front. The bright borders around the root and tip of each aft flap stand out about 5 px. Lower leeward flap panels are roughly 50 px high, with staggered rows of four or five exposed sockets about 7 px across. Upper fairing lies over the hinge line.",
+        "photo_f12_ascent, silhouette fit scaled by full length. The folded edge and thin hinge line in the shadow of the flaps are approximate.",
+        "photo_s39_fire, nose and shoulder pattern sampled around x1840 y360. Curved tile rows narrow toward the nose. The cone is unwrapped in gores to limit distortion."
+      ]
+    },
+    "hatch": {
+      "value": "Rounded outline across the leeward surface. Estimated 1.08 m high, near 38 m above the rear skirt, spanning much of the payload section. Four small docking cups displayed in two pairs, near the ports. Placement and profiles illustrative.",
+      "source": [
+        "photo_wdr, x2607 y875 on a 235px wide hull. The rounded end of the opening is 25px tall and runs beyond the right limb in the wet dress view.",
+        "spacex_v3, PEZ dispenser and docking drogues"
+      ]
+    },
+    "details": {
+      "value": "Machined attachment sockets, braces, stiffener profiles, supply runs, seam shading and rib spacing on shadowed surfaces are illustrative.",
+      "source": [
+        "photo_ship_underside, earlier measurements in from_photos.engines and aft_dome_panels",
+        "photo_wdr, x2500..2790 y1580..1790"
+      ]
+    },
+    "bands": {
+      "value": {
+        "stations": [
+          6.9,
+          25.2,
+          35.1
+        ]
+      },
+      "source": "photo_wdr, bands of vertical stitches visible near rows 1612,1181 and 953. Estimated heights, pitch, repetition and strap cross-sections."
     }
   },
   "materials": {
     "stainless_steel": {
-      "hex": "#989c9e",
-      "metallic": 1.0,
-      "roughness": 0.3,
-      "source": "photo_wdr, the leeward side of the ship's nose in daylight (native px about 2640, 820; 20 x 20 px averaged). The steel mostly mirrors its surroundings, so the colour is only a base; other samples were blue from the sky."
+      "hex": "#bfc4c8",
+      "metallic": 0.91,
+      "roughness": 0.32,
+      "source": "photo_wdr, the leeward side of the ship's nose in daylight (native px about 2640, 820; 20 x 20 px averaged). The steel mostly mirrors its surroundings, so the colour is only a base; other samples were blue from the sky. Sample #989c9e lifted under dark studio reflections. Rolled waviness, heat tint at the seams and weld relief estimated."
     },
     "heat_shield_tiles": {
-      "hex": "#0f141c",
+      "hex": "#19212d",
       "metallic": 0.0,
-      "roughness": 0.8,
-      "source": "photo_s39_fire, the ship's windward side in daylight, four 24 x 24 px spots on the barrel averaged (from #080d14 to #1a1f2a)."
+      "roughness": 0.47,
+      "source": "photo_s39_fire, the ship's windward side in daylight, four 24 x 24 px spots on the barrel averaged (from #080d14 to #1a1f2a). Sample #0f141c lifted toward the illuminated field for studio light. Gloss, hue variation and groove shadow estimated from highlights in the upper third."
     },
     "port": {
       "hex": "#09121c",
@@ -767,15 +851,20 @@
       "metallic": 0.1,
       "roughness": 0.7,
       "source": "photo_ship_underside, the reddish-brown cables across the aft dome at (450, 262) #494243, (470, 255) #6a6162 and (530, 235) #988585, averaged"
+    },
+    "bore": {
+      "hex": "#655f5c",
+      "metallic": 0.29,
+      "roughness": 0.62,
+      "source": "photo_ship_underside, raptor3vac_spec. Darkened from the vacuum wall sample #848c92. Installed bore colours, faint warm tint and throat shading are illustrative. The repeating relief uses the 360 estimated vacuum tubes, halved to suggest finer streaking inside the smaller bells. Both families retain their own external finish."
     }
   },
   "open_questions": [
-    "Ship height: 52.1 m is derived (124.4 - 72.3). The ascent photo gives 52.6 m (in ship diameters), agreeing; the pad photo gives 47.7 m but reads squashed vertically. Decided: 52.1 m.",
-    "Flap sizes and positions come from one photo each. Proposed: build from these estimates and compare the sheet with photo_pad_f13 and photo_f12_ascent.",
-    "Photos: SpaceX's licence for these isn't stated (their Flickr photos have been CC BY-NC 2.0). They stay out of the repo; the spec links them.",
-    "Not modelled: frost (only when fuelled), the docking drogues and Starlink antennas (too small at site scale).",
-    "Engines: vacuum bells sized from SpaceX's render of a nine-engine Block 3 ship; which three slots V3 fills and how the layout is clocked against the flaps isn't known.",
-    "Catch pins: the two cylinders on the forward section are taken to be the catch pins; nothing labels them."
+    "The 52.1 m ship length and six-engine fit are confirmed by the V3 column in the vehicle summary. Relative nozzle heights and engine clocking follow the references and assumptions in from_photos.engines.",
+    "The surfaces represent a dry ship. Frost patterns and mission-specific surface damage are omitted.",
+    "Catch pin identification and docking hardware positions are estimates. The four docking interfaces are schematic. The PEZ outline is taken from the wet dress photo.",
+    "Small vents, panel widths, hinge internals, cables and unseen surfaces are approximations. No reference CAD was available.",
+    "SpaceX photographs are used only to measure and compare. No image pixels have been copied into the textures."
   ],
   "sheet_frame": {
     "min": [
@@ -851,14 +940,14 @@
       "target": [
         -4.5,
         0,
-        24
+        20.3
       ],
       "look": [
         1,
         0,
         0.04
       ],
-      "radius": 16.8
+      "radius": 19.75
     },
     {
       "name": "aft hardware band",
@@ -915,6 +1004,160 @@
         0.12
       ],
       "radius": 2.65
+    },
+    {
+      "name": "Leeward foreplane",
+      "target": [
+        -2,
+        4.9,
+        46
+      ],
+      "look": [
+        1,
+        -0.32,
+        0.1
+      ],
+      "radius": 5.85
+    },
+    {
+      "name": "Aft flap perforations",
+      "target": [
+        0,
+        -6.26,
+        2
+      ],
+      "look": [
+        1,
+        0.2,
+        0.03
+      ],
+      "radius": 2.66
+    },
+    {
+      "name": "Payload bay seam and pins",
+      "target": [
+        -4.5,
+        0,
+        37
+      ],
+      "look": [
+        1,
+        0.1,
+        -0.2
+      ],
+      "radius": 5.3
+    },
+    {
+      "name": "Shoulder transition",
+      "target": [
+        3.2,
+        1.8,
+        49
+      ],
+      "look": [
+        -1,
+        -0.3,
+        -0.08
+      ],
+      "radius": 4.4
+    },
+    {
+      "name": "Ports and shield panels",
+      "target": [
+        -3.2,
+        3,
+        31
+      ],
+      "look": [
+        0.8,
+        -0.7,
+        0.1
+      ],
+      "radius": 3.8
+    },
+    {
+      "name": "Foreplane hinges",
+      "target": [
+        -1.45,
+        -3.81,
+        45.9
+      ],
+      "look": [
+        0.7,
+        0.33,
+        0.04
+      ],
+      "radius": 2.52
+    },
+    {
+      "name": "Sea level cluster",
+      "target": [
+        0,
+        0,
+        0.63
+      ],
+      "look": [
+        0.14,
+        -0.24,
+        1
+      ],
+      "radius": 2.56
+    },
+    {
+      "name": "Ascent profile",
+      "target": [
+        0,
+        0,
+        26
+      ],
+      "look": [
+        -1,
+        0.043,
+        0
+      ],
+      "radius": 27
+    },
+    {
+      "name": "Static fire shield",
+      "target": [
+        0,
+        0,
+        44.5
+      ],
+      "look": [
+        -1,
+        0,
+        0.15
+      ],
+      "radius": 8.25
+    },
+    {
+      "name": "Wet dress angle",
+      "target": [
+        0,
+        0,
+        26
+      ],
+      "look": [
+        0.799,
+        -0.602,
+        0.082
+      ],
+      "radius": 27
+    },
+    {
+      "name": "Leeward tile wrap",
+      "target": [
+        -1.25,
+        3.2,
+        40
+      ],
+      "look": [
+        0.799,
+        -0.602,
+        0.04
+      ],
+      "radius": 3.8
     }
   ],
   "budget": {

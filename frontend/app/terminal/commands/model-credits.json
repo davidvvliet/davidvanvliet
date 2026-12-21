@@ -119,10 +119,11 @@
     "NASA and ESA identifiers from the site’s vector artwork, also used on the Orion model. Placement and colours from NASA KSC-20260319-PH-FMX01_0070, _0005, _0048, _0060 and NHQ202604010113."
   ],
   "starship": [
+    "SpaceX Vehicle Summary, reproduced in T. Tyson’s National Academies presentation, 4 June 2026, slide 20. Ship height and engine counts.",
     "SpaceX, \"Introducing Starship V3\" (engines, grid fins, hot stage)",
     "SpaceX, photo of the Flight 13 Starship stack on Pad 2 (proportions, flaps, hot-stage ring)",
     "Material colours sampled from SpaceX photos of Ship 39 and the Flight 12 wet dress rehearsal",
-    "SpaceX, photo of the Flight 12 ascent (ship height, engines)",
+    "SpaceX, Flight 12 ascent photograph (hull proportions and control surfaces)",
     "SpaceX, render of the Block 3 ship's aft end (engine layout, flap hinges)",
     "SpaceX, \"Introducing Starship V3\"",
     "SpaceX, photo of Raptor 1, 2 and 3 (measured, not reproduced)"

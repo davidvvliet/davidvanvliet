@@ -596,7 +596,7 @@
   }
  },
  "starship": {
-  "approved": "2026-12-19 20:21",
+  "approved": "2026-12-20 21:08",
   "inputs": {
    "blender.json": "7bbc071b6e396ec4",
    "build.py": "0a12b6dc0f17d4e0",
@@ -617,12 +617,12 @@
    "lib/textures.py": "7daa18205cf41859",
    "lib/tiling.py": "b0228efca9931442",
    "probes/raptor3.py": "a46d256f28f1752d",
-   "probes/starship.py": "5a04bd879b31c733",
+   "probes/starship.py": "7aab2e7a895a3ecf",
    "refs/starship/port_round.png": "3093d11c14fa7549",
    "refs/starship/port_square.png": "ed16b35211ed91db",
    "specs/raptor3.json": "9fabfac5dc1407d3",
    "specs/raptor3vac.json": "0da8004c228b7b6e",
-   "specs/starship.json": "2fddc9bdb9979896"
+   "specs/starship.json": "8c0895f4efac4807"
   }
  },
  "superheavy": {
