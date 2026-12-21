@@ -1,0 +1,137 @@
+- .
+
+
+      p a r t s of t h e s p a c e c r a f t a r e b l a c k        -- b l a n k e t e d o r wrapped f o r
+      t h e r m a l c o n t r o l and m i c r o m e t e o r o i d p r o t e c t i o n .   A few s m a l l a r e a s
+
+      a r e f i n i s h e d i n g o l d f o i l or have p o l i s h e d aluminum s u r f a c e s .
+      S t r u c t u r e and C o n f i g u r a t i o n
+                       The b a s i c m i s s i o n module s t r u c t u r e i s a 2 4 . 5 - k i l o g r a m
+      ( 5 4 - p o u n d ) 1 0 - s i d e d aluminum framework w i t h 1 0 e l e c t r o n i c s p a c k a g i n g
+      compartments.             The s t r u c t u r e i s 47 c e n t i m e t e r s ( 1 8 . 5 i n c h e s ) h i g h
+      a n d 1 7 8 centimeters ( 7 0 i n c h e s ) across from f l a t t o f l a t ; 1 8 8 c e n t i -
+      meters ( 7 4 i n c h e s ) from l o n g e r o n t o o p p o s i t e l o n g e r o n .            The elec-
+      t r o n i c s assemblies a r e s t r u c t u r a l e l e m e n t s o f t h e 1 0 - s i d e d box.
+                        The s p h e r i c a l p r o p e l l a n t t a n k t h a t c o n t a i n s f u e l f o r
+      h y d r a z i n e t h r u s t e r s f o r a t t i t u d e c o n t r o l and t r a j e c t o r y c o r r e c t i o n
+      maneuvers o c c u p i e s t h e center c a v i t y o f t h e decagon.                         Propellant
+      l i n e s c a r r y hydrazine t o 1 2 small attitude-control                             and f o u r TCM
+      t h r u s t e r s o n t h e m i s s i o n module and t o l a r g e r t h r u s t - v e c t o r - c o n t r o l
+      e n g i n e s o n t h e p r o p u l s i o n module d u r i n g l a u n c h .
+                        The 3.66-meter             (12-foot) d i a m e t e r high-gain p a r a b o l i c
+      r e f l e c t o r is supported above t h e b a s i c s t r u c t u r e by a t u b u l a r t r u s s
+      work.       The a n t e n n a r e f l e c t o r h a s a n aluminum honeycomb core a n d is
+      s u r f a c e d o n b o t h s i d e s by g r a p h i t e e p o x y l a m i n a t e s k i n s . A t t a c h -
+      ment to t h e t r u s s e s is along a 178-centimeter (70-inch) d i a m e t e r
+      support ring.              The Sun s e n s o r p r o t r u d e s t h r o u g h a c u t o u t i n t h e
+
+      antenna dish.              An X-band         f e e d h o r n i s a t t h e c e n t e r of t h e r e f l e c t o r .
+      Two S-band f e e d h o r n s a r e mounted back-to-back                             w i t h t h e X-band
+      s u b - r e f l e c t o r on a three-legged              t r u s s above t h e d i s h .        One r a d i a t e s
+      tnrough t h e s u b - r e f l e c t o r ,         t r a n s p a r e n t a t S-.band, t o t h e h i g h - g a i n
+      dish.        The o t h e r f u n c t i o n s as t h e l o w - g a i n a n t e n n a .
+
+
+L                                                             -3-
+        L o u v e r assemblies f o r t e m p e r a t u r e c o n t r o l are f a s t e n e d t o
+
+t h e o u t e r faces of two e l e c t r o n i c s c o m p a r t m e n t s          -- t h o s e h o u s i n g
+t h e power c o n d i t i o n i n g a s s e m b l y and t h e r a d i o t r a n s m i t t e r power
+amplifiers.           T h e t o p and bottom of t h e 1 0 - s i d e d s t r u c t u r e a r e
+
+enclosed w i t h m u l t i - l a y e r t h e r m a l b l a n k e t s .
+     Two Canopus s t a r tracker u n i t s are mounted s i d e - b y - s i d e                             and
+
+p a r a l l e l atop t h e u p p e r ring of t h e d e c a g o n .
+        T h r e e r a d i o i s o t o p e t h e r m o e l e c t r i c g e n e r a t o r s are assembled
+
+i n tandem on a d e p l o y a b l e boom h i n g e d on a n o u t r i g g e r a r r a n g e m e n t
+of s t r u t s a t t a c h e d t o t h e basic s t r u c t u r e .              The RTG boom i s
+c o n s t r u c t e d of s t e e l and t i t a n i u m .         Each RTG u n i t , c o n t a i n e d i n a
+b e r y l l i u m o u t e r case, is 40.6 c e n t i m e t e r s (16 i n c h e s ) i n
+diameter, 51 c e n t i m e t e r s ( 2 0 i n c h e s ) l o n g a n d w e i g h s 39 k i l o g r a m s
+(86 pounds).
+     T h e s c i e n c e boom, s u p p o r t i n g t h e i n s t r u m e n t s t h a t measure
+
+e n e r g e t i c p a r t i c l e r a d i a t i o n , is l o c a t e d 1 8 0 degrees f r o m t h e RTG
+boom and i s h i n g e d t o a t r u s s e x t e n d i n g o u t f r o m t h e d e c a g o n
+behind t h e high-gain antenna.                       T h e boom, 2.3 meters ( 7 1 / 2 f e e t )
+
+l o n g , i s a b r i d g e w o r k of g r a p h i t e epoxy t u b i n g .            A t t a c h e d on
+o p p o s i t e sides of t h e boom a t i t s m i d - p o i n t are t h e c o s m i c r a y
+and l o w - e n e r g y c h a r g e d p a r t i c l e i n s t r u m e n t s .     F a r t h e r o u t on t h e
+boom is t h e p l a s m a science i n s t r u m e n t .
+     T h e two-axis s c a n p l a t f o r m is mounted a t t h e e n d of t h e boom
+
+and p r o v i d e s p r e c i s i o n p o i n t i n g f o r f o u r r e m o t e - s e n s i n g i n s t r u -
+m e n t s -- t h e u l t r a v i o l e t s p e c t r o m e t e r , i n f r a r e d interferometer
+s p e c t r o m e t e r amd radiometer, p h o t o p o l a r i m e t e r ( n o l o n g e r o p e r a t -
+i n g on Voyager 1) and a two-camera i m a g i n g science s u b s y s t e m .
+T o t a l p l a t f o r m g i m b a l l e d w e i g h t i s 1 0 0 k i l o g r a m s ( 2 2 0 pouncis).
+         W i t h b o t h t h e RTG and s c i e n c e booms d e p l o y e d , t h e near-
+
+
+                                                           -4-
+e s t boom-mounted i n s t r u m e n t t o a r a d i a t i o n source i s 4.8 meters
+( 1 6 f e e t ) , w i t h t h e b u l k of t h e s p a c e c r a f t b e t w e e n t h e two.                The
+closest platform-mounted                   i n s t r u m e n t i s 6.4 meters ( 2 1 f e e t ) away.
+                 A   p a i r of 10-meter           ( 3 3 - f o o t ) whip a n t e n n a s , d e p l o y e d
+from a p o s i t i o n o u t s i d e t h e t o p r i n g o f t h e b a s i c s t r u c t u r e a n d
+e x t e n d i n g down b e t w e e n t h e RTG boom o u t r i g g e r members, are p a r t of
+t h e p l a n e t a r y r a d i o a s t r o n o m y (PRA) i n s t r u m e n t p a c k a g e a n d are
+
+s h a r e d w i t h t h e plasma wave i n s t r u m e n t (PWS).                 The PRA and PWS
+assemblies a r e body-mounted                     adjacently.          The b e r y l l i u m - c o p p e r
+t u b i n g a n t e n n a s , which form a r i g h t a n g l e , were r o l l e d f l a t i n
+t h e i r h o u s i n g b e f o r e d e p l o y m e n t b y s m a l l e l e c t r i c motors.
+
+                 The m a g n e t i c f i e l d s e x p e r i m e n t c o n s i s t s of a n e l e c t r o n i c s
+s u b a s s e m b l y located i n o n e of t h e m i s s i o n module e l e c t r o n i c s b a y s
+and f o u r m a g n e t o m e t e r s   -- t w o h i g h - f i e l d s e n s o r s a f f i x e d t o t h e
+s p a c e c r a f t and t w o l o w - f i e l d    s e n s o r s mounted o n a 13-meter                 (43-
+
+f o o t ) d e p l o y a b l e boom.      The boom, c o n s t r u c t e d of epoxy g l a s s ,
+s p i r a l l e d f r o m i t s stowed p o s i t i o n i n a n aluminum c y l i n d e r t o form
+a r i g i d t r i a n g u l a r mast w i t h one m a g n e t o m e t e r a t t a c h e d t o i t s e n d
+p l a t e a n d a n o t h e r p o s i t i o n e d 6 meters ( 2 0 f e e t ) closer t o t h e
+                                                                              -               -. .                 ~   --
+spacecraft.           The mast w e i g h s 2.26 k i l o g r a m s ( f i v e p o u n d s ) , a few
+o u n c e s less t h a n t h e c a b l i n g r u n n i n g i t s l e n g t h and c a r r y i n g power
+t o and d a t a from t h e m a g n e t o m e t e r s .          The boom h o u s i n g i s a 2.8-
+centimeter ( n i n e - i n c h ) d i a m e t e r c y l i n d e r , 66 c e n t i m e t e r s ( 2 6 i n c h e s )
+l o n g , s u p p o r t e d by t h e RTG o u t r i g g e r .       The mast u n c o i l s i n h e l i x
+f a s h i o n a l o n g a l i n e between t h e rear face of t h e h i g h - g a i n a n t e n n a
+and t h e RTC’ boom.
+                 The b a s i c s t r u c t u r e of t h e discarded p r o p u l s i o n m o d u l e
+was a 43.54-kilogram               (96-pound) aluminum semi-monocoque s h e l l .
+The c y l i n d e r , 99 c e n t i m e t e r s ( 3 9 i n c h e s ) i n d i a m e t e r a n d 89 c e n t i -
+meters ( 3 5 i n c h e s ) l o n g , was s u s p e n d e d below t h e m i s s i o n module
+s t r u c t u r e by a n eight-member           t u b u l a r t r u s s adapter.          The h o l l o w of
+
+t h e s t r u c t u r e c o n t a i n e d t h e s o l i d r o c k e t motor t h a t d e l i v e r e d t h e
+f i n a l powered s t a g e of f l i g h t .          The r o c k e t , which weighed 1 , 1 2 3
+kilograms (2,475 pounds) i n c l u d i n g 1,039 kilograms (2,290 pounds)
+o f p r o p e l l a n t , d e v e l o p e d a n a v e r a g e 15,300 pounds t h r u s t d u r i n g
+i t s 43-second        burn d u r a t i o n .
+                Mounted o n o u t r i g g e r s from t h e s t r u c t u r e were e i g h t
+h y d r a z i n e e n g i n e s t h a t provided a t t i t u d e c o n t r o l d u r i n g t h e solid-
+motor b u r n .      H y d r a z i n e f u e l was s u p p l i e d f r o m t h e m i s s i o n module.
+                A p a i r o f b a t t e r i e s and        a remote d r i v e r module f o r power-
+ing t h e valve d r i v e r s t o t h e thrust-vector-control                          e n g i n e s were
+p o s i t i o n e d o n t h e o u t e r f a c e of t h e c y l i n d r i c a l p r o p u l s i o n module
+structure.
+                 A four-square-foot              shunt radiator/science c a l i b r a t i o n
+t a r g e t f a c e s o u t w a r d f r o m t h e p r o p u l s i o n module t r u s s a d a p t e r
+ toward t h e s c a n p l a t f o r m .       The d u a l - p u r p o s e s t r u c t u r e i s a f l a t
+s a n d w i c h o f t w o aluminum r a d i a t i n g surfaces l i n i n g a honeycomb
+ core.      Through power c o l l e c t o r s a n d emitter r e s i s t o r s b e t w e e n t h e
+p l a t e s , a n y amount of t h e e l e c t r i c a l power from t h e RTGs c a n be
+ r a d i a t e d t o space a s h e a t .        The o u t e r s u r f a c e a l s o s e r v e s a s a
+ photometric c a l i b r a t i o n t a r g t ' t f o r t h e remote-sensing s c i e n c e
+ instruments on t h e scan platform.
+                 The s h u n t r a d i a t o r and t h e p r o p u l s i o n - m o d t i l e   t r u s s adapter
+
+ r e m a i n e d when t h e p r o p u l s i o n module was j e t t i s o n e d .
+
+                                                     -6-
+

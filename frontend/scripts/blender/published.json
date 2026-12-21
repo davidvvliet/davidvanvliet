@@ -733,7 +733,7 @@
   }
  },
  "voyager": {
-  "approved": "2026-12-19 20:33",
+  "approved": "2026-12-20 22:51",
   "inputs": {
    "blender.json": "7bbc071b6e396ec4",
    "build.py": "0a12b6dc0f17d4e0",
@@ -753,15 +753,15 @@
    "lib/sources.py": "425a2fcd692532e6",
    "lib/textures.py": "7daa18205cf41859",
    "lib/tiling.py": "b0228efca9931442",
-   "probes/voyager.py": "5f4b7f1289bf1077",
-   "refs/voyager/baked.jpg": "79bfb46db5c42f87",
-   "refs/voyager/baked.json": "ce4ba9345d41881f",
+   "probes/voyager.py": "7d4930a8382e47a4",
+   "refs/voyager/baked.jpg": "22b2651a98d32c66",
+   "refs/voyager/baked.json": "dc76189b5154c0ed",
    "refs/voyager/nasa-model-b.png": "66d9fc3028a3f924",
    "refs/voyager/record-cover-fit.json": "358b646cedb84579",
    "refs/voyager/record-cover-lines.png": "78558182cf65be34",
    "refs/voyager/record-cover.svg": "d119497467798282",
    "refs/voyager/tex_01.png": "20579bcb3a9da5e5",
-   "specs/voyager.json": "b033cf14d298fb12"
+   "specs/voyager.json": "3b9dfacf038096e6"
   }
  },
  "x15": {

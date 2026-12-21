@@ -5,8 +5,8 @@ import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
-import { packExhibit } from "../../app/models/batches";
-import { groupOf } from "../../app/models/parts";
+import { exhibitGroup, packExhibit } from "../../app/models/batches";
+import { powerAt, sequence } from "../../app/models/voyager";
 
 const bounds = (o: THREE.Object3D) => new THREE.Box3().setFromObject(o, true);
 const position = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3());
@@ -72,16 +72,44 @@ function airframe(scene: THREE.Group) {
     }
   }
 }
+function voyagerBus(scene: THREE.Group, packed: THREE.Group) {
+  assert(!scene.getObjectByName("hga"), "Exterior in bus download");
+  for (const [name, x, z] of [["tape_supply", .631, .330], ["tape_takeup", .508, .499]] as const) {
+    const pivot = packed.getObjectByName(name)!;
+    assert.equal(pivot.parent?.name, "recorder");
+    assert(position(pivot).distanceTo(new THREE.Vector3(x, .17, z)) < .002, "Reel off spindle");
+    const box = bounds(pivot);
+    pivot.rotation.y = Math.PI / 2;
+    assert(bounds(pivot).getCenter(new THREE.Vector3()).distanceTo(box.getCenter(new THREE.Vector3())) < .002);
+    pivot.rotation.y = 0;
+  }
+  const tank = bounds(scene.getObjectByName("hydrazine_sphere")!);
+  assert(Math.abs(tank.getSize(new THREE.Vector3()).x - .7112) < .002);
+  for (const bank of ["a", "b"] as const) {
+    for (const tape of [false, true]) {
+      const steps = sequence(tape, bank, tape ? 8 : -84);
+      for (const step of steps) assert(packed.getObjectByName(step.to), step.to);
+      assert.equal(steps[1].readout.length, 18);
+      assert.equal(steps[3].readout.length, 16);
+      assert(steps[4].readout.endsWith(tape ? "8918" : "FFEB"));
+    }
+  }
+  assert.equal(sequence(false, "b", 50)[3].readout, "0000000000110010");
+  assert.deepEqual([1977, 1997, 2023].map(powerAt), [475, 335, 225]);
+  for (let y = 1978; y <= 2023; y++) assert(powerAt(y) < powerAt(y - 1));
+}
+
 async function check(probe: string) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   loader.register(() => ({ name: "NoImages", loadMaterial: async () => new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }) }));
   const bytes = Uint8Array.from(readFileSync(`public/models/${probe}.glb`));
   const { scene } = await loader.parseAsync(bytes.buffer, "");
-  const packed = packExhibit(scene, probe);
+  const packed = packExhibit(scene, probe.replace("internal/", ""));
   sameBox(bounds(scene), bounds(packed));
   const before = count(scene), after = count(packed);
   assert.equal(before.triangles, after.triangles);
-  assert(after.draws < before.draws && after.draws <= 64, "Unexpected draw cost");
+  // Instruments sharing a finish may already be packed in Blender.
+  assert(after.draws <= 64 && (probe.startsWith("internal/") ? after.draws <= before.draws : after.draws < before.draws), "Unexpected draw cost");
   console.log(probe, after.triangles, "triangles,", before.draws, "draws to", after.draws);
   const pivot = (name: string) => {
     const src = scene.getObjectByName(name)!, dst = packed.getObjectByName(name)!;
@@ -90,12 +118,26 @@ async function check(probe: string) {
     sameBox(bounds(src), bounds(dst));
     return dst;
   };
-  if (probe === "perseverance") {
-    cameras(scene);
+  if (probe === "perseverance" || probe.endsWith("voyager")) {
+    if (probe === "perseverance") cameras(scene);
+    if (probe === "voyager") {
+      assert(bytes.length <= 1_290_000);
+      assert(readFileSync("public/models/grid/voyager.glb").length <= 180_000);
+      for (const name of ["science_boom", "scan_post", "golden_record"]) assert.equal(scene.getObjectByName(name)?.parent, scene);
+      assert(!scene.getObjectByName("tape_supply"));
+      // The inter-unit leads span the gap between the three housings.
+      const generators = [1, 2, 3].map(i => bounds(scene.getObjectByName("rtg_" + i + "_fins")!));
+      for (const fins of generators) assert(Math.abs(fins.max.x - fins.min.x - .406) < .001);
+      assert(generators[0].max.z < generators[1].min.z && generators[1].max.z < generators[2].min.z);
+    }
+    if (probe === "internal/voyager") {
+      assert(bytes.length <= 750_000);
+      voyagerBus(scene, packed);
+    }
     const assemblies = new Map<string, THREE.Box3>();
     scene.traverse(o => {
       if (!(o instanceof THREE.Mesh)) return;
-      const name = groupOf(o, scene);
+      const name = exhibitGroup(o, scene);
       assemblies.set(name, (assemblies.get(name) ?? new THREE.Box3()).union(bounds(o)));
     });
     assert.equal(packed.children.length, assemblies.size);
@@ -127,6 +169,6 @@ async function check(probe: string) {
   }
 }
 async function main() {
-  for (const probe of ["flyer", "lrv", "b29", "perseverance"]) await check(probe);
+  for (const probe of ["flyer", "lrv", "b29", "perseverance", "voyager", "internal/voyager"]) await check(probe);
 }
 void main();

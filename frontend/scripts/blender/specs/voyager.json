@@ -5,6 +5,55 @@
   "note": "Voyager 1 and 2 share one design. Frame (PDS host catalog): HGA boresight -z (dish faces Earth), science boom +y, RTG boom generally -y; the magnetometer boom is on the side opposite the science boom. Values marked 'NASA model' are measured from NASA 3D Resources 'Voyager Probe (B)' where no document gives them.",
   "sources": [
     {
+      "id": "voy_faq",
+      "title": "NASA, Voyager computers and memory",
+      "url": "https://science.nasa.gov/mission/voyager/frequently-asked-questions/",
+      "read": "2026-12-20",
+      "licence": "NASA, reference only"
+    },
+    {
+      "id": "voy_craft",
+      "title": "NASA, Voyager spacecraft systems",
+      "url": "https://science.nasa.gov/mission/voyager/spacecraft/",
+      "read": "2026-12-20",
+      "licence": "NASA, reference only"
+    },
+    {
+      "id": "voy_power",
+      "title": "NASA, Radioisotope Power Systems missions",
+      "url": "https://science.nasa.gov/planetary-science/programs/radioisotope-power-systems/missions/",
+      "read": "2026-12-20",
+      "licence": "NASA, reference only"
+    },
+    {
+      "id": "voy_tank_layout",
+      "title": "NASA Lewis Research Center, Titan/Centaur D-1T TC-6 Voyager Flight Data Report",
+      "url": "https://www.nasa.gov/wp-content/uploads/2025/06/tc-6-voyager-flight-data-report-1976.pdf",
+      "licence": "NASA technical report, reference only",
+      "read": "2026-12-20"
+    },
+    {
+      "id": "voy_computers",
+      "title": "James E. Tomayko, Computers in Spaceflight, The NASA Experience. NASA CR-182505",
+      "url": "https://ntrs.nasa.gov/api/citations/19880069935/downloads/19880069935_Optimized.pdf",
+      "licence": "NASA technical report, reference only",
+      "read": "2026-12-20"
+    },
+    {
+      "id": "voy_recorder",
+      "title": "NASA/JPL-Caltech, Voyager Digital Recorder",
+      "url": "https://science.nasa.gov/image-detail/voyager-digital-recorder/",
+      "licence": "NASA/JPL-Caltech image, reference only",
+      "read": "2026-12-20"
+    },
+    {
+      "id": "voy_radio",
+      "title": "Roger Ludwig and Jim Taylor, Voyager Telecommunications. JPL DESCANSO Article 4, March 2002",
+      "url": "https://descanso.jpl.nasa.gov/DPSummary/Descanso4--Voyager_new.pdf",
+      "licence": "NASA/JPL technical report, reference only",
+      "read": "2026-12-20"
+    },
+    {
       "id": "nssdca",
       "title": "NSSDCA: Voyager 1 (spacecraft and subsystems)",
       "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1977-084A",
@@ -117,6 +166,30 @@
       "saved": "refs/voyager/sources/travel_guide.txt"
     },
     {
+      "id": "voy_backgrounder",
+      "title": "NASA, Voyager Backgrounder (August 1981), release 81-116",
+      "url": "https://ntrs.nasa.gov/api/citations/19810023559/downloads/19810023559.pdf",
+      "read": "2026-12-20",
+      "licence": "GOV_PUBLIC_USE_PERMITTED (NTRS 19810023559)",
+      "saved": "refs/voyager/sources/voy_backgrounder.txt",
+      "note": "Structure and configuration, printed pp. 3–6."
+    },
+    {
+      "id": "jpl_rps_15_6",
+      "title": "Lee and Bairstow, JPL Publication 15-6, section 5.1.3, p. 26 (2015)",
+      "url": "https://ntrs.nasa.gov/api/citations/20160001769/downloads/20160001769.pdf",
+      "read": "2026-12-20",
+      "licence": "© 2015 California Institute of Technology. Government sponsorship acknowledged. Quoted only."
+    },
+    {
+      "id": "pia25782",
+      "title": "NASA/JPL-Caltech, Voyager’s RTG, Kennedy Space Center, PIA25782",
+      "url": "https://science.nasa.gov/photojournal/voyagers-rtg/",
+      "read": "2026-12-20",
+      "licence": "NASA/JPL-Caltech. Visual reference and colour samples only. No image redistributed.",
+      "credit": "NASA/JPL-Caltech, Voyager’s RTG, PIA25782 (exterior details and colour reference), https://science.nasa.gov/photojournal/voyagers-rtg/"
+    },
+    {
       "id": "nasa_tcm_2017",
       "title": "NASA, Voyager 1 Fires Up Thrusters After 37 Years (Dec 2017)",
       "url": "https://science.nasa.gov/missions/voyager-program/voyager-1-fires-up-thrusters-after-37-years",
@@ -130,7 +203,32 @@
     "note": "NASA 3D Resources 'Voyager Probe (B)', 1.72 MB, ~20k tris, metres. Matches documents within ~4% on dish, bus and magnetometer boom; its two whip antennas are 4.69 m, documents say 10 m, so it shortens them.",
     "source": "nasa_3d_voyager"
   },
+  "equipment": {
+    "source": [
+      "pds_insthost, Spacecraft Coordinate System, Telecommunications, AACS, CCS, FDS and Data Storage Subsystem",
+      "voy_backgrounder, pp. 3, 19 and 26. Ten aluminum bays, central titanium tank and thermal control",
+      "voy_tank_layout, fig. 3-1 and p. 13. Tank position above the equipment midplane",
+      "voy_computers, fig. 6-2 (JPL 360-751AC) for Voyager FDS, figs. 5-6 to 5-8 for the Viking predecessor of the CCS",
+      "voy_recorder, relative bed, spindle, flange hole and guide locations",
+      "voy_radio, p. 12 and table 3-3. Telecom in bays 1, 9 and 10, with two transponders"
+    ],
+    "bays": ["radio", "fds_b", "science", "fds_a", "ccs_a", "recorder", "ccs_b", "power", "aacs_b", "aacs_a"],
+    "first_azimuth_deg": 144,
+    "tank_z": 0.145,
+    "note": "Interpretive cutaway with covers removed. Number clockwise from Earth. PDS places bay 3 along +Y and bay 8 along -Y. On the existing NASA mesh these rays hit edges, so use adjoining faces 18 degrees clockwise. Bay 1 carries the transmitter. The transponder split between bays 9 and 10, placement of the computers, science electronics, recorder and conditioning hardware are illustrative. The tank centre height follows the launch drawing. Card counts, wire paths, fittings, DTR scale, spool roles, finishes and internal dimensions other than the tank diameter are estimates."
+  },
+  "joints": {
+    "tape_supply": {"min": -360, "max": 360},
+    "tape_takeup": {"min": -360, "max": 360}
+  },
   "dimensions": {
+    "tank_diameter": {
+      "value": 0.7112,
+      "object": "hydrazine_sphere",
+      "measure": "diameter",
+      "source": "voy_backgrounder, p. 19. 28 inches at 0.0254 m per inch",
+      "quote": "a 28-inch-diameter spherical titanium tank"
+    },
     "hga_diameter": {
       "value": 3.66,
       "object": "hga",
@@ -191,7 +289,7 @@
     },
     "rtg_diameter": {
       "value": 0.406,
-      "object": "rtg_1",
+      "object": "rtg_1_fins",
       "measure": "diameter",
       "tolerance": 0.05,
       "source": "nssdca",
@@ -201,7 +299,8 @@
         "quote": "overall diameter was 39.73 cm",
         "note": "NSSDCA chosen by the user."
       },
-      "note": "taken as the body (case) diameter: the NASA model's fins span 0.63 m around a ~0.45 m body, so 40.6 cm is not the fin span"
+      "also": {"source": "jpl_rps_15_6, section 5.1.3", "quote": "The MHW-RTG had a fin tip-to-tip diameter of 0.40 m"},
+      "note": "NSSDCA supplies the exact value. JPL confirms where to measure it. NASA model B exaggerates the width."
     },
     "rtg_length": {
       "value": 0.508,
@@ -242,6 +341,31 @@
     }
   },
   "facts": {
+    "viewer_simulation": {
+      "source": [
+        "voy_faq, two each of CCS, AACS and FDS. Word lengths and memory capacities",
+        "voy_craft, command, telemetry, power and attitude control roles",
+        "pds_insthost, 16 bit/s uplink, eight tracks, 7200 bit/s recorder mode, 0.05 degree sensor limit cycle, 475 W at launch and historical 12 W margin",
+        "nssdca, approximately 335 W at the start of 1997",
+        "voy_power, Voyager 1 output of 225 W in November 2023"
+      ],
+      "note": "The viewer connects the three historical power estimates with straight lines. Loads are hypothetical. The two walkthroughs illustrate data flow with synthetic words, timing, sensor responses, correction size and tape speeds. A/B paths compare pairs of computers. They do not represent active flight configurations."
+    },
+    "rtg_fins": {
+      "value": 6,
+      "source": "jpl_rps_15_6, section 5.1.3",
+      "quote": "with six radial fins"
+    },
+    "rtg_shell_ratio": {
+      "value": 0.70,
+      "source": "pia25782, upper housing viewed edge-on to a fin",
+      "note": "Estimate from the case width between the two fin roots relative to the 40.6 cm envelope. The six fins foreshorten the tip span in this view. Two banks of six fasteners per row, white leads, dark connectors and exposed end cradles follow the photograph. Cable paths and the fittings around the hidden sides are estimates."
+    },
+    "rtg_boom": {
+      "source": "voy_backgrounder, p. 4",
+      "quote": "The RTG boom is constructed of steel and titanium.",
+      "note": "The same page gives 40.6 cm diameter and 20 inches length. Retain the NSSDCA dimensions per housing. The 0.58 m length in JPL 15-6 is close to the module pitch in the reference model, but the reason for the difference is unconfirmed."
+    },
     "rtg_count": {
       "value": 3,
       "sources": [
@@ -379,24 +503,25 @@
       "note": "13 m (Behannon) back from the NASA model's boom tip (0.1, -12.7, 8.92) along that line; sits on the boom support truss"
     },
     "rtg_stack_inner_y": {
-      "value": -2.2,
-      "note": "slices of the NASA model along y"
+      "value": -2.70,
+      "note": "Voyager B tex_01, six repeated shell panels nearest the bus. The truss knot at -2.15 belongs to the outrigger."
     },
     "rtg_stack_outer_y": {
-      "value": -3.95,
-      "note": "slices of the NASA model along y"
+      "value": -4.481,
+      "note": "Centre of the outer disc in Voyager B. Scale the disc width to the documented fin envelope."
     },
     "rtg_stack_droop_deg": {
-      "value": 9.0,
-      "note": "slope of the slice centres from y -2.6 to -3.7, NASA model"
+      "value": -2.0,
+      "note": "The three sets of parallel panels rise 0.020 m per 0.572 m outward in Voyager B, frame 1 with dish centred on the z axis."
     },
     "rtg_stack_centre_z_at_inner": {
-      "value": -0.05,
-      "note": "slice centre at y -2.6, NASA model"
+      "value": -0.107,
+      "note": "Opposite fin roots at y -2.74 have centres z +0.094 and -0.308 m in Voyager B."
     },
-    "rtg_fin_span": {
-      "value": 0.63,
-      "note": "x extent of the RTG slices, NASA model (body ~0.45 there)"
+    "rtg_truss": {
+      "value": {"hinge": [0.237, -1.618, 0.328], "knuckle": [0.210, -2.151, 0.214], "stay": [0, -2.123, 0.092], "pitch": 0.572},
+      "source": "nasa_3d_voyager, Voyager B at frame 1",
+      "note": "PCA endpoints of the tex_01 struts in the region from bus to the three shells. Mirror pairs about the dish axis. Move the lower bus attachments apart to clear the magnetometer and whip housing. Inter-unit pitch from the axial repeats, lower triangular stays scaled and repositioned to meet the end brackets. The terminal disc and flared lower lip follow the outermost meshes. Hinge barrels, exact rod sections and cable routes are estimates."
     },
     "feed_platform": {
       "value": {
@@ -1107,13 +1232,25 @@
     "Surface finishes (gold/black blankets, bare metal): no document; photos needed.",
     "Whip directions relative to the booms: PRA paper Fig. 5 text unreadable; needs a visual check.",
     "RTG boom geometry, HGA depth, magnetometer boom angle and support truss: only from the NASA model.",
-    "MHW-RTG fin span: only from the NASA model (0.63 m).",
+    "RTG case width and end fittings are photographic estimates. The checks use the fin span and individual housing length.",
     "Golden record cover: what the Smithsonian's 1.3 cm depth includes, engraving depth and method, hub height, and the exact turn on the bus are not documented; the gold finish method is not given by NASA.",
     "Scan platform: which piece is which instrument (ISS narrow/wide cameras, IRIS, UVS, PPS); layout and sizes now from the NASA model.",
     "Bus details: what the boxes under the golden record and the two grille units on the bus top are (geometry from the NASA model). The panel under the bus is the optical calibration target and radiator (facts.under_panel_identity).",
     "Thrusters: positions, cluster layout and pointing of the 16 hydrazine thrusters are not in any opened source (facts.thrusters); NTRS 19810059702 and 19820062089 (AACS papers) may have them but list no PDF."
   ],
+  "materials": {
+    "rtg_case": {"hex": "#545355", "source": "pia25782, unshadowed upper housing flats between paired rows"},
+    "rtg_fin": {"hex": "#3c4040", "source": "pia25782, both outer fin faces on the upper housing"},
+    "rtg_stud": {"hex": "#ac9b90", "source": "pia25782, four round heads in the lower bank of the upper housing"},
+    "rtg_wire": {"hex": "#e3dad1", "source": "pia25782, insulated leads next to the upper connector"},
+    "rtg_port": {"hex": "#0d080a", "source": "pia25782, outer surface of the dark connector at top left"},
+    "rtg_steel": {"hex": "#b2aaa6", "source": "pia25782, crossbar between housings"},
+    "rtg_copper": {"hex": "#9f472f", "source": "pia25782, red-brown collar on the lower housing at left"},
+    "rtg_bright": {"hex": "#e6e7e4", "source": "pia25782, silver union above the collar at left"}
+  },
   "budget": {
+    "internal_triangles": 65000,
+    "internal_glb_bytes": 2300000,
     "triangles": 50000,
     "glb_bytes": 2000000,
     "note": "Raised from the 1.5 MB default (David, 2026-10-27, chose 'Raise to 2 MB') for the 2048 px projected atlas. The engraving stays at full resolution."
@@ -1132,6 +1269,10 @@
     "note": "fixed framing shared by our sheet and the reference sheet, so the two overlay; union of both models' bounds"
   },
   "closeups": [
+    {"name": "cutaway", "target": [0, 0, 0.08], "look": [-0.75, 0.58, -1.08], "radius": 0.89, "internal": true},
+    {"name": "recorder", "target": [0.569, -0.414, 0.18], "look": [-0.09, 0.06, -1], "radius": 0.213, "internal": true},
+    {"name": "computer", "target": [0.58, 0.416, 0.115], "look": [-0.65, -0.6, -1], "radius": 0.282, "internal": true},
+    {"name": "radio", "target": [-0.565, 0.41, 0.03], "look": [0.85, -0.36, -0.53], "radius": 0.334, "internal": true},
     {
       "name": "bus",
       "target": [
@@ -1163,17 +1304,27 @@
     },
     {
       "name": "rtg",
-      "target": [
-        0,
-        -2.9,
-        -0.1
-      ],
-      "look": [
-        -1,
-        0.2,
-        -0.3
-      ],
-      "radius": 1.1
+      "target": [0, -3.57, -0.08],
+      "look": [-1, 0.41, -0.35],
+      "radius": 1.05
+    },
+    {
+      "name": "rtg_end",
+      "target": [0, -4.15, -0.05],
+      "look": [0.78, 1, -0.43],
+      "radius": 0.48
+    },
+    {
+      "name": "rtg_link",
+      "target": [0, -3.25, -0.04],
+      "look": [-0.74, -0.42, -1],
+      "radius": 0.34
+    },
+    {
+      "name": "rtg_outrigger",
+      "target": [0, -1.85, 0.09],
+      "look": [-1, 0.49, 0.32],
+      "radius": 1.11
     },
     {
       "name": "mag_tip",

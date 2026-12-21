@@ -112,9 +112,21 @@
     "views": [{ "label": "Powerhead", "direction": [1, 0.26, 0.24], "target": [0.22, 3.78, 0], "radius": 0.72 }]
   },
   "voyager": {
-    "direction": [1, 0.28, 0.29], "target": [0, 0.57, 0], "radius": 3.1, "rim": true,
+    "cutaway": "cutaway",
+    "separated": { "direction": [1, 0.34, 0.30], "target": [0, 0.9, 0.4], "radius": 5.2 },
+    "interior": { "direction": [0.75, 1.08, 0.58], "target": [0, 0.04, 0], "radius": 0.98 },
+    "sections": [
+      { "label": "Bays", "direction": [0.001, 1, 0.01], "target": [0, 0.04, 0], "radius": 0.92 },
+      { "label": "Computers", "direction": [1, 0.91, -0.23], "target": [0.61, 0.055, -0.21], "radius": 0.48 },
+      { "label": "Explode", "direction": [0.74, 1.25, 0.48], "target": [0, 0.28, 0], "radius": 1.4 },
+      { "label": "Radio bay", "direction": [-0.81, 0.51, -0.59], "target": [-0.57, 0.04, -0.414], "radius": 0.38 },
+      { "label": "Tape deck", "direction": [0.81, 2.55, 0.59], "target": [0.57, 0.18, 0.414], "radius": 0.30 }
+    ],
+    "direction": [1, 0.28, 0.29], "target": [0, 0.57, 0.18], "radius": 3.78, "rim": true,
     "views": [
       { "label": "Scan platform", "direction": [1, 0.3, -0.4], "target": [0, 0.5, -3.6], "radius": 0.85 },
+      { "label": "RTGs", "direction": [1, 0.35, 0.41], "target": [0, -0.08, 3.57], "radius": 1.06 },
+      { "label": "Generator", "direction": [1, 0.46, 0.53], "target": [0, -0.058, 4.10], "radius": 0.395 },
       { "label": "Record", "direction": [1, 0.10, 0.09], "target": [0.89, 0, 0], "radius": 0.27 },
       { "label": "Full span", "direction": [0.28, 0.62, 1] }
     ]

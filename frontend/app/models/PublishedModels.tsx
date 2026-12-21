@@ -55,6 +55,7 @@ export default function PublishedModels({ models, circuit, dashboard }: {
   models: Published[]; circuit: string | null; dashboard: boolean;
 }) {
   const params = useSearchParams();
+  const [panel, setPanel] = useState<HTMLDivElement | null>(null);
   if (dashboard && params.has("dashboard")) return <ModelsDashboard />;
   const asked = params.get("probe");
   const model = models.find((m) => m.probe === asked);
@@ -70,12 +71,12 @@ export default function PublishedModels({ models, circuit, dashboard }: {
         </Header>
         <div className={styles.detail}>
           <div className={styles.viewCell}>
-            <Viewer key={probe} probe={probe} initialShot={initialShot} initialInside={!!model.internal && requested === "inside"} title={model.title} url={`/models/${probe}.glb`} breakdown={null} stale={false} explore={model.explore} focusable={model.focus} explodable={model.explode}
+            <Viewer key={probe} probe={probe} panel={panel} initialShot={initialShot} initialInside={!!model.internal && requested === "inside"} title={model.title} url={`/models/${probe}.glb`} breakdown={null} stale={false} explore={model.explore} focusable={model.focus} explodable={model.explode}
               internalUrl={model.internal ? `/models/internal/${probe}.glb` : undefined} insideFlip={model.insideFlip} light={model.light} play={model.play} />
             <Logos model={model} />
             <Photos probe={probe} />
           </div>
-          <Sources sources={model.sources} probe={probe} />
+          <Sources sources={model.sources} probe={probe} panel={setPanel} />
         </div>
       </div>
     );
@@ -170,9 +171,10 @@ const missions: Record<string, [string, string][]> = {
 };
 
 // The sources the model was built from (its spec's list), and how many of its values cite each.
-function Sources({ sources, probe }: { sources: Published["sources"]; probe: string }) {
+function Sources({ sources, probe, panel }: { sources: Published["sources"]; probe: string; panel: (host: HTMLDivElement | null) => void }) {
   return (
     <aside className={styles.sources}>
+      {probe === "voyager" && <div ref={panel} style={{ display: "contents" }} />}
       {missions[probe]?.map(([id, label]) => (
         <Link key={id} href={'/?launch=' + id} prefetch={false} className={styles.launch}>Launch {label} →</Link>
       ))}

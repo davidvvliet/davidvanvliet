@@ -65,9 +65,17 @@ export function batch(root: THREE.Group, meshes: THREE.Mesh[], record?: (mesh: T
   }
 }
 
-export const isExhibit = (probe: string) => ["lrv", "flyer", "b29", "perseverance"].includes(probe);
+export const isExhibit = (probe: string) => ["lrv", "flyer", "b29", "perseverance", "voyager"].includes(probe);
 
-const pivots = new Set(["bay_port", "bay_starboard", "propeller_left", "propeller_right"]);
+const pivots = new Set(["bay_port", "bay_starboard", "propeller_left", "propeller_right", "tape_supply", "tape_takeup"]);
+
+// Telecom spans three non-adjacent bays. Let each transponder travel
+// with its own bay while keeping the main radio rack separately selectable.
+export function exhibitGroup(node: THREE.Object3D, source: THREE.Group) {
+  const part = tagged(node);
+  if (part?.userData.assembly === "radio" && part.name.startsWith("transponder_")) return part.name;
+  return groupOf(node, source);
+}
 
 // Unlike a rigid gallery card, the detail view retains the aircraft pivots,
 // nested camera joints and the separately selectable Perseverance assemblies.
@@ -76,9 +84,24 @@ export function packExhibit(source: THREE.Group, probe: string) {
   const scene = new THREE.Group();
   const groups = new Map<string, THREE.Group>();
   const meshes = new Map<THREE.Group, THREE.Mesh[]>();
+  const assemblies = probe === "perseverance" || probe === "voyager";
   function visit(node: THREE.Object3D, root: THREE.Group) {
     if (!node.visible) return;
-    if (pivots.has(node.name) || typeof node.userData.joint_move_to === "number") {
+    const joint = pivots.has(node.name) || typeof node.userData.joint_move_to === "number";
+    // Reels turn within the selectable recorder, so establish the parent
+    // assembly before preserving the pivot and batching its descendants.
+    if (assemblies && root === scene && (joint || node instanceof THREE.Mesh)) {
+      const name = exhibitGroup(node, source);
+      if (!groups.has(name)) {
+        const part = new THREE.Group();
+        part.name = name;
+        part.userData = { ...tagged(node)?.userData, assembly: name };
+        groups.set(name, part);
+        scene.add(part);
+      }
+      root = groups.get(name)!;
+    }
+    if (joint) {
       const pivot = new THREE.Group();
       pivot.name = node.name;
       pivot.userData = { ...node.userData };
@@ -89,17 +112,6 @@ export function packExhibit(source: THREE.Group, probe: string) {
       root = pivot;
     }
     if (node instanceof THREE.Mesh) {
-      if (probe === "perseverance") {
-        const name = groupOf(node, source);
-        if (!groups.has(name)) {
-          const part = new THREE.Group();
-          part.name = name;
-          part.userData = { ...tagged(node)?.userData, assembly: name };
-          groups.set(name, part);
-          scene.add(part);
-        }
-        root = groups.get(name)!;
-      }
       if (!meshes.has(root)) meshes.set(root, []);
       meshes.get(root)!.push(node);
     }
