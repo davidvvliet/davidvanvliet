@@ -626,7 +626,7 @@
   }
  },
  "superheavy": {
-  "approved": "2026-12-19 20:21",
+  "approved": "2026-12-20 21:12",
   "inputs": {
    "blender.json": "7bbc071b6e396ec4",
    "build.py": "0a12b6dc0f17d4e0",
@@ -646,9 +646,9 @@
    "lib/sources.py": "425a2fcd692532e6",
    "lib/textures.py": "7daa18205cf41859",
    "lib/tiling.py": "b0228efca9931442",
-   "probes/superheavy.py": "351268e2bc454cb3",
+   "probes/superheavy.py": "d0ada839e974c157",
    "specs/raptor3.json": "9fabfac5dc1407d3",
-   "specs/superheavy.json": "ae58d19fba853589"
+   "specs/superheavy.json": "280736d0195e7260"
   }
  },
  "voyager": {

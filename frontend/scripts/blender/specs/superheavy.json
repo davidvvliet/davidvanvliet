@@ -9,7 +9,7 @@
   "engines": [
     "raptor3"
   ],
-  "note": "SpaceX Super Heavy, Starship V3 (Block 3) booster, as first flown on Flight 12 (booster B19; SpaceX photo names), on its own without the ship. Dry, unfuelled (no frost). Frame: z up, the engine bell exits at z = 0, the axis on x = y = 0. +x is the side the ship's heat shield faces (the heat-shield-side grid fin), away from the launch tower; -x faces the tower. y completes a right-handed frame. No reference 3D model exists (see reference_model): the layout comes from the sources below and from SpaceX photos, scaled by the 9 m diameter. The ship is its own model (starship).",
+  "note": "SpaceX Super Heavy, Starship V3 (Block 3) booster, as first flown on Flight 12 (booster B19; SpaceX photo names), on its own without the ship. Dry, unfuelled (no frost). Frame: z up, the three centre bell exits at z = 0, the axis on x = y = 0. +x is the side the ship's heat shield faces (the heat-shield-side grid fin), away from the launch tower; -x faces the tower. y completes a right-handed frame. The reconstruction uses the sources below, SpaceX photos scaled by the 9 m diameter, and community measurements where the vehicle was obscured. The ship is its own model (starship).",
   "sources": [
     {
       "id": "spacex_v3",
@@ -72,8 +72,8 @@
     {
       "id": "photo_pad_f13",
       "title": "SpaceX, Flight 13 stack on Pad 2 at sunset (Flight_13_Website_Desktop_6.jpg, 2600 x 1200; near-side view from a distance)",
-      "url": "https://sxcontent9668.azureedge.us/cms-assets/assets/Flight_13_Website_Desktop_6_c571da0ca7.jpg",
-      "read": "2026-10-28",
+      "url": "https://content.spacex.com/cms-assets/assets/Flight_13_Website_Desktop_6_c571da0ca7.jpg",
+      "read": "2026-12-20",
       "licence": "SpaceX copyright (licence not stated); used for measuring only, not in the repo",
       "saved": "",
       "credit": "SpaceX, photo of the Flight 13 Starship stack on Pad 2 (proportions, flaps, hot-stage ring)"
@@ -81,8 +81,8 @@
     {
       "id": "photo_pad_f13_close",
       "title": "SpaceX, Flight 13 ship and booster top on Pad 2 (Flight_13_Website_Mobile_4.jpg, 840 x 1200; from below)",
-      "url": "https://sxcontent9668.azureedge.us/cms-assets/assets/Flight_13_Website_Mobile_4_319abe7e02.jpg",
-      "read": "2026-10-28",
+      "url": "https://content.spacex.com/cms-assets/assets/Flight_13_Website_Mobile_4_319abe7e02.jpg",
+      "read": "2026-12-20",
       "licence": "SpaceX copyright (licence not stated); used for measuring only",
       "saved": "",
       "credit": "SpaceX, close photo of the Flight 13 ship on Pad 2 (grid fins)"
@@ -90,8 +90,8 @@
     {
       "id": "photo_wdr",
       "title": "SpaceX, Flight 12 wet dress rehearsal, leeward side (20260511_Wet_Dress_Actual-2.jpg, 5272 x 3948)",
-      "url": "https://sxcontent9668.azureedge.us/cms-assets/assets/20260511_Wet_Dress_Actual_2_259bcb3ae9.jpg",
-      "read": "2026-10-28",
+      "url": "https://content.spacex.com/cms-assets/assets/20260511_Wet_Dress_Actual_2_259bcb3ae9.jpg",
+      "read": "2026-12-20",
       "licence": "SpaceX copyright (licence not stated); used for measuring only",
       "saved": "",
       "credit": "Material colours sampled from a SpaceX photo of the Flight 12 wet dress rehearsal"
@@ -99,8 +99,8 @@
     {
       "id": "photo_b19_lift",
       "title": "SpaceX, B19 lifted onto Pad 2: hot-stage ring and grid fins (B19_Lift_Pad2_2603083611.jpg, 12125 x 6820)",
-      "url": "https://sxcontent9668.azureedge.us/cms-assets/assets/B19_Lift_Pad2_2603083611_083bb17256.jpg",
-      "read": "2026-10-28",
+      "url": "https://content.spacex.com/cms-assets/assets/B19_Lift_Pad2_2603083611_083bb17256.jpg",
+      "read": "2026-12-20",
       "licence": "SpaceX copyright (licence not stated); used for measuring only",
       "saved": "",
       "credit": "SpaceX, photo of Booster 19 at Pad 2 (grid fins, hot stage)"
@@ -108,8 +108,8 @@
     {
       "id": "photo_b19_transport",
       "title": "SpaceX, B19 in the high bay at Starbase (B19_Transport_2603083576.jpg, 11316 x 6365)",
-      "url": "https://sxcontent9668.azureedge.us/cms-assets/assets/B19_Transport_2603083576_1cc29f2c4f.jpg",
-      "read": "2026-10-28",
+      "url": "https://content.spacex.com/cms-assets/assets/B19_Transport_2603083576_1cc29f2c4f.jpg",
+      "read": "2026-12-20",
       "licence": "SpaceX copyright (licence not stated); used for measuring only, not in the repo",
       "saved": "",
       "credit": "SpaceX, photo of Booster 19 in the high bay (raceway, pipes)"
@@ -163,11 +163,61 @@
       "read": "2026-10-29",
       "licence": "this repo",
       "saved": ""
+    },
+    {
+      "id": "vehicle_summary",
+      "title": "SpaceX, Vehicle Summary, slide 20 of the National Academies presentation",
+      "url": "https://www.nationalacademies.org/cdn/materials/a1f3af75-9ea8-40f0-a966-3ae70c7112e0#page=20",
+      "read": "2026-12-20",
+      "licence": "SpaceX copyright, dimensions only",
+      "saved": "",
+      "credit": "SpaceX, Vehicle Summary (V3 dimensions)"
+    },
+    {
+      "id": "v3_measurements",
+      "title": "spacecraft-models, Starship and Super Heavy dimensions (community photo measurements, revision f068ee8)",
+      "url": "https://github.com/spacecraft-models/starship/blob/f068ee8a5f527dc8f2934adf9367050f3e42ddba/dimensions.md",
+      "read": "2026-12-20",
+      "licence": "Publicly reported measurements only. No code, images or meshes used.",
+      "saved": "",
+      "credit": "spacecraft-models, Super Heavy V3 photo measurements (estimates)"
+    },
+    {
+      "id": "nsf_fin",
+      "title": "Max Evans, V3 fin and truss close-up for NASASpaceflight",
+      "url": "https://www.nasaspaceflight.com/wp-content/uploads/2026/05/2Q5A8394-wmarked.jpg",
+      "read": "2026-12-20",
+      "licence": "Copyright NASASpaceflight, visual reference only",
+      "saved": ""
+    },
+    {
+      "id": "nsf_b20_aft",
+      "title": "Colleen Liedtke, Booster 20 engine section for NASASpaceflight",
+      "url": "https://www.nasaspaceflight.com/wp-content/uploads/2026/07/Booster-20-Engines-scaled.jpg",
+      "read": "2026-12-20",
+      "licence": "Copyright NASASpaceflight, visual reference only",
+      "saved": ""
+    },
+    {
+      "id": "nsf_aft",
+      "title": "Max Evans, V3 installed engines for NASASpaceflight",
+      "url": "https://www.nasaspaceflight.com/wp-content/uploads/2026/05/2Q5A8810-wmarked-scaled.jpg",
+      "read": "2026-12-20",
+      "licence": "Copyright NASASpaceflight, visual reference only",
+      "saved": ""
+    },
+    {
+      "id": "nsf_b19_aft",
+      "title": "Colleen Liedtke, B19 aft section before engine installation for NASASpaceflight",
+      "url": "https://www.nasaspaceflight.com/wp-content/uploads/2026/02/COLLEEN_-_CRL00220-scaled.jpg",
+      "read": "2026-12-20",
+      "licence": "Copyright NASASpaceflight, visual reference only",
+      "saved": ""
     }
   ],
   "reference_model": {
     "url": "",
-    "note": "Searched gh api repos/nasa/NASA-3D-Resources on 2026-10-28: no SpaceX vehicle. No official 3D model. NASA's 3D Resources has no Starship; the models online are third-party marketplace models, not sources."
+    "note": "No official SpaceX 3D file identified in NASA 3D Resources. Geometry built procedurally. No third-party meshes used."
   },
   "dimensions": {
     "height": {
@@ -178,15 +228,19 @@
       ],
       "measure": "z",
       "tolerance": 0.01,
-      "source": "wiki_starship",
-      "quote": "Super Heavy was initially 71 m (233 ft) tall (in its Block 1 and Block 2 design, now retired), while Block 3 Super Heavy is 72.3 meters tall.",
+      "source": "vehicle_summary",
+      "quote": "BOOSTER HEIGHT (m) 71 71 72.3 81",
       "also": [
+        {
+          "source": "wiki_starship",
+          "quote": "Block 3 Super Heavy is 72.3 meters tall."
+        },
         {
           "source": "sfn_b21",
           "quote": "The stainless-steel booster stands 236 feet tall (72 meters) and boasts a diameter of 9 m (29.5 ft)."
         }
       ],
-      "note": "z extent from the lowest engine bell to the top of the hot-stage ring."
+      "note": "V3 column. Lowest nozzle exits to the ship mating plane, as agreed with David."
     },
     "diameter": {
       "value": 9.0,
@@ -201,6 +255,24 @@
           "quote": "Diameter (m) 9 9"
         }
       ]
+    },
+    "installed_throat": {
+      "value": 0.2216,
+      "object": "booster_engine_13_nozzle",
+      "measure": "throat_diameter",
+      "tolerance": 0.01,
+      "source": "faa_plume",
+      "quote": "Throat Radius (in) 4.362",
+      "note": "Proxy for the Raptor 3 in the inspection model, not a published V3 throat size."
+    },
+    "installed_length": {
+      "value": 1.526,
+      "object": "booster_engine_00_nozzle",
+      "measure": "length",
+      "tolerance": 0.01,
+      "source": "faa_plume",
+      "quote": "Nozzle throat to exit length (in) 60.06",
+      "note": "Same proxy as the inspection model."
     }
   },
   "facts": {
@@ -232,7 +304,7 @@
       ],
       "source": "nsf_block3_mars",
       "quote": "Currently, the center engines are 120 degrees apart and symmetrical. Block 3 will be 108, 108, and 140 degrees apart, resulting in an unsymmetrical layout.",
-      "note": "As quoted the three gaps add to 356 degrees, not 360: 144 is what closes the circle. See open_questions."
+      "note": "The third gap must be 144 degrees to close the circle. See decided."
     },
     "no_engine_shrouds": {
       "value": true,
@@ -288,36 +360,44 @@
       "source": "photo_pad_f13: ship and booster both 80.5 px wide (9 m). Along the axis the photo reads short against the ascent photo (ship 47.7 m vs 52.6 m), so it seems squashed vertically: lengths there are scaled by the 52.1 m ship (0.122 m/px), widths by the diameter (0.1118 m/px). The hot-stage ring then measures 3.8 m, matching nsf_pad2's 'nearly four-meter' ring."
     },
     "engines_below_skirt": {
-      "value": 3.56,
+      "value": 3.25,
       "unit": "m",
-      "source": "photo_booster_base: the aft skirt's bottom edge (y 290) is about 205 px (2.81 m) above the outer bells' exits (y 495), which sit outer_raised (0.75 m) above the inner exits. photo_booster_base, scaled by the outer bells' exits (raptor3: 1.321 m outside, about 96 px, so about 13.7 mm/px). Estimated."
+      "source": [
+        "photo_booster_base: outer bell exits about 2.81 m below the skirt.",
+        "v3_measurements: B19/B20 outer exits about 2.75 m below the skirt, about 0.5 m above the centre trio. The centre exits define model zero."
+      ]
     },
     "chines": {
       "value": {
-        "count": 4,
         "angles_deg": [
-          -55,
-          35,
-          125,
-          -145
+          59,
+          160,
+          200,
+          301
+        ],
+        "tops": [
+          29.3,
+          37.3,
+          37.3,
+          29.3
         ],
         "width": 1.0,
-        "stands_out": 0.9,
-        "top_above_aft_end": 28.0,
+        "stands_out": 1.35,
         "top_chamfer": 1.5
       },
       "unit": "m",
       "source": [
-        "photo_pad_f13 (lower-booster crop x 1244-1448, y 706-1151 of the 2600 px photo; the 9 m body is about 80 px across): box-section fairings, not thin fins: one faces the camera about 0.42 of the half-width left of centre and about 1.0 m wide, others stand out about 0.9 m past both edges. The grid fins place the camera about 30 degrees toward -y from the windward fin (the near fin sits about 0.5 of the half-width right of centre, the left fin at the left edge, the right one at the right edge and lower, so on the far side). Four fairings 90 degrees apart fit all three: -55, 35, 125 (hidden) and -145 degrees. Top 28 m kept from the earlier estimate: photo_pad_f13: strakes on both sides of the lower booster from y 885 (left) and 945 (right) down past the mount top (y 1140), standing out about 8 px (0.9 m); photo_f12_ascent shows one from about 31 m above the aft end. Estimated: 28 m for both.",
-        "render_b3_booster shows the same: three in view, about 1.1 m wide and out, tops chamfered over about 1.5 m, about 26 m above the aft end."
+        "photo_pad_f13: taller pair on tower side. Approximate 1 m width and 1.5 m top ramp.",
+        "v3_measurements: triangulated with B20 lift and B21 ascent. Angles within about 5 degrees. Tops estimated at 28.8 and 36.8 m above outer bells. Bevels, panel spacing and lower cut angle illustrative.",
+        "nsf_b19_aft: bright corrugated panel covers and upward sloping lower faces on the short visible sections."
       ]
     },
     "raceway": {
       "value": {
         "width": 0.25,
-        "stands_out": 0.2,
-        "angle_from_x_deg": 9,
-        "fairing_top_below_top": 7.5,
+        "stands_out": 0.32,
+        "angle_from_x_deg": 180,
+        "fairing_top_below_top": 4.27,
         "fairing_length": 5.6,
         "fairing_width": 0.6,
         "fairing_point": 1.36,
@@ -332,15 +412,18 @@
             0.22
           ],
           "top_below_top": [
-            8.0,
-            7.7
+            4.98,
+            4.6
           ],
           "stands_out": 0.3,
           "clamp_spacing": 1.8
         }
       },
       "unit": "m",
-      "source": "photo_pad_f13 (same crop as from_photos.chines): a line of pipe clamps the full length of the booster about 0.63 of the half-width right of centre, so 39 degrees from the camera's azimuth (-30, see from_photos.chines): 9 degrees, just under the windward fin as photo_b19_transport shows. (Earlier read as 17 degrees toward -y: that line was the edge of the fairing facing the camera.) Shape from photo_b19_transport (raceway crop x 6385-7112, y 2263-4526; the 9 m body is 2667 px across, 0.0034 m/px, and the 1.83 m rings measure 1.88 m along it): below its top the raceway is about 45 px (0.25 m) wide; at the top it swells into a fairing about 110 px (0.6 m) wide and 5.6 m long, its pointed top 1.36 m long, just under the heat-shield-side grid fin (the photo looks up from below, so heights scaled from it are unreliable: the tip is placed 0.1 m under the fin's bottom, grid_fin), tapering into the raceway over 0.5 m. Two pipes run beside it, 0.14 and 0.22 m across, about 0.6 and 1.0 m round from it (on the far side from the camera: 7.9 and 12.2 degrees), on clamps about every 1.8 m; both bend into the tank just under the fin, the wider one through a port. The pipes run on past the bottom of the photo; built down the raceway's whole length (assumed). Pipe stand-off estimated. The width 0.5 m estimated earlier from the pad photo was the raceway with its pipes.",
+      "source": [
+        "v3_measurements: tower-side raceway 178 ± 4 degrees ends about halfway down. The pipe run below the centre band is uncertain.",
+        "photo_b19_transport, x 6385–7112 y 2263–4526: pointed 0.6 m wide raceway cover, paired clamped pipes with elbows, based on 2667 px hull. Cover length about 5.6 m by scaling the 1.83 m hull rolls. Top placed near the ports, under the crown. Panel collars and fasteners estimated."
+      ],
       "also": [
         {
           "source": "photo_b19_transport, raceway crop x 6385-7112, y 2263-4526",
@@ -357,7 +440,7 @@
         "rib_depth": 0.015
       },
       "unit": "m",
-      "source": "photo_pad_f13: a ribbed band round the booster at y 760-772 (28.2 to 29.6 m below the ring top at 0.122 m/px); photo_f12_ascent shows it dark, about 0.37 of the booster's length from the top (26.8 m). Estimated: 28 m, 1.5 m tall. Relief shading on the band is estimated. Ribs about 0.18 m apart with 0.015 m depth make the unresolved pattern visible in close views."
+      "source": "photo_pad_f13: ribbed band at y 760 to 772, about 28.2 to 29.6 m below the ring top. Relief and spacing estimated."
     },
     "hot_stage_ring_height": {
       "value": 3.8,
@@ -366,41 +449,54 @@
     },
     "hot_stage_struts": {
       "value": {
-        "v_pairs": 18,
-        "strut_diameter": 0.19,
-        "dome_height": 1.75
+        "v_pairs": 20,
+        "strut_diameter": 0.205,
+        "dome_height": 1.9
       },
       "unit": "m",
-      "source": "photo_b19_lift (crop 700-1220 x 170-520 of the 1600 px view): 9 strut feet across the visible half, so about 18 around; the top ring sits on the strut tops; the methane dome rises about 2.2 m above the tank's top edge (100 px below the ring top on a 680 px / 9 m body). Estimated. Strut diameter revised: photo_b19_lift (crown crop x 6062-8270, y 1299-2598 of the 12125 px photo, viewed at 0.00683 m/px: the 9 m body is 1330 px across) shows the struts about 28 px (0.19 m) across mid-length. Dome height revised: in the crown crop the dome's top is 222 px (1.52 m) below the ring's top, so 3.27 - 1.52 = 1.75 m above its base."
+      "source": [
+        "photo_b19_lift: about nine unobscured brackets across visible half, tube widths about 0.19 m.",
+        "v3_measurements: B20 lift and fin close-up resolve 20 brackets, 40 tubes, estimated 0.2 to 0.25 m across. Dome rise 1.9 ± 0.3 m.",
+        "photo_b19_transport: overlapping steel thermal cap, petal edges, rivet fields, perimeter webs and triangular bolt groups. Fasteners, weld patterns and number of repeats approximated."
+      ]
     },
     "grid_fin": {
       "value": {
-        "stands_out": 4.0,
-        "thickness": 1.2,
-        "top_below_booster_top": 6.2,
-        "width": 4.0,
-        "pitch": 0.57,
-        "notch": 0.35,
-        "wall": 0.05
+        "stands_out": 4.2,
+        "width": 3.5,
+        "root": 0.29,
+        "thickness": 0.53,
+        "top_below_booster_top": 6.68,
+        "notch": 0.215,
+        "wall": 0.016,
+        "cant": 0.033
       },
       "unit": "m",
-      "source": "photo_pad_f13_close: the side fins stand out about 105 px from a 230 px (9 m) body and are about 30 px thick; photo_pad_f13: the fins' tops are about 51 px below the top of the hot-stage ring. Estimated: the close photo looks up from below, so expect a few percent of error. Shape: a grid of cells in a flat box, wider than it stands out, its outer edge serrated (photo_b19_lift). Width along the circumference: the heat-shield-side fin in photo_pad_f13_close is about 100 px wide on the 230 px body, 3.9 m. photo_b19_lift shows both side fins at the same height, about 5.8 m below the top (pad photo 6.2 m). Lattice: photo_b19_lift shows the fins' edges serrated, about 11 teeth along 342 px of a 680 px (9 m) body, so a tooth every 0.41 m; with walls at +-45 degrees, teeth fall every pitch/sqrt2 along an edge, so a wall spacing of 0.57 m. The teeth are cut about 0.35 m deep on the bottom edge; the top edge looks straight in the photo, so it isn't notched. Wall thickness 0.05 m estimated."
+      "source": [
+        "photo_b19_transport: octagonal outline, continuous scalloped bottom edge, straight upper lattice and diamond cells.",
+        "photo_pad_f13_close: visible side fin projection about 105 px on a 230 px hull.",
+        "v3_measurements: about eight cells across, 3.9 m from pod to tip and about half a metre deep. Centreline 65.35 ± 0.5 m above outer exits. Pitch based on the diamond count. Rudder blade cant, notch depth, turned edges and two lift shoes estimated.",
+        "render_b3_booster: three fins shown on the full V3 stack.",
+        "nsf_fin: straight upper lip, deep arc cutouts, exposed serrated underside. Pod and forebody scale checked by landmark camera fit. Fitted original 8058 px photo to 12 landmarks. Bright sky and tower prevent direct silhouette comparison."
+      ]
     },
     "weld_lines": {
       "value": {
         "line": 0.02,
-        "darken": 0.8,
-        "rings": 7,
-        "shade_spread": 0.04,
+        "rings": 4,
+        "repeat": 5,
         "bead": 0.0018,
         "ripple": 0.005
       },
       "unit": "m",
-      "source": "photo_wdr: the weld lines between the 1.83 m steel rings show in every photo but are under a pixel wide; line width (20 mm) and how dark (0.8 as bright as the steel) estimated. photo_b19_transport shows neighbouring rings differing slightly in brightness (each rolled from its own sheet): each ring's brightness is varied by up to 4%, over a 7-ring repeat (estimated). Surface shading estimate only. A 1.8 mm highlight on the weld bead and up to 5 mm of shallow sheet waviness break the reflections at each ring. The 4% brightness envelope repeats every seven rings. The material simulates the relief, the measured shell is unchanged."
+      "source": [
+        "photo_wdr: fine seams visible between the 1.83 m rings.",
+        "photo_b19_lift: columns of spot welds and paired weaving vertical seams, staggered every two rolls. Beads, heat tint, spacing and distortion approximated for the viewer, slightly enlarged for readability."
+      ]
     },
     "hot_stage_crown": {
       "value": {
-        "ring_height": 0.2,
+        "ring_height": 0.268,
         "ring_thickness": 0.06,
         "strut_end_diameter": 0.08,
         "taper_top": 0.4,
@@ -414,85 +510,111 @@
           "base": 0.15
         },
         "steel_brackets_deg": [
-          120,
-          200,
-          220
+          126,
+          198,
+          216
         ],
         "height": 3.27
       },
       "unit": "m, degrees from +x",
-      "source": "photo_b19_lift (crown crop x 6062-8270, y 1299-2598 of the 12125 px photo, viewed at 0.00683 m/px: the 9 m body is 1330 px across): the top ring is a flat band about 30 px (0.2 m) tall; the struts are round tubes tapering over about 60 px (0.4 m) at the top and 80 px (0.55 m) at the bottom to about 12 px (0.08 m); each pair's feet meet at the tank's top edge in a bracket about 50 px (0.34 m) wide and 130 px (0.9 m) tall: most are dark forks, some steel boxes on a gold base. The camera looks from the tower side (the two side fins are at the limbs, the windward fin hidden), so the crop's centre is 180 degrees; the steel boxes are at about 120, 200 and 220 degrees, the visible forks at 140, 160, 180, 240 and 260. The far side isn't seen: built with forks. Ring thickness and bracket depth estimated. Height from the dome's base (where the strut feet meet, crop y 490) to the ring's top (y 40): 450 px, 3.07 m, plus the 0.2 m ring: 3.27 m. The pad photo's 3.8 m (hot_stage_ring_height) runs to the bottom of the crown, the brackets included, and agrees within its resolution."
+      "source": [
+        "photo_b19_lift (crown crop x 6062-8270, y 1299-2598 of the 12125 px photo, viewed at 0.00683 m/px: the 9 m body is 1330 px across): the top ring is a flat band about 30 px (0.2 m) tall; the struts are round tubes tapering over about 60 px (0.4 m) at the top and 80 px (0.55 m) at the bottom to about 12 px (0.08 m); each pair's feet meet at the tank's top edge in a bracket about 50 px (0.34 m) wide and 130 px (0.9 m) tall: most are dark forks, some steel boxes on a gold base.",
+        "v3_measurements: 20 attachment points, estimated 3 m clear truss. Here the crown measures 3.27 m including its band. Steel brackets aligned to the nearest visible photo positions and other brackets inferred as dark clevises.",
+        "photo_b19_transport: band appears slightly deeper than the side-on lift measurement, taken as 0.268 m between the lift and stacked estimates."
+      ]
     },
     "crown_ports": {
       "value": {
         "angles_deg": [
+          0,
+          90,
           139,
-          197,
-          235
+          187.9,
+          192.2,
+          235,
+          270
         ],
-        "below_tank_top": 1.67,
-        "plate_diameter": 0.82,
-        "port_diameter": 0.34
+        "below_top": 4.86,
+        "plate_diameter": 0.79,
+        "port_diameter": 0.34,
+        "feed_angles": [
+          187.9,
+          192.2
+        ]
       },
       "unit": "m, degrees from +x",
-      "source": "photo_b19_lift (crown crop x 6062-8270, y 1299-2598 of the 12125 px photo, viewed at 0.00683 m/px: the 9 m body is 1330 px across): three round ports, each in an octagonal plate about 120 px (0.82 m) across with a 50 px (0.34 m) port, 245 px (1.67 m) below the tank's top edge, at crop x 265, 895 and 1250 (body axis x 705, half-width 665 px): 139, 197 and 235 degrees. The far side isn't seen."
+      "source": [
+        "photo_b19_lift: port collars approximately 0.8 m wide, outer positions above the grid fins uncertain.",
+        "photo_b19_transport: paired pipe attachments on the tower side.",
+        "v3_measurements: ports about two metres above the visible fin pods. Locations on obscured side inferred."
+      ]
     },
     "grid_fin_mount": {
       "value": {
-        "diameter": 0.9,
+        "diameter": 1.16,
         "stands_out": 0.3,
-        "bevel": 0.04
+        "bevel": 0.04,
+        "teeth": 60
       },
       "unit": "m",
-      "source": "photo_b19_lift (fin crop x 5542-9180, y 2598-3810, 0.0113 m/px): each fin turns on a round geared mount on the body at its root, about 80 px (0.9 m) across. How far it stands out estimated. A stepped collar and 40 mm bevel are estimates for the shape inside that envelope."
+      "source": [
+        "photo_b19_transport: toothed flange and slatted collar. Tooth count estimated from visible arc, stand-off and bevels approximated.",
+        "v3_measurements: pod about 1.2 m in diameter."
+      ]
     },
     "aft_manifold": {
       "value": {
         "skirt_height": 0.55,
-        "skirt_r": 5.0,
         "holes": 20,
         "hole": [
           0.16,
           0.27
         ],
-        "ring_height": 0.34,
-        "ring_r": 5.08,
-        "band_height": 1.5,
-        "band_r": 4.98,
+        "ring_height": 0.2,
+        "band_height": 1.45,
         "tubes": [
           [
-            0.11,
-            0.12
-          ],
-          [
-            0.45,
+            0.03,
             0.14
           ],
           [
-            1.15,
-            0.12
+            0.38,
+            0.09
           ],
           [
-            1.45,
-            0.12
+            0.93,
+            0.095
+          ],
+          [
+            1.18,
+            0.105
+          ],
+          [
+            1.41,
+            0.11
           ]
         ],
         "clamps": 40,
         "clamp": [
-          0.25,
-          0.48,
-          0.2
+          0.22,
+          0.45,
+          0.15
         ],
-        "clamps_at": 0.69,
+        "clamps_at": 0.61,
         "pipes_at": [
+          0.5,
           0.6,
-          0.69,
-          0.78
+          0.7
         ],
-        "pipe_d": 0.045
+        "pipe_d": 0.05
       },
       "unit": "m",
-      "source": "photo_booster_base, from the bottom up: a skirt round the outer engines' tops (y 290-250, about 730 px or 10.0 m across) with a square hole about 12 x 20 px between each pair of engines (20); a thick ring (y 250-225, 741 px, 10.15 m); then a band of tubes (y 225-115, up to 760 px across): tubes at y 217, 192 (thickest, bright collars), 140 and 113, and clamp blocks about 18 x 35 px centred at y 175, about 58 px apart at the middle of the face (so about 40 round), with three thin pipes between them. photo_booster_base, scaled by the outer bells' exits (raptor3: 1.321 m outside, about 96 px, so about 13.7 mm/px). Estimated."
+      "source": [
+        "photo_booster_base: square openings between engines, contrasting sill and multiple pipes with clamps.",
+        "v3_measurements: B19/B20 views suggest skirt follows the 9 m body, pipe band from 3.5 to 4.95 m above outer bells, 40 junction blocks and three small lines. Estimated sizes.",
+        "nsf_b20_aft: fitted engine exits and sockets in side view, socket widths about 0.6 m and access panels above each collar. The 2560 px B20 camera is a landmark fit. The B19 equipment varies between photos.",
+        "nsf_aft: thin lip, satin bells, striped upper chamber collars, two offset return loops. Serial numbers and ground harnesses omitted."
+      ]
     },
     "aft_plate": {
       "value": true,
@@ -500,37 +622,30 @@
     },
     "engine_layout": {
       "value": {
-        "outer_r": 4.6,
-        "outer_raised": 0.75,
-        "middle_r": 2.4,
-        "centre_r": 0.85,
-        "inner_structure": {
-          "r": 3.35,
-          "bottom": 1.9
-        },
-        "mount_r": 0.25
+        "outer_r": 4.4,
+        "outer_raised": 0.5,
+        "middle_r": 2.5,
+        "middle_raised": 0.3,
+        "centre_r": 1.1
       },
       "unit": "m",
       "source": [
-        "photo_booster_base: the outer exits span x 165-945 (10.7 m outside edges) and the powerheads x 205-905, so the outer ring's centres sit at r about 4.6 m, beyond the 4.5 m tank wall; the inner bells show below the outer exits down to the bottom of the screenshot (y 552), so they hang at least 55 px (0.75 m) lower. photo_booster_base, scaled by the outer bells' exits (raptor3: 1.321 m outside, about 96 px, so about 13.7 mm/px). Estimated.",
-        "render_aft_b3_booster: the centre and middle bells hang below the outer ring, on a structure of their own. Middle ring r 2.4 and centre r 0.85 kept from the first fit (they clear raptor3's 1.321 m bells: chords 1.48 m and 1.38 m). Ring clocking and the inner structure's radius and bottom estimated.",
-        "photo_booster_base: each outer engine's top is covered by a box about 37 px (0.5 m) wide in the skirt band; modelled as a 0.5 m cylinder from each engine's top up to the aft plate, the inner engines' too (hidden). Estimated.",
-        "spacex_v3: inner structure lowered to 1.9 m, the inner engines' shield level (from_photos.inner_shielding)."
+        "photo_booster_base: outer exits wider than the skirt and almost touching.",
+        "v3_measurements: pitch circle radii and heights based on B20/B21 bottom views, estimated to 0.1 m. Clocking within about 3 degrees. Exposed coolant returns adapted from the B20 aft view.",
+        "raptor3_spec: inner nozzle contour, exit, wall and neck from the inspection engine. Installed powerheads and fittings simplified. Finish, cooling channels and discolouration are illustrative."
       ]
     },
     "inner_shielding": {
       "value": {
-        "z": 1.9,
-        "thickness": 0.04,
+        "r": 3.35,
         "boot_top_r": 0.42,
-        "boot_bottom_r": 0.3,
-        "boot_height": 0.3
+        "boot_bottom_r": 0.3
       },
       "unit": "m",
       "source": [
         "spacex_v3: \"shielding has been added to the surface area between engines and around the thrust vector control hardware on the inner 13 engines\"",
         "nsf_block3_mars: \"only the Thrust Vector Control actuators and the Gimbal Mounts appear to be shielded\"",
-        "raptor3_spec: at low detail the chamber's top is at 1.9 m above the exit; the shield closes the inner structure there, with a boot round each inner engine below it. Its height and the boots' size aren't seen in any photo: estimated."
+        "v3_measurements: thrust plate tapers toward the centre. Exact slope, z of the shield (1.96 m over each exit) and boot sizes estimated."
       ]
     },
     "aft_plate_tiles": {
@@ -571,36 +686,73 @@
         "spacex_v3: \"the actuators on the interstage that connect the ship and booster now retract after separation to further shield them from Raptor exhaust\"",
         "photo_hotstage: two actuators on either side of the view, each a box on the ring's inside with a horizontal rod reaching in toward the dome, about level with the dome's top; a pipe rises from the dome's top and runs down its near side. The camera looks past a sea-level engine between two vacuum ones, so from one of the ship's sea-level engine angles (0, 120 or 240 degrees; which isn't known: 0 used), with the actuators about 90 degrees either side. Shown extended, as before launch. Sizes estimated (the photo is wide-angle, no scale)."
       ]
+    },
+    "service_plates": {
+      "value": {
+        "angle": 8.3,
+        "z": 0.58
+      },
+      "unit": "m, degrees from tower",
+      "source": [
+        "nsf_b19_aft: pair of foil-covered hexagonal fittings flanking a Y branch. Measured as a fraction of the gap between the two close chines. Plate faces, valve geometry, mounts and exact pipe paths estimated.",
+        "v3_measurements: tower-side position inferred. No identification of the ports assumed."
+      ]
     }
   },
   "materials": {
     "stainless_steel": {
-      "hex": "#989c9e",
-      "metallic": 1.0,
-      "roughness": 0.3,
-      "source": "photo_wdr, the leeward side of the ship's nose in daylight (native px about 2640, 820; 20 x 20 px averaged). The steel mostly mirrors its surroundings, so the colour is only a base; other samples were blue from the sky."
+      "hex": "#bfc4c8",
+      "metallic": 0.91,
+      "roughness": 0.32,
+      "source": "photo_wdr: 20 px average around (2640,820) gave #989c9e in daylight. Same neutral steel as the ship, lifted to account for the dark studio. Reflectivity and brush estimated."
     },
     "grid_fin": {
-      "hex": "#0f141c",
-      "metallic": 0.3,
-      "roughness": 0.7,
-      "source": "photo_b19_lift and photo_pad_f13: the fins are near-black like the tiles; not sampled separately."
+      "hex": "#41454f",
+      "metallic": 0.48,
+      "roughness": 0.48,
+      "source": "photo_b19_transport: dark slate vanes, lifted from shadow to keep the web legible."
     },
     "bracket_gold": {
       "hex": "#b4a885",
       "metallic": 1.0,
       "roughness": 0.4,
       "source": "photo_b19_lift, the gold base of the steel strut bracket at about 200 degrees (crown crop 900, 607; 9 x 9 px). One spot; the other samples there were tinted by the sky."
+    },
+    "fin_lip": {
+      "hex": "#8a919a",
+      "metallic": 0.57,
+      "roughness": 0.38,
+      "source": "photo_b19_transport: lighter bare edges on dark vanes."
+    },
+    "machined": {
+      "hex": "#d3d5d3",
+      "metallic": 0.84,
+      "roughness": 0.27,
+      "source": "photo_b19_transport: machined collars, tube clamps and pipes. Bright steel estimated."
+    },
+    "skirt": {
+      "hex": "#454b55",
+      "metallic": 0.59,
+      "roughness": 0.38,
+      "source": "render_aft_b3_booster: dark manifold and bracket surfaces."
+    },
+    "raptor_trim": {
+      "hex": "#858994",
+      "metallic": 0.72,
+      "roughness": 0.39,
+      "source": "render_aft_b3_booster: satin metallic housings and darkened pipework. Estimated."
+    },
+    "service_caps": {
+      "hex": "#843731",
+      "metallic": 0.31,
+      "roughness": 0.45,
+      "source": "nsf_b19_aft: warm red capped fittings seen through the foil sleeves, approximate."
     }
   },
   "open_questions": [
-    "Does the 72.3 m booster height include the engine bells below the aft skirt? Not stated. Proposed: yes (overall height), so z = 0 is the bottom of the nozzles.",
-    "Booster engine rings (3 / 10 / 20) are inferred, and the centre clocking as quoted (108, 108, 140) adds to 356 degrees. This only shows from below. Proposed: 3 / 10 / 20, centre gaps 108 / 108 / 144.",
-    "Grid fins: no size in metres anywhere; photos give about 4.0 x 4.0 x 1.2 m. The two side fins are level in photo_b19_lift; whether the heat-shield fin is higher isn't clear (two photos disagree, both with strong perspective). Built level.",
-    "Hot-stage struts: 18 V pairs estimated from the visible half of photo_b19_lift.",
-    "Photos: SpaceX's licence for these isn't stated (their Flickr photos have been CC BY-NC 2.0). They stay out of the repo; the spec links them.",
-    "Not modelled: frost (only when fuelled), the tower and its chopsticks, small fittings, the booster quick-disconnect (no photo of it found: in the static-fire photo the base sits inside the launch mount).",
-    "Lower-body fairings: four, 90 degrees apart, is inferred from three in view in photo_pad_f13 and render_b3_booster. In photo_pad_f13 the one on the left edge looks about 6 m taller than the others; the render shows them level. Built level at 28 m."
+    "Truss, fin and engine dimensions beyond the declared facts are photo estimates. B20 and B21 supply some angles hidden on B19.",
+    "Dry vehicle alone. No frost, ground harnesses or non-visible instruments. Exact service connections and equipment behind them are unknown.",
+    "The protective cap, plume-side shield, bracket interiors and piping are interpretations of the visible hardware."
   ],
   "sheet_frame": {
     "min": [
@@ -611,7 +763,7 @@
     "max": [
       9,
       9,
-      72.3
+      78.3
     ]
   },
   "closeups": [
@@ -698,6 +850,62 @@
         -1
       ],
       "radius": 3.3
+    },
+    {
+      "name": "tower raceway",
+      "target": [
+        -4.4,
+        -0.44,
+        65.37
+      ],
+      "look": [
+        1,
+        0.5,
+        -0.15
+      ],
+      "radius": 3.72
+    },
+    {
+      "name": "lift shoe and vanes",
+      "target": [
+        0,
+        6.46,
+        65.35
+      ],
+      "look": [
+        0.52,
+        -0.85,
+        0.48
+      ],
+      "radius": 2.93
+    },
+    {
+      "name": "outboard Raptors",
+      "target": [
+        4.18,
+        0.2,
+        2.18
+      ],
+      "look": [
+        -1,
+        -0.51,
+        0.3
+      ],
+      "radius": 2.42
+    },
+    {
+      "name": "tower pipe fork and service pads",
+      "target": [
+        -4.5,
+        0,
+        5.29
+      ],
+      "look": [
+        1,
+        -0.15,
+        -0.14
+      ],
+      "radius": 2.64
     }
   ],
   "budget": {

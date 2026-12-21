@@ -1,0 +1,20 @@
+{
+  "size": [
+    8058,
+    5375
+  ],
+  "params": [
+    118110.71604392132,
+    1.0534370606957566,
+    0.7580843965868768,
+    -0.35838270825660534,
+    -0.9861151043073055,
+    62.115318979688624,
+    229.2606316821945,
+    0.0,
+    0.0
+  ],
+  "landmark_rms_px": 29.6,
+  "one_minus_iou": null,
+  "note": "Landmark fit only. The bright background invalidates silhouette matching, so the automatic 3% silhouette zoom was removed."
+}
