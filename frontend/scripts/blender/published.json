@@ -671,7 +671,7 @@
   }
  },
  "sls": {
-  "approved": "2026-12-20 20:49",
+  "approved": "2026-12-22 00:35",
   "inputs": {
    "blender.json": "7bbc071b6e396ec4",
    "build.py": "0a12b6dc0f17d4e0",
@@ -691,7 +691,10 @@
    "lib/sources.py": "425a2fcd692532e6",
    "lib/textures.py": "7daa18205cf41859",
    "lib/tiling.py": "b0228efca9931442",
-   "probes/sls.py": "1f0fb76cf26e021a",
+   "probes/rs25.py": "b4f871928f36f7cf",
+   "probes/sls.py": "f1b7c093067458b7",
+   "refs/rs25/elevations.png": "34bc44880eb7f56c",
+   "refs/rs25/quarter.png": "1263387056ae070a",
    "refs/sls/KSC-20260319-PH-FMX01_0005.jpg": "c64a518b6bb3b0b0",
    "refs/sls/KSC-20260319-PH-FMX01_0048.jpg": "5f522a81dfeb12c8",
    "refs/sls/KSC-20260319-PH-FMX01_0060.jpg": "3aaadee96cd45bd4",
@@ -700,7 +703,8 @@
    "refs/sls/markings/esa.png": "7ce1f8eb128bbe80",
    "refs/sls/markings/insignia.png": "46359647f91172f3",
    "refs/sls/markings/worm.png": "3dae8671b9532d7f",
-   "specs/sls.json": "d4ce263671a2798f"
+   "specs/rs25.json": "fd2caa3b3111f99c",
+   "specs/sls.json": "ca3aca8c9f22f36c"
   }
  },
  "starship": {

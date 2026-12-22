@@ -61,6 +61,7 @@
     "separated": { "direction": [0.335, -0.14, 1], "target": [0, 62.8, 0], "radius": 61.8 },
     "views": [
       { "label": "Engines", "direction": [-0.22, -1, 0.8], "target": [0, 3, 0], "radius": 9.95 },
+      { "label": "RS-25s", "direction": [0.17, -0.42, 1], "target": [0, 2.05, 2.05], "radius": 3.44 },
       { "label": "Boosters", "direction": [0.36, 0.13, 1], "target": [0, 44, 0], "radius": 13 },
       { "label": "Orion", "direction": [-0.4, -0.1, 1], "target": [0, 86, 0], "radius": 12.4 }
     ]

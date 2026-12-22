@@ -118,7 +118,12 @@ async function check(probe: string) {
     sameBox(bounds(src), bounds(dst));
     return dst;
   };
-  if (probe === "perseverance" || probe.endsWith("voyager") || probe === "rs25") {
+  if (probe === "perseverance" || probe.endsWith("voyager") || probe === "sls" || probe === "rs25") {
+    if (probe === "sls") {
+      assert.equal(after.draws, 47);
+      assert.equal(packed.children.length, 9);
+      assert.equal(packed.getObjectByName("core")?.userData.core, true);
+    }
     if (probe === "rs25") {
       assert(bytes.length <= 750_000);
       assert(readFileSync("public/models/grid/rs25.glb").length <= 210_000);
@@ -177,6 +182,6 @@ async function check(probe: string) {
   }
 }
 async function main() {
-  for (const probe of ["flyer", "lrv", "b29", "perseverance", "voyager", "internal/voyager", "rs25"]) await check(probe);
+  for (const probe of ["flyer", "lrv", "b29", "perseverance", "voyager", "internal/voyager", "rs25", "sls"]) await check(probe);
 }
 void main();

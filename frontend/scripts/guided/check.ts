@@ -102,7 +102,24 @@ async function check(id: string) {
   const {scene} = await loader.parseAsync(bytes.buffer, '');
   const before = geometry(scene);
   if (id === 'sls') {
+    // The four flight bells share one mesh and stay aligned with the
+    // exhaust origins in artemis2/launch.ts after meshopt recentres them.
+    const bells = scene.children.filter(o => /^rs25_[0-3]$/.test(o.name));
+    assert.equal(bells.length, 4);
+    const centres = new Set<string>();
+    for (const part of bells) {
+      assert(part instanceof THREE.Mesh && part.userData.assembly === 'core');
+      assert.equal(part.geometry, (bells[0] as THREE.Mesh).geometry);
+      const box = geometry(part).box;
+      const { x, z } = box.getCenter(new THREE.Vector3());
+      assert(Math.abs(box.min.y - .83) < .001);
+      assert(Math.abs(Math.abs(x) - 2.05) < .001 && Math.abs(Math.abs(z) - 2.05) < .001);
+      centres.add([Math.sign(x), Math.sign(z)].join(','));
+    }
+    assert.equal(centres.size, 4);
+    assert(bytes.length < 450_000 && statSync('public/models/grid/sls.glb').size < 141_000);
     const { solids, panels, core, las, icps, orion, pose } = stageSLS(scene);
+    assert(geometry(scene).calls <= 47, 'SLS batching regression');
     assert(Math.abs(before.box.max.y - 98.27) < .04);
     assert.equal(scene.children.length, 9);
     for (const solid of solids) assert(Math.abs(geometry(solid).box.max.y - 53.9) < .04);

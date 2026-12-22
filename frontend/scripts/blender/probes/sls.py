@@ -11,7 +11,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-from lib import checks, materials, parts, textures, tiling
+from lib import checks, includes, materials, parts, textures, tiling
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out" / "sls" / "textures"
@@ -200,24 +200,84 @@ def booster(side, colours):
             parts.strut(f"{tag}_brace_{i}", (side*4.52, .92, z), (side*3.97, 1.31, z-.32), .109, 8, METAL)
 
 
-def engine_deck():
+def installed_bell(spec):
+    """Flight and gallery LOD of the RS-25. One linked mesh, one finish.
+
+    Keep the measured contour and all eight raised hoops. At launch scale
+    the fluting, clamp highlights and axial wraps fit in a repeating strip.
+    The powerhead is inside the insulated engine section.
+    """
+    engine = includes.spec(spec, "rs25")
+    drawing = engine["from_drawing"]
+    heights, radii = np.array(drawing["profile"]).T
+    lip = engine["dimensions"]["exit"]["value"] / 2
+    wall = radii[0] - lip
+    palette = engine["materials"]
+    colour = {k: tiling.srgb(v["hex"]) for k, v in palette.items()}
+    # Two wraps in each of five repeats, one with an offset at the third hoop.
+    v, u = np.mgrid[0:1:224j, 0:1:96j]
+    z = v * heights[-1]
+    band = np.minimum.reduce([abs(z-h) for h in drawing["ribs"]])
+    d = np.minimum(abs(u-.26-.04*v), abs(u-.76+.13*((z>.846) & (z<1.144))))
+    d = np.minimum(d, np.hypot(np.maximum(0, abs(u-.695)-.065),
+                               np.minimum(abs(z-.846), abs(z-1.144))))
+    light = (.92 + .18*tiling._noise(*z.shape, 20, 24, 41) + .12*tiling._noise(*z.shape, 65, 2, 45)
+             + .05*np.cos(math.tau*u*29) - .2*np.exp(-(band/.063)**2))
+    paint = light[..., None] * colour["graphite"]
+    paint[(z>.079) & (z<.34)] = colour["anodized"]
+    paint[(z<.079) | (band<.034)] = colour["carbon"]
+    paint[(band>.024) & (band<.036)] = colour["nickel"]
+    paint[d<.036] = colour["carbon"]
+    paint[(d<.016) | ((d<.042) & (band<.046))] = colour["cast"]
+    paint[(d<.013) & (band<.036)] = colour["nickel"]
+    lining = colour["smoke"] * ((1-.87*v) * (.83+.16*np.cos(math.tau*21*u)))[..., None]
+    atlas = np.concatenate([paint, lining], axis=0).astype(np.float32)
+    finish = materials.image("sls_rs25", tiling.image("sls", "sls_rs25", atlas, "sRGB"),
+                             metallic=.48, roughness=.49)
+
+    # Round cuff, jacket and paired shoulders at the measured ring stations.
+    profile = [(lip, 0), (1.206, 0), (1.215, .068), (1.169, .079)]
+    for h in drawing["ribs"]:
+        for dz, dr in [(-.036, 0), (0, .038), (.036, 0)]:
+            profile.append((float(np.interp(h+dz, heights, radii))+dr, h+dz))
+    profile.append((radii[-1], heights[-1]))
+    outer = len(profile)
+    profile.extend([(0, 2.77), (.186, 2.74), (.354, 2.665)])
+    profile.extend((r-wall, z) for z, r in reversed(drawing["profile"][::2]))
+    bm = bmesh.new()
+    rings = parts._lathe(bm, profile, 24)
+    uv = bm.loops.layers.uv.new()
+    inside = {vert for ring in rings[outer:] for vert in ring}
+    for face in bm.faces:
+        c = face.calc_center_median()
+        centre = math.atan2(c.y, c.x)
+        for loop in face.loops:
+            x, y, z = loop.vert.co
+            a = math.atan2(y, x) if x or y else centre
+            a = centre + (a-centre+math.pi) % math.tau - math.pi
+            inner = loop.vert in inside
+            t = min(z / (2.77 if inner else heights[-1]), 1)
+            loop[uv].uv = (5*a/math.tau, (.012+.976*t+int(inner))*.5)
+    obj = parts._object("rs25_0", bm, finish, parts.frame((0, 0, .83), Z), smooth=True)
+    obj.data.set_sharp_from_angle(angle=.68)
+    return obj
+
+
+def engine_deck(spec):
     spin("thrust_plate", [(0, 3.72), (3.96, 3.72), (4.205, 3.95), (4.205, 10.58), (0, 10.58)], WHITE, 72)
     ring("engine_collar", 4.234, 5.34, 5.49, METAL, 72)
     parts.cylinder("drain", .79, .14, (0, 0, 3.61), segments=28, material=METAL)
     port("purge", 90, 7.25, 4.1, .45, "dark_metal", depth=.2)
+    master = installed_bell(spec)
     for i, deg in enumerate([45, 135, 225, 315]):
         place = p(2.05*math.sqrt(2), deg)
-        spin(f"rs25_{i}", [(1.17, .83), (.99, 1.63), (.78, 2.29), (.46, 2.89), (.33, 3.3),
-                          (.33, 3.78), (0, 3.78), (0, 3.32), (.23, 3.23), (.37, 2.86), (.69, 2.27),
-                          (.91, 1.6), (1.11, .83)], "graphite", 32, closed=True, location=place)
-        for j, (z, r) in enumerate([(.83, 1.19), (1.23, 1.11), (1.63, 1.02), (2, .9), (2.29, .818), (2.58, .67)]):
-            spin(f"coolant_{i}_{j}", [(r, z), (r-.014, z+.061)], METAL, 24, location=place)
-        for j in range(4):
-            a = deg+j*90
-            for k, (r0, z0, r1, z1) in enumerate([(1.189, .9, .825, 2.28), (.825, 2.28, .36, 3.24)]):
-                parts.strut(f"line_{i}_{j}_{k}", place+p(r0, a, z0), place+p(r1, a, z1),
-                            .036, 6, METAL)
-        spin(f"boot_{i}", [(.35, 3.33), (.57, 3.18), (.96, 3.17), (1.33, 3.34), (1.37, 3.8)],
+        bell = master if i == 0 else master.copy()
+        if i:
+            bell.name = f"rs25_{i}"
+            parts.collection().objects.link(bell)
+        bell.location = place + Vector((0, 0, .83))
+        bell.rotation_euler.z = math.radians(i*90)
+        spin(f"boot_{i}", [(.49, 3.37), (.61, 3.16), (.8, 3.13), (.97, 3.17), (1.33, 3.34), (1.37, 3.8)],
              "dark_metal", 24, location=place)
         spin(f"shield_{i}", [(1.32, 3.44), (1.445, 3.44), (1.47, 3.76), (1.46, 4.39), (1.25, 5.38)],
              WHITE, 24, location=place)
@@ -431,7 +491,7 @@ def build(spec):
     colours = {name: materials.colour(entry) for name, entry in entries.items()}
     flag_mat = flag(colours)
     with parts.assembly("core", core=True):
-        engine_deck()
+        engine_deck(spec)
         tankage(entries["foam"])
     for side in [-1, 1]:
         booster(side, colours)

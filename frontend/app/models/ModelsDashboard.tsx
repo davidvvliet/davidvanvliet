@@ -6,6 +6,7 @@ import { Canvas, ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { OrbitControls, useGLTF } from "@react-three/drei";
 import { isExhibit, packExhibit } from "./batches";
+import SLSBells from "./SLSBells";
 import { BayDoors, NightLighting, Propellers, bayView } from "./ExhibitMotion";
 import { installedPart, inspectionGap, interfaceHeight, isStage, packStage } from "./stack";
 import { engineAt, engineFrame, InstalledEngine } from "./InstalledEngine";
@@ -714,6 +715,7 @@ function Model({ probe, signal, mount, night, spinning = false, receiver, shot, 
       {night && <NightLighting scene={scene} />}
       <pointLight position={[9.8, 3.71, -0.12]} color={night ? "#ef6936" : "#ffeed9"} intensity={night ? 9 : 1.05} distance={2.8} />
     </>}
+    {probe === "sls" && shot === "RS-25s" && !exploded && !focus && <SLSBells source={gltf.scene} stage={scene} />}
     {engine && <Suspense fallback={null}><InstalledEngine engine={engine} stage={scene} /></Suspense>}
   </>;
 }

@@ -1,6 +1,7 @@
 {
   "title": "Space Launch System · Artemis II",
   "logos": ["nasa", "esa"],
+  "includes": ["rs25"],
   "viewer": {
     "focus": [
       {"part":"core","label":"Core stage and launch vehicle stage adapter"},
@@ -42,6 +43,10 @@
     "shield": {"object": "heatshield", "measure": "diameter", "value": 5, "tolerance": 0.001, "source": "guide, p. 128", "quote": "16.5 feet (5 meters)"}
   },
   "facts": {
+    "installed_bells": {
+      "source": ["guide, pp. 38, 68–71, core stage engine section", "model, nozzle positions and exit height", "tail, estimated boot and fairing fit"],
+      "note": "Four instances of the exposed RS-25 bell. The included RS-25 spec supplies the HAER profile, hoop stations and exit diameter. The full inspection mesh shares Shuttle insulation and markings as visual estimates. Engine clocking, wrap patterns and the interface to the SLS heat shield are illustrative. The enclosed controller and powerhead are omitted."
+    },
     "registration": {"value": "The NASA Blender archive’s surviving meshes place RS-25 centers near ±2.04 m on both axes, 0.83 m above the model origin. Booster rings are centered near ±6.2 m. Modeled as symmetric. Measurement GLB exported from the archive’s scene meshes in their original frame excluding off-vehicle objects, without materials.", "source": ["model, RS_25_Noz0–2, RS_25_Nozz, Cylinde248, Cylinde259"]},
     "interstage": {"value": "The guide gives ICPS length rounded to 14 m. Its engine extends into the LVSA. The nested engine is shown stowed, shorter than that nominal dimension. Stowed nozzle contour, exposed decks, interstage fittings and separation interface positions are estimates. Main stack heights take precedence over the incomplete reference file.", "source": ["guide, pp. 70–71", "model, LVSA002 and MSA"]},
     "staging": {"value": "Two five-segment motors, four RS-25 engines, three panels around the service module, eight LAS attitude ports and four abort nozzles. Four jettison outlets with equal exterior sizes, offset internal throats omitted.", "source": ["guide, pp. 38, 70, 98", "model, ESM_Panel and LAS_nozzle groups", "jm, section IV", "flight"]},
@@ -67,6 +72,7 @@
   "sheet_frame": {"min": [-9, -5, -6], "max": [9, 5, 105]},
   "closeups": [
     {"name": "Six nozzles", "target": [0, 0, 2], "look": [0, 0.2, 1], "radius": 9.6},
+    {"name": "Installed RS-25", "target": [2.05, -2.05, 2.07], "look": [-0.37, 1, 0.28], "radius": 1.92},
     {"name": "RS-25 and fairings", "target": [0, 0, 4], "look": [-0.38, 1, 0.3], "radius": 6},
     {"name": "Booster case joints", "target": [6.2, 0, 26], "look": [-0.68, 1, 0], "radius": 6.4},
     {"name": "America 250", "target": [-6.2, 0, 40], "look": [0, 1, 0], "radius": 4.4},

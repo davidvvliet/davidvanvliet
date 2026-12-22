@@ -139,7 +139,12 @@
   "sls": [
     "Stack dimensions and flame-facing details from NASA’s Artemis II Reference Guide (2026). The America 250 booster graphic is an approximate tracing of the vehicle marking shown on page 38.",
     "Engine spacing, thrust structure and service panels measured against NASA 3D Resources, Space Launch System Block 1. Original geometry rebuilt for Artemis II.",
-    "NASA and ESA identifiers from the site’s vector artwork, also used on the Orion model. Placement and colours from NASA KSC-20260319-PH-FMX01_0070, _0005, _0048, _0060 and NHQ202604010113."
+    "NASA and ESA identifiers from the site’s vector artwork, also used on the Orion model. Placement and colours from NASA KSC-20260319-PH-FMX01_0070, _0005, _0048, _0060 and NHQ202604010113.",
+    "Space Shuttle Main Engine, NASA and Historic American Engineering Record. Exterior elevations and isometric view, sheet 2. https://www.nasa.gov/wp-content/uploads/2024/12/space-shuttle-main-engine-drawings.pdf",
+    "NASA / Dimitri Gerondidakis, Kennedy Space Center, 2011-7418. Engine exterior and colours. https://images.nasa.gov/details/2011-7418",
+    "NASA / Tim Jacobs, KSC-2012-1911. Upper housings, wiring looms and silver jackets. https://images.nasa.gov/details/KSC-2012-1911",
+    "NASA Stennis Space Center, SSC-20041004-S04407. Nozzle finish, warning stencil and controller. https://images.nasa.gov/details/SSC-20041004-S04407",
+    "NASA Kennedy Space Center, KSC-04pd1640. Duct details. https://images.nasa.gov/details/KSC-04pd1640"
   ],
   "starship": [
     "SpaceX Vehicle Summary, reproduced in T. Tyson’s National Academies presentation, 4 June 2026, slide 20. Ship height and engine counts.",

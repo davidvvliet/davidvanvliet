@@ -65,7 +65,7 @@ export function batch(root: THREE.Group, meshes: THREE.Mesh[], record?: (mesh: T
   }
 }
 
-export const isExhibit = (probe: string) => ["lrv", "flyer", "b29", "perseverance", "voyager", "rs25"].includes(probe);
+export const isExhibit = (probe: string) => ["lrv", "flyer", "b29", "perseverance", "voyager", "rs25", "sls"].includes(probe);
 
 const pivots = new Set(["bay_port", "bay_starboard", "propeller_left", "propeller_right", "tape_supply", "tape_takeup"]);
 
@@ -84,7 +84,7 @@ export function packExhibit(source: THREE.Group, probe: string) {
   const scene = new THREE.Group();
   const groups = new Map<string, THREE.Group>();
   const meshes = new Map<THREE.Group, THREE.Mesh[]>();
-  const assemblies = probe === "perseverance" || probe === "voyager" || probe === "rs25";
+  const assemblies = probe === "perseverance" || probe === "voyager" || probe === "rs25" || probe === "sls";
   function visit(node: THREE.Object3D, root: THREE.Group) {
     if (!node.visible) return;
     const joint = pivots.has(node.name) || typeof node.userData.joint_move_to === "number";
